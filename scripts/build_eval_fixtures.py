@@ -67,7 +67,9 @@ def main() -> None:
             # las preguntas llevan el prefijo de corpus, como los chunks.
             query_vectors = await embedder.embed(
                 [
-                    f"{context_prefix} — {case['question']}" if context_prefix else str(case["question"])
+                    f"{context_prefix} — {case['question']}"
+                    if context_prefix
+                    else str(case["question"])
                     for case in cases
                 ]
             )
