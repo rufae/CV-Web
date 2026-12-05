@@ -16,9 +16,10 @@ docker compose ps
 echo "--- Verificación ---"
 # El puerto puede estar atado solo a la IP LAN (CVWEB_BIND_IP en .env) para
 # que ni la tailnet ni los puentes Docker hablen con uvicorn: pruébala.
+# Con reintentos: uvicorn tarda unos segundos en levantar tras el recreate.
 BIND_IP="$(grep -E '^CVWEB_BIND_IP=' .env | cut -d= -f2- || true)"
 BIND_IP="${BIND_IP:-127.0.0.1}"
-curl -fsS "http://${BIND_IP}:8086/api/health"
+curl -fsS --retry 8 --retry-delay 2 --retry-connrefused "http://${BIND_IP}:8086/api/health"
 echo
-curl -fsS "http://${BIND_IP}:8086/api/status"
+curl -fsS --retry 8 --retry-delay 2 --retry-connrefused "http://${BIND_IP}:8086/api/status"
 echo

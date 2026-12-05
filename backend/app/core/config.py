@@ -68,7 +68,10 @@ class Settings(BaseSettings):
     chroma_path: str = "./data/chroma"
     data_path: str = "./data"
     rag_top_k: int = 5
-    rag_min_score: float = 0.50
+    # Umbral calibrado en eval/reports (recall@k 0,983 · rechazo fuera de
+    # dominio 1,000 · 0 fugas). El default de 0.50 hacía que el eval de CI
+    # (sin .env) suspendiera el gate de rechazo.
+    rag_min_score: float = 0.60
     rag_context_prefix: str = "Rafael Castaño"
 
     email: str = ""

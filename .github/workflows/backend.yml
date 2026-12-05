@@ -29,7 +29,11 @@ jobs:
           cache: pip
           cache-dependency-path: backend/requirements*.lock
       - name: Instalar dependencias
-        run: pip install -r requirements.lock -r requirements-dev.lock pip-audit
+        # pip-audit aparte: los locks van con --generate-hashes y en modo
+        # hashes todo lo instalado debe ir pinneado y con hash.
+        run: |
+          pip install -r requirements.lock -r requirements-dev.lock
+          pip install pip-audit
       - name: Ruff
         run: ruff check . ../eval ../scripts --config pyproject.toml
       - name: Ruff format
