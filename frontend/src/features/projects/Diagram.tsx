@@ -1,5 +1,5 @@
 interface DiagramProps {
-  variant: 'rag' | 'twin' | 'pyme' | 'agents';
+  variant: 'rag' | 'twin' | 'ragevals' | 'servibot';
   label: string;
 }
 
@@ -119,15 +119,15 @@ export function Diagram({ variant, label }: DiagramProps) {
           </g>
         )}
 
-        {variant === 'pyme' && (
+        {variant === 'ragevals' && (
           <g>
-            <Node x={20} y={40} w={140} title="Documentación" alt />
-            <Arrow x1={160} y1={60} x2={200} y2={100} />
-            <Node x={160} y={100} w={140} title="Ingesta + Chroma" />
-            <Arrow x1={300} y1={120} x2={330} y2={120} />
-            <Node x={330} y={100} w={130} title="Asistente" alt />
-            <Node x={20} y={160} w={140} title="Proxmox" />
-            <Arrow x1={160} y1={180} x2={330} y2={140} />
+            <Node x={20} y={100} title="Dataset" alt />
+            <Arrow x1={140} y1={120} x2={170} y2={120} />
+            <Node x={170} y={100} title="evaluate_cases" />
+            <Arrow x1={290} y1={110} x2={330} y2={60} />
+            <Node x={330} y={30} w={130} title="Métricas + fugas" alt />
+            <Arrow x1={330} y1={90} x2={330} y2={140} />
+            <Node x={330} y={150} w={130} title="gates_passed?" />
             <text
               x={20}
               y={220}
@@ -135,20 +135,20 @@ export function Diagram({ variant, label }: DiagramProps) {
               fill="#93a4bd"
               fontFamily="JetBrains Mono, monospace"
             >
-              on-premise · datos del cliente
+              recall · MRR · rechazo · canario · exit 1 si falla
             </text>
           </g>
         )}
 
-        {variant === 'agents' && (
+        {variant === 'servibot' && (
           <g>
-            <Node x={20} y={100} title="Telegram" alt />
+            <Node x={20} y={100} title="Voz / Texto" alt />
             <Arrow x1={140} y1={120} x2={170} y2={120} />
-            <Node x={170} y={100} title="Orquestador" />
+            <Node x={170} y={100} title="Planner" />
             <Arrow x1={290} y1={110} x2={330} y2={60} />
-            <Node x={330} y={30} w={130} title="Herramientas" alt />
-            <Arrow x1={290} y1={130} x2={330} y2={180} />
-            <Node x={330} y={170} w={130} title="Entrega" />
+            <Node x={330} y={30} w={130} title="Executor + tools" alt />
+            <Arrow x1={330} y1={90} x2={330} y2={140} />
+            <Node x={330} y={150} w={130} title="Evaluator" />
             <text
               x={20}
               y={220}
@@ -156,7 +156,7 @@ export function Diagram({ variant, label }: DiagramProps) {
               fill="#93a4bd"
               fontFamily="JetBrains Mono, monospace"
             >
-              planificar → ejecutar → entregar
+              plan → ejecuta → evalúa · RAG · Whisper STT/TTS
             </text>
           </g>
         )}

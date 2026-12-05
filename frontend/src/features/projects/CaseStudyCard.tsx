@@ -76,7 +76,7 @@ export function CaseStudyCard({ study, featured = false }: CaseStudyCardProps) {
 
       <div className="mt-4">
         <p className="eyebrow mb-2">{t.projects.resultsLabel}</p>
-        <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
+        <div className="grid grid-cols-2 gap-3 lg:grid-cols-3">
           {study.results.map((result) => (
             <MetricTile
               key={result.label}
@@ -107,14 +107,14 @@ export function CaseStudyCard({ study, featured = false }: CaseStudyCardProps) {
     <>
       <Card
         className={cn(
-          'p-6 transition-colors hover:border-accent/40',
+          'p-6 transition-[transform,box-shadow,border-color] duration-200 hover:-translate-y-0.5 hover:border-accent/40 hover:shadow-elevated',
           featured ? 'lg:p-8' : 'h-full',
         )}
       >
         {featured ? (
-          <div className="grid items-start gap-8 lg:grid-cols-12">
-            <div className="lg:col-span-5">{content}</div>
-            <div className="lg:col-span-7">
+          <div className="grid grid-cols-1 items-start gap-8 lg:grid-cols-12">
+            <div className="min-w-0 lg:col-span-5">{content}</div>
+            <div className="min-w-0 lg:col-span-7">
               <Diagram variant={study.diagram} label={`${study.title} — diagram`} />
             </div>
           </div>

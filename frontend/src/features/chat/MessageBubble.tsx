@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { motion, useReducedMotion } from 'framer-motion';
 import { Check, Copy, ThumbsDown, ThumbsUp } from 'lucide-react';
 
 import type { ChatMessage } from './chatReducer';
@@ -16,6 +17,7 @@ const MODEL: string =
 
 export function MessageBubble({ message, onFeedback }: MessageBubbleProps) {
   const { t } = useI18n();
+  const reduce = useReducedMotion();
   const [copied, setCopied] = useState(false);
   const isUser = message.role === 'user';
   const latency =
@@ -35,7 +37,12 @@ export function MessageBubble({ message, onFeedback }: MessageBubbleProps) {
   };
 
   return (
-    <div className={`flex ${isUser ? 'justify-end' : 'justify-start'}`}>
+    <motion.div
+      initial={reduce === true ? false : { opacity: 0, y: 10, scale: 0.98 }}
+      animate={{ opacity: 1, y: 0, scale: 1 }}
+      transition={{ duration: reduce === true ? 0 : 0.3, ease: [0.16, 1, 0.3, 1] }}
+      className={`flex ${isUser ? 'justify-end' : 'justify-start'}`}
+    >
       <div
         className={`max-w-[85%] break-words rounded-2xl p-3.5 ${
           isUser ? 'message-user' : 'message-bot'
@@ -105,6 +112,6 @@ export function MessageBubble({ message, onFeedback }: MessageBubbleProps) {
           </div>
         )}
       </div>
-    </div>
+    </motion.div>
   );
 }

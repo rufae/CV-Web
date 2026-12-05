@@ -44,7 +44,7 @@ export function Experience() {
                 className="absolute left-0 top-1.5 h-3 w-3 rounded-full bg-accent ring-4 ring-background"
               />
               <Reveal delay={Math.min(index, 3) * 0.06}>
-                <Card className="p-6">
+                <Card className="p-6 transition-[box-shadow,border-color] duration-200 hover:border-accent/40 hover:shadow-elevated">
                   <div className="flex flex-wrap items-center gap-2">
                     <h3 className="text-xl font-semibold">{role.title}</h3>
                     <Badge variant="secondary">{role.tag}</Badge>

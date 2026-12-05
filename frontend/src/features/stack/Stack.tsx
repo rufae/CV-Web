@@ -36,14 +36,14 @@ function LevelRow({
   evidence: string;
 }) {
   return (
-    <div className="flex flex-col gap-1.5 border-b border-border py-3 last:border-0 sm:flex-row sm:items-start sm:gap-4">
+    <div className="flex flex-col gap-1.5 border-b border-border py-3 last:border-0 lg:flex-row lg:items-start lg:gap-4">
       <p className="mono-label w-32 shrink-0 pt-0.5 text-muted-foreground">{label}</p>
-      <div className="flex flex-1 flex-wrap items-center gap-2">
+      <div className="flex min-w-0 flex-1 flex-wrap items-center gap-2">
         {items.length === 0 ? (
           <span className="text-sm text-muted-foreground">—</span>
         ) : (
           items.map((item) => (
-            <Badge key={item} variant="outline">
+            <Badge key={item} variant="outline" className="whitespace-normal text-left">
               {item}
             </Badge>
           ))
@@ -75,7 +75,7 @@ export function Stack() {
           const href = EVIDENCE[group.title] ?? EN_EVIDENCE[group.title] ?? '#projects';
           return (
             <Reveal key={group.title} delay={Math.min(index, 3) * 0.06}>
-              <Card className="h-full p-6">
+              <Card className="h-full p-6 transition-[box-shadow,border-color] duration-200 hover:border-accent/40 hover:shadow-elevated">
                 <h3 className="text-xl font-semibold">{group.title}</h3>
                 <div className="mt-3">
                   <LevelRow
@@ -98,7 +98,7 @@ export function Stack() {
       </div>
 
       <Reveal>
-        <Card className="mt-6 p-6">
+        <Card className="mt-6 p-6 transition-[box-shadow,border-color] duration-200 hover:border-accent/40 hover:shadow-elevated">
           <h3 className="text-xl font-semibold">{t.stack.now.title}</h3>
           <div className="mt-4 grid gap-6 md:grid-cols-2">
             <div>

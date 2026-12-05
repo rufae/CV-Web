@@ -1,57 +1,139 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 380" role="img" aria-label="Arquitectura de CV Web">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 380" font-family="Inter, Segoe UI, sans-serif">
   <defs>
-    <style>
-      .box { fill: #0f172a; stroke: #1e90ff; stroke-width: 2; rx: 10; }
-      .box-alt { fill: #101f38; stroke: #38bdf8; stroke-width: 2; rx: 10; }
-      .label { fill: #e2e8f0; font-family: 'Segoe UI', sans-serif; font-size: 16px; }
-      .small { fill: #93a4bd; font-family: 'Segoe UI', sans-serif; font-size: 12px; }
-      .arrow { stroke: #64748b; stroke-width: 2; fill: none; marker-end: url(#arrow); }
-      .dash { stroke: #475569; stroke-width: 2; stroke-dasharray: 6 5; fill: none; marker-end: url(#arrow); }
-    </style>
-    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
-      <path d="M 0 0 L 10 5 L 0 10 z" fill="#64748b" />
+    <marker id="arrow" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto">
+      <path d="M0,0 L9,4.5 L0,9 z" fill="#64748b"/>
+    </marker>
+    <marker id="arrow-blue" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto">
+      <path d="M0,0 L9,4.5 L0,9 z" fill="#38bdf8"/>
     </marker>
   </defs>
 
-  <rect x="10" y="10" width="940" height="360" fill="#0b1220" rx="14" />
+  <!--
+    Momento focal: un pulso de datos recorre el pipeline (consulta → recuperación
+    → guardarraíles → router → LLM) con retardo escalonado. Se detiene con
+    prefers-reduced-motion.
+  -->
+  <style>
+    .flow {
+      stroke: #7dd3fc;
+      stroke-width: 2.5;
+      stroke-linecap: round;
+      stroke-dasharray: 10 60;
+      animation: flow-pulse 2.4s linear infinite;
+    }
+    @keyframes flow-pulse {
+      to {
+        stroke-dashoffset: -70;
+      }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .flow {
+        animation: none;
+        display: none;
+      }
+    }
+  </style>
 
-  <rect class="box" x="40" y="150" width="150" height="70" />
-  <text class="label" x="115" y="180" text-anchor="middle">Visitante</text>
-  <text class="small" x="115" y="200" text-anchor="middle">HTTPS</text>
+  <rect width="960" height="380" fill="#0b1220"/>
+  <text x="24" y="34" fill="#e2e8f0" font-size="16" font-weight="600">CVWEB — Rafita con capas de privacidad</text>
+  <text x="24" y="54" fill="#93a4bd" font-size="11" font-family="JetBrains Mono, monospace">3 nodos propios · Tailscale · sin puertos de IA expuestos</text>
 
-  <rect class="box" x="250" y="130" width="180" height="110" />
-  <text class="label" x="340" y="165" text-anchor="middle">Caddy · nodo HP</text>
-  <text class="small" x="340" y="190" text-anchor="middle">TLS, cabeceras</text>
-  <text class="small" x="340" y="210" text-anchor="middle">SSE sin buffering</text>
+  <!-- Visitante -->
+  <g>
+    <rect x="24" y="86" width="120" height="44" rx="10" fill="#0f172a" stroke="#1e90ff" stroke-width="2"/>
+    <text x="84" y="106" text-anchor="middle" fill="#e2e8f0" font-size="12">Visitante</text>
+    <text x="84" y="121" text-anchor="middle" fill="#93a4bd" font-size="9">web · SSE</text>
+  </g>
+  <line x1="144" y1="108" x2="176" y2="108" stroke="#64748b" stroke-width="2" marker-end="url(#arrow)"/>
+  <line class="flow" x1="144" y1="108" x2="176" y2="108"/>
 
-  <rect class="box-alt" x="490" y="80" width="220" height="90" />
-  <text class="label" x="600" y="112" text-anchor="middle">FastAPI + estáticos</text>
-  <text class="small" x="600" y="134" text-anchor="middle">/api/chat · /api/contact · /api/status</text>
-  <text class="small" x="600" y="152" text-anchor="middle">rate limit · prompt · output guard</text>
+  <!-- Proxy -->
+  <g>
+    <rect x="180" y="86" width="120" height="44" rx="10" fill="#101f38" stroke="#38bdf8" stroke-width="2"/>
+    <text x="240" y="106" text-anchor="middle" fill="#e2e8f0" font-size="12">Proxy TLS</text>
+    <text x="240" y="121" text-anchor="middle" fill="#93a4bd" font-size="9">NPM · Caddy</text>
+  </g>
+  <line x1="300" y1="108" x2="332" y2="108" stroke="#64748b" stroke-width="2" marker-end="url(#arrow)"/>
+  <line class="flow" x1="300" y1="108" x2="332" y2="108" style="animation-delay: .3s"/>
 
-  <rect class="box" x="490" y="240" width="220" height="80" />
-  <text class="label" x="600" y="270" text-anchor="middle">Chroma (cvweb_public)</text>
-  <text class="small" x="600" y="292" text-anchor="middle">solo lectura · ingesta offline</text>
-  <text class="small" x="600" y="310" text-anchor="middle">Public/ + cv_public: true</text>
+  <!-- FastAPI HP -->
+  <g>
+    <rect x="336" y="72" width="170" height="72" rx="10" fill="#0f172a" stroke="#1e90ff" stroke-width="2"/>
+    <text x="421" y="94" text-anchor="middle" fill="#e2e8f0" font-size="12">FastAPI · nodo HP</text>
+    <text x="421" y="110" text-anchor="middle" fill="#93a4bd" font-size="9">estáticos · API · límites</text>
+    <text x="421" y="124" text-anchor="middle" fill="#93a4bd" font-size="9">outbox contacto · métricas</text>
+  </g>
 
-  <rect class="box" x="770" y="60" width="150" height="80" />
-  <text class="label" x="845" y="92" text-anchor="middle">Torre GPU</text>
-  <text class="small" x="845" y="114" text-anchor="middle">Ollama (P1)</text>
+  <!-- Chroma + bóveda -->
+  <line x1="421" y1="144" x2="421" y2="176" stroke="#64748b" stroke-width="2" marker-end="url(#arrow)"/>
+  <line class="flow" x1="421" y1="144" x2="421" y2="176" style="animation-delay: .6s"/>
+  <g>
+    <rect x="336" y="180" width="80" height="44" rx="10" fill="#101f38" stroke="#38bdf8" stroke-width="2"/>
+    <text x="376" y="200" text-anchor="middle" fill="#e2e8f0" font-size="11">Chroma</text>
+    <text x="376" y="214" text-anchor="middle" fill="#93a4bd" font-size="9">índice público</text>
+  </g>
+  <g>
+    <rect x="426" y="180" width="80" height="44" rx="10" fill="#101f38" stroke="#38bdf8" stroke-width="2"/>
+    <text x="466" y="200" text-anchor="middle" fill="#e2e8f0" font-size="11">Bóveda</text>
+    <text x="466" y="214" text-anchor="middle" fill="#93a4bd" font-size="9">Public/ · ro</text>
+  </g>
 
-  <rect class="box" x="770" y="170" width="150" height="80" />
-  <text class="label" x="845" y="202" text-anchor="middle">Nodo Dell</text>
-  <text class="small" x="845" y="224" text-anchor="middle">Ollama + bge-m3 (P2)</text>
+  <!-- Guardarraíles -->
+  <line x1="506" y1="108" x2="538" y2="108" stroke="#64748b" stroke-width="2" marker-end="url(#arrow)"/>
+  <line class="flow" x1="506" y1="108" x2="538" y2="108" style="animation-delay: .9s"/>
+  <g>
+    <rect x="542" y="72" width="130" height="72" rx="10" fill="#0f172a" stroke="#1e90ff" stroke-width="2"/>
+    <text x="607" y="94" text-anchor="middle" fill="#e2e8f0" font-size="12">Guardarraíles</text>
+    <text x="607" y="110" text-anchor="middle" fill="#93a4bd" font-size="9">allow-list · canario</text>
+    <text x="607" y="124" text-anchor="middle" fill="#93a4bd" font-size="9">output guard · rechazo</text>
+  </g>
 
-  <rect class="box" x="770" y="280" width="150" height="60" />
-  <text class="label" x="845" y="305" text-anchor="middle">Gemini</text>
-  <text class="small" x="845" y="325" text-anchor="middle">opcional, off</text>
+  <!-- Router -->
+  <line x1="672" y1="108" x2="704" y2="108" stroke="#64748b" stroke-width="2" marker-end="url(#arrow)"/>
+  <line class="flow" x1="672" y1="108" x2="704" y2="108" style="animation-delay: 1.2s"/>
+  <g>
+    <rect x="708" y="86" width="120" height="44" rx="10" fill="#0f172a" stroke="#1e90ff" stroke-width="2"/>
+    <text x="768" y="106" text-anchor="middle" fill="#e2e8f0" font-size="12">Router LLM</text>
+    <text x="768" y="121" text-anchor="middle" fill="#93a4bd" font-size="9">failover 1er token</text>
+  </g>
 
-  <path class="arrow" d="M 190 185 L 245 185" />
-  <path class="arrow" d="M 430 165 L 485 130" />
-  <path class="arrow" d="M 600 170 L 600 235" />
-  <path class="dash" d="M 830 110 L 715 115" />
-  <path class="dash" d="M 830 205 L 715 145" />
-  <path class="dash" d="M 845 275 L 715 165" />
+  <!-- Torre GPU -->
+  <line x1="768" y1="130" x2="768" y2="162" stroke="#38bdf8" stroke-width="2" marker-end="url(#arrow-blue)"/>
+  <line class="flow" x1="768" y1="130" x2="768" y2="162" style="animation-delay: 1.5s"/>
+  <g>
+    <rect x="708" y="166" width="120" height="52" rx="10" fill="#101f38" stroke="#38bdf8" stroke-width="2"/>
+    <text x="768" y="188" text-anchor="middle" fill="#e2e8f0" font-size="12">Torre GPU</text>
+    <text x="768" y="203" text-anchor="middle" fill="#93a4bd" font-size="9">gemma4:12b · Whisper</text>
+  </g>
 
-  <text class="small" x="480" y="345" text-anchor="middle">Tailscale (LLM local nunca expuesto a Internet)</text>
+  <!-- Failover Dell -->
+  <line x1="828" y1="192" x2="862" y2="192" stroke="#64748b" stroke-width="2" stroke-dasharray="6 5" marker-end="url(#arrow)"/>
+  <line class="flow" x1="828" y1="192" x2="862" y2="192" style="animation-delay: 1.8s"/>
+  <text x="845" y="182" text-anchor="middle" fill="#93a4bd" font-size="9">failover</text>
+  <g>
+    <rect x="864" y="166" width="72" height="52" rx="10" fill="#0f172a" stroke="#1e90ff" stroke-width="2"/>
+    <text x="900" y="188" text-anchor="middle" fill="#e2e8f0" font-size="11">Dell</text>
+    <text x="900" y="203" text-anchor="middle" fill="#93a4bd" font-size="9">CPU 24/7</text>
+  </g>
+
+  <!-- Embeddings -->
+  <line x1="768" y1="218" x2="768" y2="246" stroke="#64748b" stroke-width="2" stroke-dasharray="6 5" marker-end="url(#arrow)"/>
+  <g>
+    <rect x="708" y="250" width="120" height="40" rx="10" fill="#0f172a" stroke="#1e90ff" stroke-width="2"/>
+    <text x="768" y="268" text-anchor="middle" fill="#e2e8f0" font-size="11">bge-m3</text>
+    <text x="768" y="281" text-anchor="middle" fill="#93a4bd" font-size="9">embeddings</text>
+  </g>
+
+  <!-- Evaluación -->
+  <g>
+    <rect x="24" y="250" width="360" height="40" rx="10" fill="#0f172a" stroke="#1e90ff" stroke-width="2"/>
+    <text x="204" y="268" text-anchor="middle" fill="#e2e8f0" font-size="11">evaluación reproducible (ragevals)</text>
+    <text x="204" y="281" text-anchor="middle" fill="#93a4bd" font-size="9">recall@5 0,983 · rechazo 1,000 · 0 fugas · gates en CI</text>
+  </g>
+  <line x1="384" y1="270" x2="404" y2="270" stroke="#64748b" stroke-width="2" marker-end="url(#arrow)"/>
+  <line x1="404" y1="270" x2="404" y2="224" stroke="#64748b" stroke-width="2" marker-end="url(#arrow)"/>
+
+  <!-- Footer -->
+  <text x="24" y="346" fill="#93a4bd" font-size="10" font-family="JetBrains Mono, monospace">consulta → recuperación (Chroma) → guardarraíles → router GPU→Dell → respuesta con fuentes</text>
+  <text x="24" y="364" fill="#475569" font-size="10" font-family="JetBrains Mono, monospace">líneas discontinuas = Tailscale · el LLM nunca se expone a internet</text>
 </svg>

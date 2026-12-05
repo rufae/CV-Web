@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
+import { motion, useReducedMotion, useScroll, useSpring } from 'framer-motion';
 import { Menu, Moon, Sun, X } from 'lucide-react';
 
 import { useI18n } from '@/shared/lib/i18n';
@@ -22,6 +23,15 @@ export function Header({ theme, onToggleTheme, activeSection }: HeaderProps) {
   const [menuOpen, setMenuOpen] = useState(false);
   const sheetRef = useRef<HTMLDivElement>(null);
   useFocusTrap(sheetRef, menuOpen);
+
+  // Progreso de lectura: refleja el scroll real (estado, no decoración).
+  const { scrollYProgress } = useScroll();
+  const reduce = useReducedMotion();
+  const progress = useSpring(scrollYProgress, {
+    stiffness: 140,
+    damping: 30,
+    restDelta: 0.001,
+  });
 
   const navItems: NavItem[] = [
     { id: 'projects', label: t.header.nav.projects },
@@ -49,7 +59,8 @@ export function Header({ theme, onToggleTheme, activeSection }: HeaderProps) {
     };
   }, [menuOpen]);
 
-  const langControl = (
+  // `idScope` evita layoutIds duplicados (la hoja móvil monta otro árbol).
+  const langControl = (idScope: string) => (
     <div
       role="group"
       aria-label={t.header.language}
@@ -62,13 +73,19 @@ export function Header({ theme, onToggleTheme, activeSection }: HeaderProps) {
           onClick={() => setLang(option)}
           aria-pressed={lang === option}
           className={cn(
-            'rounded-[4px] px-2.5 py-1 font-mono text-xs font-medium uppercase transition-colors',
-            lang === option
-              ? 'bg-accent-strong text-white'
-              : 'text-muted-foreground hover:text-foreground',
+            'relative rounded-[4px] px-2.5 py-1 font-mono text-xs font-medium uppercase transition-colors',
+            lang === option ? 'text-white' : 'text-muted-foreground hover:text-foreground',
           )}
         >
-          {option}
+          {lang === option && (
+            <motion.span
+              layoutId={`lang-pill-${idScope}`}
+              aria-hidden="true"
+              className="absolute inset-0 rounded-[4px] bg-accent-strong"
+              transition={{ duration: reduce === true ? 0 : 0.3, ease: [0.16, 1, 0.3, 1] }}
+            />
+          )}
+          <span className="relative">{option}</span>
         </button>
       ))}
     </div>
@@ -79,14 +96,27 @@ export function Header({ theme, onToggleTheme, activeSection }: HeaderProps) {
       type="button"
       onClick={onToggleTheme}
       aria-label={theme === 'light' ? t.header.themeToDark : t.header.themeToLight}
-      className="inline-flex size-11 items-center justify-center rounded-md border border-border bg-surface text-foreground transition-colors hover:bg-surface-subtle sm:size-10"
+      className="inline-flex size-11 items-center justify-center overflow-hidden rounded-md border border-border bg-surface text-foreground transition-colors hover:bg-surface-subtle sm:size-10"
     >
-      {theme === 'light' ? <Moon className="h-4 w-4" /> : <Sun className="h-4 w-4" />}
+      <motion.span
+        key={theme}
+        initial={reduce === true ? false : { rotate: -90, opacity: 0, scale: 0.6 }}
+        animate={{ rotate: 0, opacity: 1, scale: 1 }}
+        transition={{ duration: reduce === true ? 0 : 0.35, ease: [0.16, 1, 0.3, 1] }}
+        className="flex"
+      >
+        {theme === 'light' ? <Moon className="h-4 w-4" /> : <Sun className="h-4 w-4" />}
+      </motion.span>
     </button>
   );
 
   return (
     <header className="fixed inset-x-0 top-0 z-40 border-b border-border bg-surface/80 backdrop-blur-md">
+      <motion.div
+        aria-hidden="true"
+        className="absolute inset-x-0 bottom-0 h-0.5 origin-left bg-accent-strong"
+        style={reduce === true ? { scaleX: scrollYProgress } : { scaleX: progress }}
+      />
       <div className="mx-auto flex h-16 max-w-[1120px] items-center justify-between gap-4 px-5 md:px-6">
         <a href="#hero" className="group flex min-w-0 flex-col">
           <span className="truncate text-base font-semibold leading-tight text-foreground">
@@ -106,18 +136,29 @@ export function Header({ theme, onToggleTheme, activeSection }: HeaderProps) {
                 className={cn(
                   'relative px-3 py-2 text-sm font-medium transition-colors',
                   isActive
-                    ? 'text-accent-strong after:absolute after:inset-x-3 after:-bottom-[3px] after:h-0.5 after:rounded-full after:bg-accent-strong'
+                    ? 'text-accent-strong'
                     : 'text-muted-foreground hover:text-foreground',
                 )}
               >
                 {item.label}
+                {isActive && (
+                  <motion.span
+                    aria-hidden="true"
+                    layoutId="nav-underline"
+                    className="absolute inset-x-3 -bottom-[3px] h-0.5 rounded-full bg-accent-strong"
+                    transition={{
+                      duration: reduce === true ? 0 : 0.35,
+                      ease: [0.16, 1, 0.3, 1],
+                    }}
+                  />
+                )}
               </a>
             );
           })}
         </nav>
 
         <div className="hidden items-center gap-2 lg:flex">
-          {langControl}
+          {langControl('desktop')}
           {themeButton}
         </div>
 
@@ -172,7 +213,7 @@ export function Header({ theme, onToggleTheme, activeSection }: HeaderProps) {
             </nav>
 
             <div className="flex items-center justify-between gap-4 border-t border-border px-5 py-4">
-              {langControl}
+              {langControl('sheet')}
               {themeButton}
             </div>
           </div>,

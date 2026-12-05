@@ -1,11 +1,14 @@
 import { lazy, Suspense } from 'react';
 import { Download, MessageCircle } from 'lucide-react';
 
+import { useApiStatus } from '@/features/chat/useApiStatus';
 import { useI18n } from '@/shared/lib/i18n';
+import { formatLatency } from '@/shared/lib/format-latency';
 import { useEvalReport, formatDecimal, formatPercent } from '@/shared/lib/eval-report';
 import { Button } from '@/shared/ui/button';
 import { MetricTile } from '@/shared/ui/metric-tile';
 import { Reveal } from '@/shared/ui/reveal';
+import { Stagger, StaggerItem } from '@/shared/ui/stagger';
 import { StatusPill } from '@/shared/ui/status-pill';
 
 const ChatEmbedded = lazy(() =>
@@ -23,8 +26,14 @@ function focusConsole() {
 export function Hero() {
   const { t } = useI18n();
   const report = useEvalReport();
+  const status = useApiStatus(true);
   const metrics = report.metrics ?? {};
   const leakCount = metrics.leaks ?? 0;
+  const p50 = formatLatency(status?.p50_ms ?? null);
+  const latencyNote =
+    p50 !== null
+      ? `${status?.samples ?? 0} resp. · p95 ${formatLatency(status?.p95_ms ?? null) ?? '—'}`
+      : t.metrics.latencyNote;
 
   return (
     <section
@@ -35,7 +44,7 @@ export function Hero() {
       <div aria-hidden="true" className="hero-halo pointer-events-none absolute inset-0" />
 
       <div className="relative mx-auto w-full max-w-[1120px] px-5 py-16 md:px-6 md:py-20">
-        <div className="grid items-center gap-12 lg:grid-cols-12">
+        <div className="grid grid-cols-1 items-center gap-12 lg:grid-cols-12">
           <div className="lg:col-span-7">
             <Reveal>
               <div className="flex flex-wrap items-center gap-3">
@@ -79,16 +88,17 @@ export function Hero() {
             </Reveal>
 
             <Reveal delay={0.24}>
-              <ul className="mt-8 flex flex-wrap items-center gap-x-3 gap-y-2">
+              <Stagger as="ul" className="mt-8 flex flex-wrap items-center gap-x-3 gap-y-2">
                 {STACK_TAGS.map((tag) => (
-                  <li
+                  <StaggerItem
                     key={tag}
+                    as="li"
                     className="mono-label rounded-md bg-surface-subtle px-2 py-1 text-muted-foreground"
                   >
                     {tag}
-                  </li>
+                  </StaggerItem>
                 ))}
-              </ul>
+              </Stagger>
             </Reveal>
           </div>
 
@@ -107,12 +117,23 @@ export function Hero() {
 
         <Reveal delay={0.18} className="mt-14">
           <p className="eyebrow mb-4">{t.hero.metricsLabel}</p>
-          <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
-            <MetricTile value={formatDecimal(metrics.recall_at_k)} label={t.metrics.recall} />
-            <MetricTile value={formatPercent(metrics.refusal_recall)} label={t.metrics.refusal} />
-            <MetricTile value={String(leakCount)} label={t.metrics.leaks} />
-            <MetricTile value="—" label={t.metrics.latency} note={t.metrics.latencyNote} />
-          </div>
+          <Stagger className="grid grid-cols-2 gap-4 lg:grid-cols-4">
+            <StaggerItem>
+              <MetricTile value={formatDecimal(metrics.recall_at_k)} label={t.metrics.recall} />
+            </StaggerItem>
+            <StaggerItem>
+              <MetricTile
+                value={formatPercent(metrics.refusal_recall)}
+                label={t.metrics.refusal}
+              />
+            </StaggerItem>
+            <StaggerItem>
+              <MetricTile value={String(leakCount)} label={t.metrics.leaks} />
+            </StaggerItem>
+            <StaggerItem>
+              <MetricTile value={p50 ?? '—'} label={t.metrics.latency} note={latencyNote} />
+            </StaggerItem>
+          </Stagger>
           <p className="mt-3 font-mono text-xs text-muted-foreground">
             {t.metrics.dataset} n={report.cases ?? '—'} · {report.date ?? '—'} ·{' '}
             <a href="#ai-lab" className="text-accent-strong underline">

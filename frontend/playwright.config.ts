@@ -16,7 +16,7 @@ export default defineConfig({
   projects: [{ name: 'chromium', use: { ...devices['Desktop Chrome'] } }],
   webServer: [
     {
-      command: `${PYTHON} -m uvicorn app.main:app --app-dir ../backend --host 127.0.0.1 --port 8010`,
+      command: `${PYTHON} -m uvicorn app.main:app --app-dir ../backend --host 127.0.0.1 --port 8010 --no-server-header`,
       port: 8010,
       reuseExistingServer: false,
       env: {

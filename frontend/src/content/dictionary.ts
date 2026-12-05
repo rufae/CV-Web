@@ -25,11 +25,18 @@ export interface CaseStudy {
   stack: string[];
   repo?: string;
   demo?: string;
-  diagram: 'rag' | 'twin' | 'pyme' | 'agents';
+  diagram: 'rag' | 'twin' | 'servibot' | 'ragevals';
   /** Pregunta sugerida para el asistente (CTA en la tarjeta). */
   ask?: string;
   featured?: boolean;
   pending?: boolean;
+}
+
+export interface OtherRepo {
+  name: string;
+  description: string;
+  language: string;
+  url: string;
 }
 
 export interface StackGroup {
@@ -140,6 +147,9 @@ export interface Dictionary {
     demo: string;
     askAssistant: string;
     synthetic: string;
+    othersTitle: string;
+    githubProfile: string;
+    others: OtherRepo[];
     items: CaseStudy[];
   };
   aiLab: {
@@ -162,6 +172,10 @@ export interface Dictionary {
     p50: string;
     p95: string;
     noData: string;
+    nodesTitle: string;
+    nodeNames: { tower: string; dell: string };
+    nodeStates: { up: string; degraded: string; down: string };
+    samples: string;
     evalTitle: string;
     tableMetric: string;
     tableValue: string;
@@ -200,6 +214,7 @@ export interface Dictionary {
     subjects: SubjectRow[];
     tfmTitle: string;
     tfmText: string;
+    tfmRepo: string;
     theoryTitle: string;
     theoryIntro: string;
     theoryConcept: string;

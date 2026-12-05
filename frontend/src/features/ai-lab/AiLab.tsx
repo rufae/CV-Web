@@ -1,9 +1,11 @@
 import { useEffect, useState } from 'react';
+import { motion, useReducedMotion } from 'framer-motion';
 import { Activity, BookOpen, Github, ShieldCheck, Swords } from 'lucide-react';
 
 import { askAssistant } from '@/features/chat/events';
 import { useApiStatus } from '@/features/chat/useApiStatus';
 import { useI18n } from '@/shared/lib/i18n';
+import { formatLatency } from '@/shared/lib/format-latency';
 import { formatDecimal, formatPercent, useEvalReport } from '@/shared/lib/eval-report';
 import { Badge } from '@/shared/ui/badge';
 import { Button } from '@/shared/ui/button';
@@ -11,19 +13,15 @@ import { Card } from '@/shared/ui/card';
 import { Reveal } from '@/shared/ui/reveal';
 import { Section, SectionHeader } from '@/shared/ui/section';
 import { StatusPill } from '@/shared/ui/status-pill';
+import { Stagger, StaggerItem } from '@/shared/ui/stagger';
+import { cn } from '@/shared/ui/utils';
 
 const REPO_URL = 'https://github.com/rufae/CV-Web';
 const STATUS_TONE = { online: 'success', degraded: 'warning', offline: 'danger' } as const;
 
-/** Latencia en ms -> texto corto ('420 ms', '1,24 s'); null si no hay datos. */
-function formatLatency(ms: number | null | undefined): string | null {
-  if (ms === null || ms === undefined) return null;
-  if (ms < 1000) return `${Math.round(ms)} ms`;
-  return `${(ms / 1000).toFixed(2).replace('.', ',')} s`;
-}
-
 export function AiLab() {
   const { t } = useI18n();
+  const reduce = useReducedMotion();
   const status = useApiStatus(true);
   const report = useEvalReport();
   const metrics = report.metrics ?? {};
@@ -105,8 +103,8 @@ export function AiLab() {
         <SectionHeader eyebrow={t.aiLab.eyebrow} title={t.aiLab.title} lead={t.aiLab.lead} />
       </Reveal>
 
-      <div className="grid gap-6 lg:grid-cols-12">
-        <Reveal className="lg:col-span-7">
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
+        <Reveal className="min-w-0 lg:col-span-7">
           <Card className="h-full p-6">
             <h3 className="text-xl font-semibold">{t.aiLab.architectureTitle}</h3>
             <img
@@ -117,28 +115,39 @@ export function AiLab() {
               height={380}
               className="mt-4 w-full rounded-lg border border-border"
             />
-            <ol className="mt-4 grid gap-2 sm:grid-cols-2">
+            <Stagger as="ol" className="mt-4 grid gap-2 sm:grid-cols-2">
               {t.aiLab.steps.map((step, index) => (
-                <li key={step} className="flex items-start gap-2 text-sm text-muted-foreground">
+                <StaggerItem
+                  key={step}
+                  as="li"
+                  className="flex items-start gap-2 text-sm text-muted-foreground"
+                >
                   <span className="mono-label mt-0.5 flex size-5 shrink-0 items-center justify-center rounded-full bg-accent-soft text-accent-strong">
                     {index + 1}
                   </span>
                   {step}
-                </li>
+                </StaggerItem>
               ))}
-            </ol>
-            <ul className="mt-5 space-y-1.5 border-t border-border pt-4">
+            </Stagger>
+            <Stagger as="ul" className="mt-5 space-y-1.5 border-t border-border pt-4" delay={0.15}>
               {t.aiLab.specs.map((spec) => (
-                <li key={spec} className="flex items-start gap-2 text-sm text-muted-foreground">
-                  <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-accent" aria-hidden="true" />
+                <StaggerItem
+                  key={spec}
+                  as="li"
+                  className="flex items-start gap-2 text-sm text-muted-foreground"
+                >
+                  <span
+                    className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-accent"
+                    aria-hidden="true"
+                  />
                   {spec}
-                </li>
+                </StaggerItem>
               ))}
-            </ul>
+            </Stagger>
           </Card>
         </Reveal>
 
-        <Reveal delay={0.06} className="lg:col-span-5">
+        <Reveal delay={0.06} className="min-w-0 lg:col-span-5">
           <Card className="flex h-full flex-col p-6">
             <h3 className="flex items-center gap-2 text-xl font-semibold">
               <Activity className="h-5 w-5 text-accent-strong" aria-hidden="true" />
@@ -176,10 +185,53 @@ export function AiLab() {
                 {t.aiLab.lastChecked.replace('{seconds}', String(secondsAgo))}
               </p>
             )}
+
+            {status?.providers !== undefined && status.providers.length > 0 && (
+              <div className="mt-auto pt-6">
+                <p className="mono-label text-muted-foreground">{t.aiLab.nodesTitle}</p>
+                <ul className="mt-2 space-y-1.5">
+                  {status.providers.map((provider) => (
+                    <li
+                      key={provider.name}
+                      className="flex items-center justify-between gap-3 text-sm"
+                    >
+                      <span className="text-muted-foreground">
+                        {(t.aiLab.nodeNames as Record<string, string>)[provider.name] ??
+                          provider.name}
+                      </span>
+                      <span
+                        className={cn(
+                          'flex items-center gap-1.5 font-mono text-xs',
+                          provider.state === 'up' && 'text-success',
+                          provider.state === 'degraded' && 'text-warning',
+                          provider.state === 'down' && 'text-danger',
+                        )}
+                      >
+                        <span
+                          aria-hidden="true"
+                          className={cn(
+                            'size-1.5 rounded-full',
+                            provider.state === 'up' && 'bg-success',
+                            provider.state === 'degraded' && 'bg-warning',
+                            provider.state === 'down' && 'bg-danger',
+                          )}
+                        />
+                        {t.aiLab.nodeStates[provider.state]}
+                      </span>
+                    </li>
+                  ))}
+                </ul>
+                {status.samples !== undefined && (
+                  <p className="mt-3 font-mono text-xs text-muted-foreground">
+                    {t.aiLab.samples.replace('{count}', String(status.samples))}
+                  </p>
+                )}
+              </div>
+            )}
           </Card>
         </Reveal>
 
-        <Reveal className="lg:col-span-12">
+        <Reveal className="min-w-0 lg:col-span-12">
           <Card className="p-6">
             <h3 className="text-xl font-semibold">{t.aiLab.evalTitle}</h3>
             <div className="mt-4 overflow-x-auto">
@@ -203,7 +255,21 @@ export function AiLab() {
                 </thead>
                 <tbody>
                   {rows.map((row) => (
-                    <tr key={row.metric} className="border-b border-border last:border-0">
+                    <motion.tr
+                      key={row.metric}
+                      initial={reduce === true ? false : 'hidden'}
+                      whileInView="show"
+                      viewport={{ once: true, amount: 0.6 }}
+                      variants={{
+                        hidden: { opacity: 0, y: 6 },
+                        show: {
+                          opacity: 1,
+                          y: 0,
+                          transition: { duration: 0.3, ease: [0.16, 1, 0.3, 1] },
+                        },
+                      }}
+                      className="border-b border-border last:border-0"
+                    >
                       <th scope="row" className="py-3 pr-4 font-normal text-foreground">
                         {row.metric}
                       </th>
@@ -220,7 +286,7 @@ export function AiLab() {
                           </Badge>
                         )}
                       </td>
-                    </tr>
+                    </motion.tr>
                   ))}
                 </tbody>
               </table>
@@ -254,7 +320,7 @@ export function AiLab() {
           </Card>
         </Reveal>
 
-        <Reveal className="lg:col-span-6">
+        <Reveal className="min-w-0 lg:col-span-6">
           <Card className="h-full p-6">
             <h3 className="flex items-center gap-2 text-xl font-semibold">
               <ShieldCheck className="h-5 w-5 text-accent-strong" aria-hidden="true" />
@@ -273,7 +339,7 @@ export function AiLab() {
           </Card>
         </Reveal>
 
-        <Reveal delay={0.06} className="lg:col-span-6">
+        <Reveal delay={0.06} className="min-w-0 lg:col-span-6">
           <Card className="flex h-full flex-col p-6">
             <h3 className="flex items-center gap-2 text-xl font-semibold">
               <Swords className="h-5 w-5 text-accent-strong" aria-hidden="true" />

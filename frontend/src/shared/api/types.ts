@@ -91,6 +91,11 @@ export interface FeedbackPayload {
   refused?: boolean;
 }
 
+export interface ApiProviderStatus {
+  name: string;
+  state: 'up' | 'degraded' | 'down';
+}
+
 export interface ApiStatus {
   llm: 'online' | 'degraded' | 'offline';
   tier: Tier;
@@ -98,4 +103,6 @@ export interface ApiStatus {
   p50_ms?: number | null;
   p95_ms?: number | null;
   samples?: number;
+  /** Estado por proveedor (solo nombre y estado). */
+  providers?: ApiProviderStatus[];
 }

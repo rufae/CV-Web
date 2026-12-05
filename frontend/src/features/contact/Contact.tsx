@@ -11,6 +11,7 @@ import { Input } from '@/shared/ui/input';
 import { Label } from '@/shared/ui/label';
 import { Reveal } from '@/shared/ui/reveal';
 import { Section, SectionHeader } from '@/shared/ui/section';
+import { Stagger, StaggerItem } from '@/shared/ui/stagger';
 import { StatusPill } from '@/shared/ui/status-pill';
 import { Textarea } from '@/shared/ui/textarea';
 
@@ -81,8 +82,8 @@ export function Contact() {
         <SectionHeader eyebrow={t.contact.eyebrow} title={t.contact.title} lead={t.contact.lead} />
       </Reveal>
 
-      <div className="grid gap-8 lg:grid-cols-12">
-        <Reveal className="lg:col-span-7">
+      <div className="grid grid-cols-1 gap-8 lg:grid-cols-12">
+        <Reveal from="left" className="min-w-0 lg:col-span-7">
           <Card className="p-6">
             <h3 className="text-xl font-semibold">{t.contact.formTitle}</h3>
             <form onSubmit={handleSubmit} className="mt-6 space-y-5" noValidate>
@@ -168,40 +169,40 @@ export function Contact() {
         </Reveal>
 
         <div className="space-y-6 lg:col-span-5">
-          <Reveal delay={0.06}>
+          <Reveal delay={0.06} from="right">
             <Card className="border-success/30 bg-success/5 p-6">
               <StatusPill tone="success" label={t.contact.availabilityTitle} pulse />
               <p className="mt-3 text-sm text-muted-foreground">{t.contact.availabilityText}</p>
             </Card>
           </Reveal>
 
-          <Reveal delay={0.12}>
+          <Reveal delay={0.12} from="right">
             <Card className="p-6">
               <h3 className="text-xl font-semibold">{t.contact.linksTitle}</h3>
-              <ul className="mt-4 space-y-2">
-                <li>
+              <Stagger as="ul" className="mt-4 space-y-2">
+                <StaggerItem as="li">
                   <a
                     href="https://github.com/rufae"
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="flex min-h-11 items-center gap-3 rounded-md border border-border px-3 text-sm font-medium transition-colors hover:border-accent/40 hover:bg-surface-subtle"
+                    className="flex min-h-11 items-center gap-3 rounded-md border border-border px-3 text-sm font-medium transition-colors hover:-translate-y-px hover:border-accent/40 hover:bg-surface-subtle hover:shadow-elevated"
                   >
                     <Github className="h-4 w-4" aria-hidden="true" />
                     GitHub
                   </a>
-                </li>
-                <li>
+                </StaggerItem>
+                <StaggerItem as="li">
                   <a
                     href="https://www.linkedin.com/in/rafael-casta%C3%B1o-blanca/"
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="flex min-h-11 items-center gap-3 rounded-md border border-border px-3 text-sm font-medium transition-colors hover:border-accent/40 hover:bg-surface-subtle"
+                    className="flex min-h-11 items-center gap-3 rounded-md border border-border px-3 text-sm font-medium transition-colors hover:-translate-y-px hover:border-accent/40 hover:bg-surface-subtle hover:shadow-elevated"
                   >
                     <Linkedin className="h-4 w-4" aria-hidden="true" />
                     LinkedIn
                   </a>
-                </li>
-                <li className="flex items-center gap-2">
+                </StaggerItem>
+                <StaggerItem as="li" className="flex items-center gap-2">
                   <span className="flex min-h-11 flex-1 items-center gap-3 rounded-md border border-border px-3 text-sm">
                     <Mail className="h-4 w-4 shrink-0" aria-hidden="true" />
                     <span className="truncate">Email</span>
@@ -216,8 +217,8 @@ export function Contact() {
                     {copied ? <Check className="h-4 w-4" /> : <Copy className="h-4 w-4" />}
                     {copied ? t.common.copied : t.common.copy}
                   </Button>
-                </li>
-              </ul>
+                </StaggerItem>
+              </Stagger>
               <p aria-live="polite" className="sr-only">
                 {copied ? t.common.copied : ''}
               </p>

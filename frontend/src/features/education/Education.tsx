@@ -2,9 +2,12 @@ import { BookOpen, GraduationCap, Languages, ScrollText } from 'lucide-react';
 
 import { useI18n } from '@/shared/lib/i18n';
 import { Badge } from '@/shared/ui/badge';
+import { Button } from '@/shared/ui/button';
 import { Card } from '@/shared/ui/card';
 import { Reveal } from '@/shared/ui/reveal';
 import { Section, SectionHeader } from '@/shared/ui/section';
+
+const TFM_REPO = 'https://github.com/rufae/Servibot';
 
 export function Education() {
   const { t } = useI18n();
@@ -17,7 +20,7 @@ export function Education() {
       </Reveal>
 
       <Reveal>
-        <Card className="p-6 hover:border-accent/40 lg:p-8">
+        <Card className="p-6 transition-[box-shadow,border-color] duration-200 hover:border-accent/40 hover:shadow-elevated lg:p-8">
           <div className="flex flex-wrap items-center gap-2">
             <Badge>{education.masterTag}</Badge>
             <span className="mono-label text-muted-foreground">{education.masterPeriod}</span>
@@ -31,6 +34,11 @@ export function Education() {
               {education.tfmTitle}
             </p>
             <p className="max-w-[80ch] text-sm text-muted-foreground">{education.tfmText}</p>
+            <Button variant="secondary" size="sm" asChild className="mt-3">
+              <a href={TFM_REPO} target="_blank" rel="noopener noreferrer">
+                {education.tfmRepo}
+              </a>
+            </Button>
           </div>
 
           <div className="mt-8">
@@ -83,7 +91,7 @@ export function Education() {
 
       <div className="mt-6 grid gap-6 md:grid-cols-3">
         <Reveal>
-          <Card className="h-full p-6">
+          <Card className="h-full p-6 transition-[box-shadow,border-color] duration-200 hover:border-accent/40 hover:shadow-elevated">
             <h3 className="flex items-center gap-2 text-base font-semibold">
               <GraduationCap className="h-5 w-5 text-accent-strong" aria-hidden="true" />
               {education.cfgsTitle}
@@ -94,7 +102,7 @@ export function Education() {
         </Reveal>
 
         <Reveal delay={0.06}>
-          <Card className="h-full p-6">
+          <Card className="h-full p-6 transition-[box-shadow,border-color] duration-200 hover:border-accent/40 hover:shadow-elevated">
             <h3 className="flex items-center gap-2 text-base font-semibold">
               <BookOpen className="h-5 w-5 text-accent-strong" aria-hidden="true" />
               {education.certificationsTitle}
@@ -117,7 +125,7 @@ export function Education() {
         </Reveal>
 
         <Reveal delay={0.12}>
-          <Card className="h-full p-6">
+          <Card className="h-full p-6 transition-[box-shadow,border-color] duration-200 hover:border-accent/40 hover:shadow-elevated">
             <h3 className="flex items-center gap-2 text-base font-semibold">
               <Languages className="h-5 w-5 text-accent-strong" aria-hidden="true" />
               {education.languagesTitle}

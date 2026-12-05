@@ -11,8 +11,8 @@ export function About() {
         <SectionHeader eyebrow={t.about.eyebrow} title={t.about.title} />
       </Reveal>
 
-      <div className="grid items-start gap-8 md:grid-cols-12">
-        <Reveal className="md:col-span-4">
+      <div className="grid grid-cols-1 items-start gap-8 md:grid-cols-12">
+        <Reveal from="left" className="md:col-span-4">
           <img
             src="/RAFAEL.png"
             alt={t.about.photoAlt}
@@ -22,7 +22,7 @@ export function About() {
           />
         </Reveal>
 
-        <Reveal delay={0.06} className="md:col-span-8">
+        <Reveal delay={0.06} from="right" className="md:col-span-8">
           <div className="space-y-4 text-lg leading-relaxed text-muted-foreground">
             <p>{t.about.paragraph1}</p>
             <p>{t.about.paragraph2}</p>
