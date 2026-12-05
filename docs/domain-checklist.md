@@ -1,13 +1,13 @@
 # Checklist: comprar el dominio y publicar CVWEB
 
 > Pasos exactos para pasar de `http://cv-web.home/` (LAN) a
-> `https://tudominio.com/` en el nodo HP, sin sorpresas.
+> `https://tudominio.com/` en el nodo Dell, sin sorpresas.
 
 ## 1. Dominio y DNS
 
 1. Compra el dominio (Cloudflare Registrar, Porkbun o similar; evita renovaciones caras).
 2. En el DNS, apunta al nodo **solo mediante proxy con tunnel** (ver ADR-0005):
-   - **Opción A (recomendada con CGNAT):** Cloudflare Tunnel (`cloudflared`) en el HP → sin abrir puertos y con TLS del borde.
+   - **Opción A (recomendada con CGNAT):** Cloudflare Tunnel (`cloudflared`) en el Dell → sin abrir puertos y con TLS del borde.
    - **Opción B (IP pública/forwarding):** registro `A` a tu IP pública y `ufw allow 80,443`.
 3. Sube el TTL bajo (300 s) hasta confirmar que todo funciona; luego súbelo.
 

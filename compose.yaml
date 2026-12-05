@@ -22,8 +22,11 @@ services:
       # En producción, restringe el Host en .env (evita Host-header attacks):
       # ALLOWED_HOSTS=cv-web.home,tu-dominio  (por defecto "*", solo para local)
     ports:
-      # Escucha solo en loopback: nada externo habla con uvicorn directamente.
-      - "127.0.0.1:8086:8000"
+      # En el HP iba en 0.0.0.0; aquí NPM (cv-web.home) apunta a la IP LAN.
+      # CVWEB_BIND_IP se lee del .env del proyecto: usa 192.168.1.121 en el
+      # nodo (solo LAN: ni tailnet ni puentes Docker hablan con uvicorn) y
+      # 127.0.0.1 en local. Sin él, 0.0.0.0.
+      - "${CVWEB_BIND_IP:-0.0.0.0}:8086:8000"
     volumes:
       - ./data:/data
       # Aislamiento FS: SOLO la carpeta publica del baul, en solo lectura.

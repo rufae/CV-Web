@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Despliegue Docker en el nodo HP: build + arranque + verificación.
+# Despliegue Docker en el nodo (Dell): build + arranque + verificación.
 # Uso: ./deploy/deploy-docker.sh
 set -euo pipefail
 
@@ -14,7 +14,11 @@ docker compose up -d --build
 docker compose ps
 
 echo "--- Verificación ---"
-curl -fsS http://127.0.0.1:8086/api/health
+# El puerto puede estar atado solo a la IP LAN (CVWEB_BIND_IP en .env) para
+# que ni la tailnet ni los puentes Docker hablen con uvicorn: pruébala.
+BIND_IP="$(grep -E '^CVWEB_BIND_IP=' .env | cut -d= -f2- || true)"
+BIND_IP="${BIND_IP:-127.0.0.1}"
+curl -fsS "http://${BIND_IP}:8086/api/health"
 echo
-curl -fsS http://127.0.0.1:8086/api/status
+curl -fsS "http://${BIND_IP}:8086/api/status"
 echo

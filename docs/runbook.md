@@ -1,6 +1,6 @@
 # Runbook de CV Web
 
-> **El despliegue actual del nodo HP es Docker** (`compose.yaml`,
+> **El despliegue actual del nodo Dell es Docker** (`compose.yaml`,
 > `docker compose up -d --build`, `cv-web.home` → `127.0.0.1:8086`):
 > ver [`docs/deployment-guide.md`](deployment-guide.md).
 > Esta guía se conserva para la alternativa systemd + Caddy y las operaciones

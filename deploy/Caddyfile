@@ -1,6 +1,6 @@
-# Rafita / CV Web — Caddy (alternativa al nginx-proxy-manager del HP).
+# Rafita / CV Web — Caddy (alternativa al nginx-proxy-manager del Dell).
 # Instalación: copiar a /etc/caddy/Caddyfile.d/cvweb.caddy o incluirlo desde el Caddyfile principal.
-# En el nodo HP actual el proxy es nginx-proxy-manager: cv-web.home → 127.0.0.1:8086.
+# En el nodo Dell el proxy es nginx-proxy-manager: cv-web.home → 192.168.1.121:8086.
 
 cv-web.home {
 	# Caché: assets con hash inmutables; HTML siempre fresco

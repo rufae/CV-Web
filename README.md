@@ -6,7 +6,7 @@
 Portfolio personal (React + FastAPI) cuyo asistente es **Rafita**, el segundo
 cerebro de Rafael: **RAG sobre un vault Obsidian público**, enrutado de LLM
 entre nodos propios (`gemma4:12b`: torre GPU → nodo Dell) y despliegue
-self-hosted en un nodo HP. El objetivo es demostrar ingeniería de IA aplicada:
+self-hosted en un nodo Dell. El objetivo es demostrar ingeniería de IA aplicada:
 recuperación con umbrales calibrados, guardarraíles contra inyección y fuga de
 datos, evaluación reproducible y operación con failover.
 
@@ -30,7 +30,7 @@ datos, evaluación reproducible y operación con failover.
 ![Arquitectura](frontend/public/architecture.svg)
 
 nginx-proxy-manager o Caddy (TLS, cabeceras, SSE sin buffering) → FastAPI en el
-nodo HP (estáticos + API + Chroma) → Ollama en la torre/Dell por Tailscale
+nodo Dell (estáticos + API + Chroma) → Ollama en la torre/Dell por Tailscale
 (LLM nunca expuesto).
 
 ## Cómo se ve
@@ -75,14 +75,15 @@ cp backend/.env.example .env         # secretos y configuración
 docker compose up -d --build         # http://127.0.0.1:8086
 ```
 
-En el nodo HP, nginx-proxy-manager publica `http://cv-web.home/` → `8086`.
+En el nodo Dell, nginx-proxy-manager publica `http://cv-web.home/` →
+`192.168.1.121:8086` (el HP solo corre localai-fidelity y localai-sales).
 Detalles y operación: [`docs/deployment-guide.md`](docs/deployment-guide.md).
 
 ## Estructura
 
 ```
 Dockerfile     imagen multi-stage (frontend + backend)
-compose.yaml   servicio cvweb en el nodo HP (8086)
+compose.yaml   servicio cvweb en el nodo Dell (8086, atado a CVWEB_BIND_IP)
 backend/       FastAPI (app/), tests/, scripts/ (ingesta, facts), locks reproducibles
 frontend/      React 19 + Vite 7 (features/, shared/, content/, e2e/)
 eval/          dataset.jsonl, redteam.jsonl, run_eval.py, check_consistency.py, reports/

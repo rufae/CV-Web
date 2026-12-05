@@ -6,7 +6,7 @@
 ## 1. Visión general
 
 ```
-Visitante ──HTTPS──► FastAPI (uvicorn)          [objetivo: nodo HP]
+Visitante ──HTTPS──► FastAPI (uvicorn)          [nodo Dell]
                       ├─ /            → frontend/dist (estáticos, T1.9)
                       ├─ /api/health
                       ├─ /api/chat    → Gemini hoy; Ollama vía Tailscale en F2 (SSE)

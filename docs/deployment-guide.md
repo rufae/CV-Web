@@ -1,26 +1,28 @@
 # Guía de despliegue de Rafita / CV Web
 
-> Arquitectura real: el nodo **HP** (`nodochicohp`, Tailscale `<hp-tailscale>`)
-> sirve la web y la API en Docker; la inferencia vive en la **torre GPU**
-> (`rafael-server`, `<torre-tailscale>:11435`, RTX 3060) y en el **nodo Dell**
-> (`<dell-tailscale>:11434`) como respaldo, siempre por Tailscale.
-> Los embeddings (`bge-m3`) siempre se calculan en el Dell.
-> El proxy del HP es **nginx-proxy-manager**: `http://cv-web.home/` → `127.0.0.1:8086`.
+> Arquitectura real: la web y la API viven en el **nodo Dell** (`nodo-dell-1`,
+> 192.168.1.121, Tailscale `<dell-tailscale>`), en Docker; la inferencia usa la
+> **torre GPU** (`rafael-server`, `<torre-tailscale>:11435`, RTX 3060) y el
+> propio **Dell** (`<dell-tailscale>:11434`) como respaldo, siempre por Tailscale.
+> Los embeddings (`bge-m3`) se calculan en el Dell.
+> El proxy es **nginx-proxy-manager** (también en el Dell): `http://cv-web.home/`
+> → `192.168.1.121:8086`. El **HP** (`nodochicohp`) no aloja CVWEB: solo corre
+> `localai-fidelity` (8100) y `localai-sales` (8090).
 
 ## 0. Servicios en la tailnet
 
 | Nodo | Tailscale | Servicio | Modelo |
 |---|---|---|---|
 | Torre GPU (rafael-server) | `<torre-tailscale>:11435` | `rafita-ollama-gpu` (Docker, solo tailnet) | `gemma4:12b` |
-| Nodo Dell | `<dell-tailscale>:11434` | Ollama | `gemma4:12b` + `bge-m3:latest` |
-| Nodo HP | `<hp-tailscale>` | `cvweb_api` (Docker) + nginx-proxy-manager | — |
+| Nodo Dell | `<dell-tailscale>:11434` | Ollama + `cvweb_api` (Docker) + nginx-proxy-manager | `gemma4:12b` + `bge-m3:latest` |
+| Nodo HP | `<hp-tailscale>` | `localai-fidelity` (8100) y `localai-sales` (8090) | — |
 
 El router (`LLM_PROVIDERS_ORDER=tower,dell`) usa la torre mientras está
 encendida y sáltala sin coste cuando está apagada (health check + circuit
 breaker). Si la torre está apagada o tarda más de
 `LLM_FIRST_TOKEN_TIMEOUT_S`, la respuesta la genera el Dell (más lento).
 
-## 1. Despliegue con Docker en el HP (el actual)
+## 1. Despliegue con Docker en el Dell (el actual)
 
 ```bash
 # Repo y datos
@@ -41,7 +43,7 @@ curl -s http://127.0.0.1:8086/api/status    # {"llm":"online","tier":"gpu"}
 curl -s http://127.0.0.1:8086/api/health    # {"status":"ok"}
 ```
 
-Valores del `.env` en el HP:
+Valores del `.env` en el Dell:
 
 ```dotenv
 APP_ENV=production
@@ -134,13 +136,15 @@ rsync -av --delete \
   --exclude frontend/node_modules --exclude frontend/dist --exclude frontend/dist-ssr \
   --exclude backend/.venv --exclude backend/data \
   --exclude data --exclude vault --exclude vault_deploy \
-  ./ server@nodochicohp:/home/server/proyectos/CVWEB/
+  ./ nodo-dell-1:/home/server/proyectos/CVWEB/
 
-ssh server@nodochicohp 'cd /home/server/proyectos/CVWEB && ./deploy/deploy-docker.sh'
+ssh nodo-dell-1 'cd /home/server/proyectos/CVWEB && ./deploy/deploy-docker.sh'
 ```
 
 `compose.yaml` tiene prioridad sobre el antiguo `docker-compose.yml`, así que
-el build pasa a ser multi-stage (ya no hace falta Node en el HP).
+el build pasa a ser multi-stage (ya no hace falta Node en el nodo). El puerto
+8086 va atado a `CVWEB_BIND_IP` (la IP LAN que usa nginx-proxy-manager), no a
+`0.0.0.0`.
 
 ## 5. Actualizar y revertir
 

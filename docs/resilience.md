@@ -15,7 +15,7 @@
 | SMTP caído | Mensaje a outbox con backoff; visitante recibe confirmación genérica | `test_contact.py` |
 | Chroma con otro `EMBED_MODEL` | Error explícito (reindexar), nunca resultados basura | `test_store.py` |
 | Ollama/embeddings caídos en la consulta | 503 controlado antes del stream | `test_chat_sse.py` (sin retriever) |
-| Disco lleno / reinicio del HP | Pendiente de medir en el nodo | — |
+| Disco lleno / reinicio del Dell | Pendiente de medir en el nodo | — |
 | Corte de Tailscale | Equivalente a “proveedor caído”: failover/errores controlados | pendiente de medir |
 
 Tiempos de detección y recuperación medidos: pendientes (game day en el nodo).
