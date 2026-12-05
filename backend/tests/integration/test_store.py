@@ -50,6 +50,24 @@ def test_persistence_across_instances(tmp_path: Path) -> None:
     assert reopened.query([1.0, 0.0], top_k=1)[0].id == "a"
 
 
+def test_query_recovers_when_the_collection_is_replaced(tmp_path: Path) -> None:
+    """La ingesta `--rebuild` promociona otra colección con el mismo nombre
+    pero otro id: la app viva, que tenía la vieja cacheada, debe reabrirla
+    en vez de devolver un 500 en el chat."""
+    _store(tmp_path).upsert([_chunk("a", "texto")], [[1.0, 0.0]])
+    store = _store(tmp_path, read_only=True)
+    assert store.query([1.0, 0.0], top_k=1)
+
+    writer = _store(tmp_path)
+    replacement = writer.start_replacement()
+    replacement.upsert([_chunk("b", "reindexada")], [[1.0, 0.0]])
+    writer.commit_replacement(replacement)
+
+    # El id cacheado ya no existe: al reabrir ve la colección promocionada.
+    assert [hit.id for hit in store.query([1.0, 0.0], top_k=1)] == ["b"]
+    assert store.count() == 1
+
+
 def test_model_mismatch_raises_explicit_error(tmp_path: Path) -> None:
     _store(tmp_path, model="bge-m3").upsert([_chunk("a", "texto")], [[1.0, 0.0]])
 

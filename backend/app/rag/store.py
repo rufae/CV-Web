@@ -89,7 +89,13 @@ class ChromaStore:
         return collection
 
     def count(self) -> int:
-        return int(self._collection.count())
+        try:
+            return int(self._collection.count())
+        except NotFoundError:
+            # Ver el comentario de `query`: la colección activa puede haber
+            # cambiado de id tras una reindexación.
+            self._collection = self._open_or_create_collection()
+            return int(self._collection.count())
 
     def upsert(
         self,
@@ -144,12 +150,22 @@ class ChromaStore:
         with suppress(NotFoundError):
             self._client.delete_collection(backup)
 
-    def query(self, embedding: list[float], *, top_k: int = 5) -> list[QueryHit]:
-        result = self._collection.query(
+    def _query_collection(self, embedding: list[float], *, top_k: int) -> Any:
+        return self._collection.query(
             query_embeddings=[embedding],
             n_results=max(1, top_k),
             include=["documents", "metadatas", "distances"],
         )
+
+    def query(self, embedding: list[float], *, top_k: int = 5) -> list[QueryHit]:
+        try:
+            result = self._query_collection(embedding, top_k=top_k)
+        except NotFoundError:
+            # La ingesta `--rebuild` promociona otra colección con el mismo
+            # nombre pero con otro id; el proceso vivo seguía apuntando a la
+            # vieja (ya borrada) y el chat respondía 500. Reabrimos y reintentamos.
+            self._collection = self._open_or_create_collection()
+            result = self._query_collection(embedding, top_k=top_k)
         ids = result["ids"][0]
         documents = result["documents"][0]
         metadatas = result["metadatas"][0]
