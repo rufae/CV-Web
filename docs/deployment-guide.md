@@ -97,7 +97,7 @@ docker compose exec cvweb python scripts/ingest_public_vault.py --vault /vault -
 Reindexado diario opcional (cron del usuario `server`):
 
 ```cron
-0 4 * * * cd /home/server/proyectos/CVWEB && docker compose exec -T cvweb python scripts/ingest_public_vault.py --vault /vault >/dev/null 2>&1
+0 4 * * * cd /home/server/proyectos/CVWEB && docker compose exec -T cvweb python scripts/ingest_public_vault.py --vault /vault --rebuild >> /home/server/proyectos/CVWEB/data/ingest-cron.log 2>&1
 ```
 
 ## 3. Proxy (nginx-proxy-manager)
