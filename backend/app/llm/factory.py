@@ -18,6 +18,7 @@ def build_providers(settings: Settings) -> list[LLMProvider]:
             settings.llm_tower_model,
             name="tower",
             connect_timeout_s=settings.llm_connect_timeout_s,
+            read_timeout_s=settings.llm_read_timeout_s,
         )
 
     if settings.llm_dell_url and settings.llm_dell_model:
@@ -26,6 +27,7 @@ def build_providers(settings: Settings) -> list[LLMProvider]:
             settings.llm_dell_model,
             name="dell",
             connect_timeout_s=settings.llm_connect_timeout_s,
+            read_timeout_s=settings.llm_read_timeout_s,
         )
 
     if settings.gemini_enabled and settings.google_api_key:

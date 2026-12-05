@@ -34,6 +34,7 @@ class Settings(BaseSettings):
     llm_dell_url: str = ""
     llm_dell_model: str = ""
     llm_connect_timeout_s: float = 1.5
+    llm_read_timeout_s: float = 60.0
     llm_health_ttl_s: float = 10.0
     llm_first_token_timeout_s: float = 15.0
     llm_max_concurrency: int = 2
@@ -45,7 +46,9 @@ class Settings(BaseSettings):
     rate_limit_contact: str = "3/hour"
     rate_limit_feedback: str = "20/hour"
     daily_chat_budget: int = 500
-    trusted_proxy_ips: str = "127.0.0.1"
+    # Proxies de confianza (CSV, admite CIDR). Solo ellos pueden aportar
+    # X-Forwarded-For/Proto: en Docker añade 172.16.0.0/12 (red por defecto).
+    trusted_proxy_ips: str = "127.0.0.1,::1"
     public_contact_allowlist: str = ""
     allowed_output_domains: str = "github.com,linkedin.com"
     daily_contact_budget: int = 50

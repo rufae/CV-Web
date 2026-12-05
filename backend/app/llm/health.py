@@ -73,6 +73,9 @@ class HealthMonitor:
 
     async def start(self) -> None:
         if self._task is None:
+            # Primera ronda antes de servir: el estado público nunca parte de
+            # una foto optimista (p. ej. «gpu» con la torre apagada).
+            await self.check_once()
             self._task = asyncio.create_task(self._run())
 
     async def stop(self) -> None:
@@ -147,6 +150,7 @@ class HealthMonitor:
         return (now - status.opened_at_s) < self._config.circuit_open_s
 
     async def _run(self) -> None:
+        # `start()` ya hizo la primera ronda; aquí se espera al primer ttl.
         while True:
-            await self.check_once()
             await asyncio.sleep(self._config.ttl_s)
+            await self.check_once()

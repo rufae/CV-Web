@@ -1,6 +1,9 @@
 .git
-.env
-.env.*
+# Nunca dentro de la imagen: ni en la raíz ni en backend/ (secretos).
+.env*
+**/.env*
+!**/.env.example
+!.env.example
 .github
 .vscode
 .idea
@@ -26,6 +29,7 @@ eval/fixtures
 **/.pytest_cache
 **/.ruff_cache
 **/.mypy_cache
+**/latency.json
 
 docs
 design.md

@@ -1,6 +1,6 @@
 """Tests del estado público del servicio (T2.6)."""
 
-from app.features.health.service import llm_status
+from app.features.health.service import llm_status, public_providers
 from app.llm.health import ProviderState, ProviderStatus
 
 
@@ -30,3 +30,27 @@ def test_tier_is_gpu_only_when_tower_is_up() -> None:
     )
 
     assert result == {"llm": "online", "tier": "gpu"}
+
+
+def test_public_provider_is_degraded_with_pending_failures() -> None:
+    # Histéresis: un fallo aislado no baja el estado interno, pero el público
+    # no debe mostrar «activo» con fallos pendientes.
+    tower = _status("tower", ProviderState.UP)
+    tower.consecutive_failures = 1
+
+    assert public_providers([tower, _status("dell", ProviderState.UP)]) == [
+        {"name": "tower", "state": "degraded"},
+        {"name": "dell", "state": "up"},
+    ]
+
+
+def test_public_provider_keeps_down_and_degraded() -> None:
+    statuses = [
+        _status("tower", ProviderState.DOWN),
+        _status("dell", ProviderState.DEGRADED),
+    ]
+
+    assert public_providers(statuses) == [
+        {"name": "tower", "state": "down"},
+        {"name": "dell", "state": "degraded"},
+    ]

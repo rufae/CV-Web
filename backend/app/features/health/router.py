@@ -1,5 +1,6 @@
 """Endpoints de salud, estado público y métricas (T2.6/T7.6)."""
 
+import hmac
 import time
 from pathlib import Path
 
@@ -8,7 +9,7 @@ from fastapi import APIRouter, HTTPException, Request, Response
 from app.core.config import get_settings
 from app.core.latency import LATENCY
 from app.core.metrics import metrics_content_type, render_metrics
-from app.features.health.service import LlmStatus, llm_status
+from app.features.health.service import LlmStatus, llm_status, public_providers
 from app.llm.health import HealthMonitor
 
 router = APIRouter(tags=["health"])
@@ -18,7 +19,10 @@ def _require_metrics_token(request: Request) -> None:
     token = get_settings().metrics_token
     if token == "":
         raise HTTPException(status_code=404, detail="Not found")
-    if request.headers.get("x-metrics-token") != token:
+    # Comparación en tiempo constante: un atacante no puede inferir el token
+    # prefijo a prefijo midiendo la latencia de la respuesta 401.
+    provided = request.headers.get("x-metrics-token", "")
+    if not hmac.compare_digest(provided.encode("utf-8"), token.encode("utf-8")):
         raise HTTPException(status_code=401, detail="Unauthorized")
 
 
@@ -67,4 +71,5 @@ async def status(request: Request) -> LlmStatus:
         "p50_ms": stats.p50_ms,
         "p95_ms": stats.p95_ms,
         "samples": stats.samples,
+        "providers": public_providers(monitor.statuses),
     }

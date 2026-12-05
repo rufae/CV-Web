@@ -5,6 +5,9 @@ local: se neutraliza cualquier valor externo antes de crear la app.
 """
 
 import os
+from collections.abc import Iterator
+
+import pytest
 
 _NEUTRAL_ENV = {
     # APP_ENV se deja en su valor por defecto (development): el modo "test"
@@ -32,3 +35,15 @@ _NEUTRAL_ENV = {
 
 for _key, _value in _NEUTRAL_ENV.items():
     os.environ[_key] = _value
+
+
+@pytest.fixture(autouse=True)
+def _reset_latency() -> Iterator[None]:
+    """Latencia hermética: cada test empieza sin muestras ni fichero pegado."""
+    from app.core.latency import LATENCY
+
+    LATENCY.set_persist_path(None)
+    LATENCY.reset()
+    yield
+    LATENCY.set_persist_path(None)
+    LATENCY.reset()

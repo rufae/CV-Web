@@ -6,6 +6,7 @@
 # Estado local y datos personales (nunca al repositorio)
 backend/.venv/
 backend/data/
+backend/latency.json
 data/
 vault/
 vault_deploy/

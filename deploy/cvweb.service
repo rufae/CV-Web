@@ -10,7 +10,7 @@ User=cvweb
 Group=cvweb
 WorkingDirectory=/opt/cvweb/current/backend
 EnvironmentFile=/opt/cvweb/.env
-ExecStart=/opt/cvweb/venv/bin/uvicorn app.main:app --host 127.0.0.1 --port 8000 --proxy-headers --forwarded-allow-ips=127.0.0.1 --workers 1
+ExecStart=/opt/cvweb/venv/bin/uvicorn app.main:app --host 127.0.0.1 --port 8000 --proxy-headers --forwarded-allow-ips=127.0.0.1 --workers 1 --no-server-header
 Restart=always
 RestartSec=3
 TimeoutStopSec=20

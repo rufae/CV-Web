@@ -11,8 +11,21 @@ from app.core.logging import request_id_var
 SECURITY_HEADERS: dict[str, str] = {
     "X-Content-Type-Options": "nosniff",
     "Referrer-Policy": "strict-origin-when-cross-origin",
-    "Permissions-Policy": "camera=(), microphone=(), geolocation=(), payment=()",
+    "Permissions-Policy": (
+        "accelerometer=(), autoplay=(), browsing-topics=(), camera=(), encrypted-media=(), "
+        "geolocation=(), gyroscope=(), idle-detection=(), magnetometer=(), microphone=(), "
+        "payment=(), picture-in-picture=(), screen-wake-lock=(), usb=(), xr-spatial-tracking=()"
+    ),
     "X-Frame-Options": "DENY",
+    "Cross-Origin-Opener-Policy": "same-origin",
+    "Cross-Origin-Resource-Policy": "same-origin",
+    # Políticas de plug-ins heredados (IE/Edge antiguos) y agente por origen.
+    "X-Permitted-Cross-Domain-Policies": "none",
+    "Origin-Agent-Cluster": "?1",
+    # HSTS por si el backend se sirve directamente por TLS (Caddy también lo envía).
+    "Strict-Transport-Security": "max-age=31536000; includeSubDomains",
+    # uvicorn omite su banner si la app ya envía `Server` (config.server_header).
+    "Server": "cv-web",
     "Content-Security-Policy": (
         "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; "
         "img-src 'self' data:; font-src 'self'; connect-src 'self'; object-src 'none'; "

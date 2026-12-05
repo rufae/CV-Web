@@ -15,8 +15,15 @@ services:
     container_name: cvweb_api
     restart: unless-stopped
     env_file: .env
+    environment:
+      # Solo el proxy del host (nginx-proxy-manager/Caddy) va delante; el puerto
+      # queda en 127.0.0.1 y la red Docker es de confianza para X-Forwarded-For.
+      TRUSTED_PROXY_IPS: "127.0.0.1,::1,172.16.0.0/12"
+      # En producción, restringe el Host en .env (evita Host-header attacks):
+      # ALLOWED_HOSTS=cv-web.home,tu-dominio  (por defecto "*", solo para local)
     ports:
-      - "8086:8000"
+      # Escucha solo en loopback: nada externo habla con uvicorn directamente.
+      - "127.0.0.1:8086:8000"
     volumes:
       - ./data:/data
       # Aislamiento FS: SOLO la carpeta publica del baul, en solo lectura.

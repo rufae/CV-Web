@@ -2,6 +2,7 @@
 
 import secrets
 from collections.abc import AsyncIterator
+from typing import Literal
 
 from fastapi import APIRouter, Depends, Request
 from fastapi.responses import JSONResponse, StreamingResponse
@@ -125,6 +126,10 @@ async def chat_sse(payload: ChatRequest, request: Request) -> StreamingResponse 
             },
         )
 
+    # El tier del meta refleja el proveedor que RESPONDE, no la última foto
+    # del monitor (evita anunciar "gpu" cuando la torre acaba de caerse).
+    served_tier: Literal["gpu", "cpu"] = "gpu" if routed.meta.provider == "tower" else "cpu"
+
     sources_event = SourcesEvent(
         sources=[
             SourceItem(n=source.n, title=source.title, section=source.section)
@@ -145,7 +150,7 @@ async def chat_sse(payload: ChatRequest, request: Request) -> StreamingResponse 
         routed_stream(
             message_id=message_id,
             prompt_version=prompt.prompt_version,
-            tier=tier,
+            tier=served_tier,
             sources=sources_event,
             routed=routed,
             guard=guard,

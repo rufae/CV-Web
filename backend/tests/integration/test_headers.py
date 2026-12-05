@@ -51,6 +51,30 @@ def test_not_found_returns_generic_json() -> None:
     assert response.json() == {"code": "not_found"}
 
 
+def test_method_not_allowed_uses_uniform_envelope() -> None:
+    with TestClient(create_app()) as client:
+        response = client.delete("/api/status")
+
+    assert response.status_code == 405
+    assert response.json()["code"] == "method_not_allowed"
+
+
+def test_hardened_headers_present() -> None:
+    with TestClient(create_app()) as client:
+        response = client.get("/api/health")
+
+    # Banner de servidor genérico (no revela uvicorn ni versión).
+    assert response.headers["server"] == "cv-web"
+    # HSTS, políticas de plug-ins heredados y agrupación por origen.
+    assert "max-age=31536000" in response.headers["strict-transport-security"]
+    assert response.headers["x-permitted-cross-domain-policies"] == "none"
+    assert response.headers["origin-agent-cluster"] == "?1"
+    # Permissions-Policy ampliado (solo deny-list explícita).
+    policy = response.headers["permissions-policy"]
+    for directive in ("camera=()", "usb=()", "browsing-topics=()", "geolocation=()"):
+        assert directive in policy
+
+
 def test_unhandled_exception_returns_generic_500_without_trace() -> None:
     app = create_app()
 

@@ -34,8 +34,28 @@ def test_metrics_requires_valid_token(monkeypatch: pytest.MonkeyPatch) -> None:
         authorized = client.get("/metrics", headers={"x-metrics-token": "secreto"})
 
     assert unauthorized.status_code == 401
+    assert unauthorized.json() == {"code": "unauthorized", "detail": "Unauthorized"}
     assert authorized.status_code == 200
     assert "cvweb_chat_requests_total" in authorized.text
+
+
+def test_metrics_rejects_wrong_token_in_constant_time(monkeypatch: pytest.MonkeyPatch) -> None:
+    """Token erróneo (misma longitud, distinto valor) → 401 uniforme.
+
+    La comparación es `hmac.compare_digest`: no hay fuga de tiempo por la
+    que inferir el token prefijo a prefijo. El deep health usa el mismo guardia.
+    """
+    monkeypatch.setenv("METRICS_TOKEN", "secreto")
+    get_settings.cache_clear()
+
+    with TestClient(create_app()) as client:
+        wrong = client.get("/metrics", headers={"x-metrics-token": "secreta"})
+        deep_wrong = client.get("/api/health/deep", headers={"x-metrics-token": "otra-cosa"})
+
+    assert wrong.status_code == 401
+    assert wrong.json() == {"code": "unauthorized", "detail": "Unauthorized"}
+    assert deep_wrong.status_code == 401
+    assert deep_wrong.json()["code"] == "unauthorized"
 
 
 def test_deep_health_requires_token_and_reports_state(monkeypatch: pytest.MonkeyPatch) -> None:
