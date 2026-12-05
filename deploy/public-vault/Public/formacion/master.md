@@ -29,10 +29,10 @@ Inteligencia Artificial)**, en modalidad intensiva de 3 meses y en remoto.
 
 ## TFM
 
-El Trabajo de Fin de Máster fue el **proyecto padre de Rafita**: un asistente
-personal con funciones de chatbot. **Rafita** es su versión evolucionada, con
-audios, reuniones, más herramientas, IA local y respuestas y privacidad
-mejoradas gracias al segundo cerebro.
+El Trabajo de Fin de Máster fue **Servibot**: un agente autónomo multimodal
+con bucle plan→ejecuta→evalúa, RAG, herramientas y voz (Whisper + ElevenLabs).
+**Rafita** es su versión evolucionada: 100 % local, 48 herramientas y
+privacidad por diseño con el segundo cerebro.
 
 ## Preguntas frecuentes
 
@@ -40,7 +40,7 @@ mejoradas gracias al segundo cerebro.
   y II; Introducción a la IA; Redes neuronales; Modelos de lenguaje;
   Prompting; RAG; Imagen, audio y vídeo; Agentes autónomos; Infraestructura y
   ciclo de vida; Seguridad; y la sesión de cierre.
-- **¿Qué has estudiado en el máster?** Programación asistida por IA, datos
+- **Qué has estudiado en el máster?** Programación asistida por IA, datos
   (Pandas, NumPy, PySpark, Airflow, Metabase), redes neuronales con Keras,
   modelos de lenguaje y Hugging Face, prompting, RAG con LangChain, agentes
   (LangGraph, CrewAI, Google ADK, MCP), LLMOps (LangSmith, RAGAS) y seguridad
@@ -48,7 +48,8 @@ mejoradas gracias al segundo cerebro.
 
 ## De la teoría a la práctica
 
-- Recuperación semántica y embeddings → Rafita (RAG con bge-m3 y ChromaDB).
-- Evaluación de sistemas de IA → AI Lab de la web (recall@5, rechazo y fugas).
-- LLM locales e inferencia → router torre GPU → nodo Dell con Ollama.
-- Guardarraíles y seguridad → allow-list, rechazo temprano y defensa anti-inyección.
+- Agentes autónomos → Servibot (TFM): bucle plan→ejecuta→evalúa.
+- Evaluación de sistemas de IA → ragevals (recall@5, rechazo, fugas, gates en CI).
+- RAG y embeddings → Rafita: búsqueda híbrida con citas y grafo de conocimiento.
+- Imagen, audio y vídeo → Rafita: Whisper large-v3 y TTS local en tiempo real.
+- Guardarraíles y seguridad → este portfolio: allow-list, canario, output guard y anti-inyección.

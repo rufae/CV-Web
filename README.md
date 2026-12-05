@@ -50,14 +50,14 @@ Los LLM viven en la tailnet (torre GPU y nodo Dell, ambos con
 cd backend
 python3 -m venv .venv && .venv/bin/pip install --require-hashes -r requirements.lock
 cp .env.example .env                 # revisa LLM_*, EMBED_* y VAULT_PATH
-.venv/bin/uvicorn app.main:app --port 8010
+.venv/bin/uvicorn app.main:app --port 8000 --no-server-header
 
 # Ingesta de la bóveda pública (una vez). El repo incluye una sembrada en
 # `deploy/public-vault/`; apunta VAULT_PATH a tu propia bóveda si la tienes:
 cp -r ../deploy/public-vault/Public ../vault/ 2>/dev/null || true
 .venv/bin/python scripts/ingest_public_vault.py --vault ../deploy/public-vault --rebuild
 
-# Frontend (proxy /api → 127.0.0.1:8010 ya configurado)
+# Frontend (proxy /api → 127.0.0.1:8000 ya configurado; el 8010 es de Rafita)
 cd ../frontend && npm ci && npm run dev   # http://localhost:5173
 ```
 
@@ -95,6 +95,7 @@ docs/          architecture, deployment-guide, runbook, security, evaluation, AD
 - [`docs/architecture.md`](docs/architecture.md) · [`docs/runbook.md`](docs/runbook.md)
 - [`docs/security.md`](docs/security.md) · [`docs/evaluation.md`](docs/evaluation.md)
 - [`docs/privacy.md`](docs/privacy.md) · [`docs/accessibility.md`](docs/accessibility.md)
+- [`docs/domain-checklist.md`](docs/domain-checklist.md) — comprar dominio y publicar
 - [`docs/resilience.md`](docs/resilience.md) · ADRs en [`docs/adr/`](docs/adr/)
 
 ## Licencia

@@ -54,3 +54,18 @@ python eval/run_eval.py --report eval/reports/AAAA-MM-DD.json
 
 `--live` recalcula embeddings contra `EMBED_URL`; sin `--live` se usan las
 fixtures (determinista y offline, apto para CI).
+
+## Roadmap de embeddings (medición del 2026-12)
+
+Rafita midió (`docs/adr/003-model-selection.md` de Rafita) que
+**EmbeddingGemma-2 con prefijos de rol** puntúa en español mejor que bge-m3:
+MRR **0,579** frente a **0,304** sobre 64 consultas reales (y 0,174 sin
+prefijos de rol). Si CVWEB migra:
+
+1. Desplegar `embeddinggemma-2` en el nodo de embeddings y fijar `EMBED_MODEL`.
+2. Rebuild total del índice (los espacios vectoriales no son comparables).
+3. Recalibrar `RAG_MIN_SCORE` con `eval/run_eval.py --live --calibrate`.
+4. Versionar el nuevo informe en `eval/reports/` para el AI Lab.
+
+Hasta entonces, bge-m3 con codificación simétrica y umbral 0,60 mantiene los
+gates (recall 0,983 · rechazo 1,000 · 0 fugas).

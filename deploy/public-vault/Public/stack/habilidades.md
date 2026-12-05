@@ -2,7 +2,7 @@
 title: Stack y habilidades
 cv_public: true
 tags: [stack]
-updated: 2026-09-30
+updated: 2026-12-04
 lang: es
 ---
 
@@ -10,21 +10,27 @@ lang: es
 
 ## Frontend
 
-React, Angular, HTML/CSS, JavaScript, TypeScript y Tailwind CSS.
+React y TypeScript a diario (Tailwind CSS, Vite). En proyectos: Angular (AIO),
+Next.js (fidelity-loyalty), HTML/CSS accesible.
 
 ## Backend
 
-Java con Spring Boot, Node.js, Python con FastAPI y Django, APIs RESTful,
-MySQL y PostgreSQL.
+Python con FastAPI y Django a diario, APIs REST. En proyectos: Java con Spring
+Boot (BackAIO, con JWT, JPA/Hibernate y JUnit), C# / .NET 9 con Clean
+Architecture (BuenaTierra), Node.js/Express, MySQL y PostgreSQL.
 
-## Herramientas
+## Infra y DevOps
 
-Git, Docker, Linux, networking básico y Figma.
+Linux, Git y Docker a diario. En proyectos: Proxmox, Tailscale, Caddy,
+systemd, n8n con convenciones de producción (automation-kit), k6 para carga y
+Playwright / Testcontainers para pruebas.
 
 ## IA
 
-RAG, embeddings, bases vectoriales como Chroma, Ollama y evaluación de
-sistemas de IA.
+RAG con búsqueda híbrida y citas, embeddings (bge-m3 y EmbeddingGemma-2 con
+prefijos de rol), ChromaDB, Ollama y LLM locales, Whisper / STT-TTS, grafo de
+conocimiento y evaluación de sistemas de IA con **ragevals** (recall@k, MRR,
+rechazos, fugas con canario y gates en CI).
 
 ## Aprendiendo ahora (máster de IA y trabajo)
 
