@@ -1,0 +1,8 @@
+# Allowlist de gitleaks para CV-Web.
+#
+# El content del CV describe tecnologias ("JWT, JPA/Hibernate...") que la
+# regla generic-api-key confunde con una clave — el CI scheduled fallaba
+# desde 2026-11 por esto. Solo se relaja ese fichero de contenido.
+[[allowlists]]
+description = "Contenido del CV: descripciones de proyectos, no secretos"
+paths = ["frontend/src/content/.*"]
