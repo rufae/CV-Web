@@ -1,0 +1,63 @@
+# Product
+
+<!-- impeccable:product-schema 1 -->
+
+## Platform
+
+web
+
+## Users
+
+- **Primario — Reclutador/a o hiring manager**: evalúa en ~60 segundos si Rafael encaja como ingeniero de IA aplicada. Busca credibilidad, rigor y algo memorable.
+- **Secundario — Cliente potencial**: decide si encargarle un proyecto de IA (idea → producción).
+- **Secundario — Pares técnicos**: juzgan el rigor (arquitectura, evaluación, decisiones).
+
+## Product Purpose
+
+Portfolio personal de Rafael Castaño que **demuestra** —no afirma— que es un ingeniero de software especializado en IA aplicada: diseña, evalúa y despliega sistemas con LLM locales y RAG, de la idea al despliegue, con privacidad por diseño.
+
+## Positioning
+
+El mecanismo que ningún portfolio vecino puede copiar: **la web es la demo**. El visitante puede hablar con **Rafita** (su asistente segundo-cerebro, funcionando en directo), ver sus métricas de evaluación reales (recall 0,983 · 0 fugas · 8/8 inyecciones rechazadas) y **intentar romperlo** (rechazo honesto a la vista). La prueba es el producto; la persona, el creador.
+
+## Operating Context
+
+- Despliegue **self-hosted**: nodo Dell (Docker + nginx-proxy-manager, `cv-web.home`), inferencia en torre GPU con failover a CPU en el Dell (Ollama `gemma4:12b`), embeddings `bge-m3`, todo por Tailscale (sin puertos abiertos a internet).
+- RAG sobre la carpeta **pública** de su bóveda Obsidian, montada en solo lectura.
+- **Cero terceros**: tipografías y recursos autoalojados, sin cookies de seguimiento ni analítica. Idiomas **ES (default) / EN**.
+- Operación verificada: backend FastAPI + frontend React/Vite/TS/Tailwind + framer-motion; chat SSE; formulario de contacto; feedback anónimo; evaluación reproducible como **gate de CI**.
+
+## Capabilities and Constraints
+
+- La evaluación es un contrato: si no pasa el gate, no se publica.
+- Rendimiento: budgets de bundle (JS inicial ~155 kB gz, chat ~60 kB gz). **Desktop-first con margen para WebGL/GSAP**, siempre con fallback ligero y `prefers-reduced-motion` en móvil/accesibilidad.
+- Accesibilidad AA (contraste, base ≥16 px, skip-link, aria, focus trap, `lang` por idioma).
+- **Decisiones abiertas**: analítica (ninguna por privacidad; Umami/Plausible autoalojado como opción futura) · actualizar el PDF del CV · dominio definitivo (hoy `cv.tudominio.example`).
+
+## Brand Commitments
+
+- **Rafita es el protagonista**; Rafael, su creador (confirmado por el usuario).
+- Honestidad primero: el rechazo, los límites y el tier (GPU/CPU) se muestran abiertamente.
+- "Medible antes que adjetivo": cada afirmación respaldada por algo inspeccionable.
+- Privacidad como requisito de diseño, no añadido.
+- Nota: la regla previa "un solo acento azul" fue una decisión de diseño anterior; el rediseño de mundo visual puede revisarla (no es un compromiso de producto).
+
+## Evidence on Hand
+
+- Métricas reales de evaluación: recall@5 0,983 · rechazo fuera de dominio 1,000 · 0 fugas · 8/8 inyecciones.
+- 4 proyectos con caso completo (problema/construido/resultados/decisiones/aprendizajes) + 6 open-source: Rafita, gemelo digital del sitio, ragevals, Servibot (TFM), J.A.R.V.I.S, fidelity-loyalty, BuenaTierra, AIO/BackAIO, automation-kit.
+- Formación: DAM (matrícula de honor 9,2) + Máster "Desarrollador 10x con IA" (IIA) mapeado a proyectos; certificaciones; idiomas.
+- Assets: foto `RAFAEL.png`, `architecture.svg`, PDF CV (`curriculum-vitae.pdf`, posiblemente desactualizado), diagramas de proyectos parciales (`rag`, `twin`, `servibot`, `ragevals`).
+- **Ausencias que no se deben fabricar**: testimonios, casos de clientes con nombres, benchmarks externos.
+
+## Product Principles
+
+1. **Probar, no prometer**: cada afirmación tiene un botón, una métrica o un repositorio detrás.
+2. **La máquina es la evidencia, no el truco**: Rafita funciona, se mide y se puede retar.
+3. **La persona no se entierra bajo la máquina**: el creador y su historia cierran el arco.
+4. **El primer minuto gana al reclutador; el resto recompensa al curioso.**
+5. **Privacidad y honestidad como firma**, no como letra pequeña.
+
+## Accessibility & Inclusion
+
+AA, `prefers-reduced-motion` respetado en toda animación, navegación por teclado, ES/EN completos, recursos autoalojados.
