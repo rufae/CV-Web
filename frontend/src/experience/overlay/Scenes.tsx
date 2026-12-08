@@ -1,22 +1,22 @@
 import { useI18n } from '@/shared/lib/i18n';
 
 import { useExperience } from '../store';
+import { ProjectsScene } from './ProjectsScene';
 
 /**
  * El DOM semántico que define la altura de scroll y el contenido real
  * (SEO + accesibilidad). Un titular + una línea por escena; el detalle va en
- * paneles (M1+). El lienzo 3D vive detrás.
+ * paneles. El lienzo 3D vive detrás.
  */
 export function Scenes() {
   const { t } = useI18n();
   const setChatOpen = useExperience((state) => state.setChatOpen);
 
-  const sections = [
-    { id: 'scene-1', c: t.journey.scene1 },
-    { id: 'scene-2', c: t.journey.scene2 },
-    { id: 'scene-3', c: t.journey.scene3 },
-    { id: 'scene-4', c: t.journey.scene4 },
-    { id: 'scene-5', c: t.journey.scene5 },
+  const later = [
+    { id: 'scene-2', num: '02', c: t.journey.scene2 },
+    { id: 'scene-3', num: '03', c: t.journey.scene3 },
+    { id: 'scene-4', num: '04', c: t.journey.scene4 },
+    { id: 'scene-5', num: '05', c: t.journey.scene5 },
   ];
 
   return (
@@ -41,16 +41,19 @@ export function Scenes() {
         </div>
       </section>
 
-      {/* 1–5 · paradas del viaje */}
-      {sections.map(({ id, c }, index) => (
-        <section key={id} id={id} className="flex h-[110vh] items-center">
+      {/* 1 · Proyectos */}
+      <ProjectsScene />
+
+      {/* 2–5 · paradas del viaje */}
+      {later.map(({ id, num, c }) => (
+        <section key={id} id={id} className="flex min-h-[110vh] items-center">
           <div className="w-full px-6 md:px-12">
             <div className="mx-auto max-w-[1200px]">
-              <p className="eyebrow mb-4">{`0${index + 1}`}</p>
+              <p className="eyebrow mb-4">{num}</p>
               <h2 className="text-[clamp(2rem,1.2rem+3.5vw,3.75rem)] font-bold leading-tight tracking-[-0.02em] text-foreground">
                 {c.title}
               </h2>
-              <p className="mt-4 max-w-[40ch] font-mono text-sm leading-relaxed text-muted-foreground">
+              <p className="mt-4 max-w-[42ch] font-mono text-sm leading-relaxed text-muted-foreground">
                 {c.lead}
               </p>
             </div>

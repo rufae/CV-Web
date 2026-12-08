@@ -59,6 +59,21 @@ body {
   font-variant-numeric: tabular-nums;
 }
 
+/* ---------- Entrada de paneles (CSS, sin framer-motion en el bundle inicial) ---------- */
+
+@keyframes panel-in {
+  from {
+    transform: translateX(100%);
+  }
+  to {
+    transform: translateX(0);
+  }
+}
+
+.animate-panel-in {
+  animation: panel-in 0.45s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
 /* ---------- Foco visible coherente en ambos temas ---------- */
 
 a:focus-visible,
