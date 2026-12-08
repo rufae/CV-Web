@@ -3,9 +3,9 @@
 @tailwind utilities;
 
 /*
- * Única fuente de tokens de diseño (canales HSL separados por espacios).
- * Tailwind los consume como `hsl(var(--token) / <alpha-value>)`.
- * v2: accent es decorativo; accent-strong es el azul de texto/botones (AA).
+ * Tokens de la experiencia 3D (azul-negro profundo, cian como único acento).
+ * `:root` es el fallback claro (solo se usa en la versión estática/simple);
+ * `.dark` es el lienzo de la experiencia (forzado por la app).
  */
 @layer base {
   :root {
@@ -14,63 +14,63 @@
     --background: 0 0% 100%;
     --surface: 0 0% 100%;
     --surface-subtle: 220 20% 97%;
-    --foreground: 223 39% 7%;
+    --foreground: 222 30% 12%;
     --card: 0 0% 100%;
-    --card-foreground: 223 39% 7%;
+    --card-foreground: 222 30% 12%;
     --popover: 0 0% 100%;
-    --popover-foreground: 223 39% 7%;
-    --primary: 213 90% 43%;
+    --popover-foreground: 222 30% 12%;
+    --primary: 190 85% 38%;
     --primary-foreground: 0 0% 100%;
-    --secondary: 220 20% 97%;
-    --secondary-foreground: 223 39% 7%;
-    --muted: 220 20% 97%;
-    --muted-foreground: 217 8% 40%;
-    --accent: 210 100% 56%;
+    --secondary: 220 20% 96%;
+    --secondary-foreground: 222 30% 12%;
+    --muted: 220 20% 96%;
+    --muted-foreground: 217 12% 44%;
+    --accent: 190 85% 42%;
     --accent-foreground: 0 0% 100%;
-    --accent-strong: 213 90% 43%;
-    --accent-soft: 214 100% 95%;
-    --success: 142 72% 29%;
-    --warning: 26 90% 37%;
-    --danger: 0 74% 42%;
-    --destructive: 0 74% 42%;
+    --accent-strong: 190 78% 32%;
+    --accent-soft: 188 70% 92%;
+    --success: 152 65% 32%;
+    --warning: 40 90% 45%;
+    --danger: 0 70% 50%;
+    --destructive: 0 70% 50%;
     --destructive-foreground: 0 0% 100%;
-    --border: 217 17% 91%;
-    --input: 217 17% 91%;
-    --input-background: 220 20% 97%;
-    --ring: 213 90% 43%;
-    --switch-background: 220 9% 81%;
+    --border: 217 16% 89%;
+    --input: 217 16% 89%;
+    --input-background: 0 0% 100%;
+    --ring: 190 85% 42%;
+    --switch-background: 218 14% 78%;
     --radius: 0.75rem;
   }
 
   .dark {
-    --background: 223 39% 7%;
-    --surface: 221 32% 10%;
-    --surface-subtle: 221 31% 12%;
-    --foreground: 216 26% 96%;
-    --card: 221 32% 10%;
-    --card-foreground: 216 26% 96%;
-    --popover: 221 32% 10%;
-    --popover-foreground: 216 26% 96%;
-    --primary: 210 100% 65%;
-    --primary-foreground: 216 68% 7%;
-    --secondary: 221 31% 12%;
-    --secondary-foreground: 216 26% 96%;
-    --muted: 221 31% 12%;
-    --muted-foreground: 215 13% 65%;
-    --accent: 210 100% 56%;
-    --accent-foreground: 0 0% 100%;
-    --accent-strong: 210 100% 65%;
-    --accent-soft: 214 61% 14%;
-    --success: 142 69% 58%;
-    --warning: 43 96% 56%;
-    --danger: 0 91% 71%;
-    --destructive: 0 91% 71%;
-    --destructive-foreground: 216 68% 7%;
-    --border: 219 25% 18%;
-    --input: 219 25% 18%;
-    --input-background: 221 31% 12%;
-    --ring: 210 100% 65%;
-    --switch-background: 0 0% 30%;
+    --background: 222 30% 4%;
+    --surface: 222 26% 7%;
+    --surface-subtle: 222 24% 10%;
+    --foreground: 214 28% 93%;
+    --card: 222 26% 7%;
+    --card-foreground: 214 28% 93%;
+    --popover: 222 26% 8%;
+    --popover-foreground: 214 28% 93%;
+    --primary: 190 92% 55%;
+    --primary-foreground: 220 40% 5%;
+    --secondary: 222 22% 13%;
+    --secondary-foreground: 214 28% 93%;
+    --muted: 222 22% 13%;
+    --muted-foreground: 216 16% 60%;
+    --accent: 190 92% 56%;
+    --accent-foreground: 220 40% 5%;
+    --accent-strong: 188 100% 66%;
+    --accent-soft: 192 55% 15%;
+    --success: 152 65% 52%;
+    --warning: 40 90% 58%;
+    --danger: 0 78% 62%;
+    --destructive: 0 78% 62%;
+    --destructive-foreground: 220 40% 5%;
+    --border: 222 18% 17%;
+    --input: 222 18% 17%;
+    --input-background: 222 24% 9%;
+    --ring: 190 92% 56%;
+    --switch-background: 222 16% 28%;
   }
 
   html {

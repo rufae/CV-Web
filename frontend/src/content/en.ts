@@ -676,4 +676,17 @@ export const EN: Dictionary = {
     providerGpu: 'GPU',
     providerCpu: 'CPU',
   },
+  journey: {
+    scene0: { title: 'Rafael Castaño', lead: 'Software engineer · Applied AI' },
+    scene1: { title: 'Projects', lead: 'Four AI systems, from idea to production' },
+    scene2: {
+      title: 'AI Lab',
+      lead: "A query's journey: retrieval → guardrails → router → answer",
+    },
+    scene3: { title: 'Path', lead: 'From DAM to applied-AI engineer' },
+    scene4: { title: 'Stack', lead: 'Distance from the core = level of evidence' },
+    scene5: { title: 'Contact', lead: 'Write me or follow me' },
+    talk: 'Talk to Rafita',
+    viewSimple: 'View simple version',
+  },
 };

@@ -1,0 +1,99 @@
+import { useMemo } from 'react';
+import { useFrame, useThree } from '@react-three/fiber';
+import * as THREE from 'three';
+
+import { TIERS } from './quality';
+import { cloudVertex, cloudFragment } from './shaders/cloud';
+import { useExperience } from './store';
+
+const CLUSTER_COUNT = 7;
+
+/** Centros de las constelaciones, a lo largo del recorrido de la cámara. */
+const CENTERS: Array<[number, number, number]> = [
+  [0, 0, 6],
+  [-4.5, 1.2, -0.5],
+  [4.5, -0.6, -2.5],
+  [-3.5, -1.6, -7.5],
+  [3.5, 1.6, -11.5],
+  [0, -1.1, -16],
+  [0, 0.6, -20.5],
+];
+
+function buildCloud(count: number) {
+  const positions = new Float32Array(count * 3);
+  const aCluster = new Float32Array(count);
+  const aActive = new Float32Array(count);
+  const aSeed = new Float32Array(count);
+
+  const tmp = new THREE.Vector3();
+  const rnd = Math.random;
+
+  for (let i = 0; i < count; i++) {
+    const cluster = Math.floor(rnd() * CLUSTER_COUNT);
+    const inCluster = rnd() < 0.62;
+
+    if (inCluster) {
+      const spread = 1.4 + rnd() * 1.5;
+      tmp
+        .set(
+          (rnd() + rnd() + rnd() - 1.5) * 0.66 * spread,
+          (rnd() + rnd() + rnd() - 1.5) * 0.66 * spread,
+          (rnd() + rnd() + rnd() - 1.5) * 0.66 * spread,
+        )
+        .add(new THREE.Vector3(...CENTERS[cluster]));
+    } else {
+      tmp.set((rnd() - 0.5) * 24, (rnd() - 0.5) * 13, 15 - rnd() * 42);
+    }
+
+    positions[i * 3] = tmp.x;
+    positions[i * 3 + 1] = tmp.y;
+    positions[i * 3 + 2] = tmp.z;
+    aCluster[i] = cluster;
+    aActive[i] = 0;
+    aSeed[i] = rnd();
+  }
+
+  return { positions, aCluster, aActive, aSeed };
+}
+
+/** Nube de embeddings: `THREE.Points` con material propio (shader). */
+export function ParticleField() {
+  const quality = useExperience((state) => state.quality);
+  const count = TIERS[quality].points;
+  const dpr = useThree((state) => state.viewport.dpr);
+
+  const geometry = useMemo(() => {
+    const { positions, aCluster, aActive, aSeed } = buildCloud(count);
+    const geo = new THREE.BufferGeometry();
+    geo.setAttribute('position', new THREE.BufferAttribute(positions, 3));
+    geo.setAttribute('aCluster', new THREE.BufferAttribute(aCluster, 1));
+    geo.setAttribute('aActive', new THREE.BufferAttribute(aActive, 1));
+    geo.setAttribute('aSeed', new THREE.BufferAttribute(aSeed, 1));
+    return geo;
+  }, [count]);
+
+  const material = useMemo(
+    () =>
+      new THREE.ShaderMaterial({
+        vertexShader: cloudVertex,
+        fragmentShader: cloudFragment,
+        uniforms: {
+          uTime: { value: 0 },
+          uQuality: { value: quality === 'high' ? 1 : quality === 'medium' ? 0.85 : 0.7 },
+          uPixelRatio: { value: Math.min(2, dpr) },
+          uColorDim: { value: new THREE.Color('#45546e') },
+          uColorActive: { value: new THREE.Color('#3dc9ff') },
+        },
+        transparent: true,
+        depthWrite: false,
+        blending: THREE.AdditiveBlending,
+      }),
+    [quality, dpr],
+  );
+
+  useFrame((state) => {
+    material.uniforms.uTime.value = state.clock.elapsedTime;
+  });
+
+  return <points geometry={geometry} material={material} frustumCulled={false} />;
+}

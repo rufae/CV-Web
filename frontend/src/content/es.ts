@@ -685,4 +685,17 @@ export const ES: Dictionary = {
     providerGpu: 'GPU',
     providerCpu: 'CPU',
   },
+  journey: {
+    scene0: { title: 'Rafael Castaño', lead: 'Ingeniero de software · IA aplicada' },
+    scene1: { title: 'Proyectos', lead: 'Cuatro sistemas de IA, de la idea al despliegue' },
+    scene2: {
+      title: 'AI Lab',
+      lead: 'El viaje de una consulta: recuperación → guardarraíles → router → respuesta',
+    },
+    scene3: { title: 'Trayectoria', lead: 'De DAM a ingeniero de IA aplicada' },
+    scene4: { title: 'Stack', lead: 'Distancia al núcleo = nivel de evidencia' },
+    scene5: { title: 'Hablemos', lead: 'Escríbeme o sígueme' },
+    talk: 'Hablar con Rafita',
+    viewSimple: 'Ver versión simple',
+  },
 };

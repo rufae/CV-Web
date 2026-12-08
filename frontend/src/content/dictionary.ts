@@ -315,4 +315,14 @@ export interface Dictionary {
     providerGpu: string;
     providerCpu: string;
   };
+  journey: {
+    scene0: { title: string; lead: string };
+    scene1: { title: string; lead: string };
+    scene2: { title: string; lead: string };
+    scene3: { title: string; lead: string };
+    scene4: { title: string; lead: string };
+    scene5: { title: string; lead: string };
+    talk: string;
+    viewSimple: string;
+  };
 }
