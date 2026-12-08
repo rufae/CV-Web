@@ -15,13 +15,15 @@ export function ProjectsScene() {
     <section id="scene-1" className="relative flex min-h-[110vh] items-center">
       <div className="w-full px-6 md:px-12">
         <div className="mx-auto max-w-[1200px]">
-          <p className="eyebrow mb-4">01</p>
-          <h2 className="text-[clamp(2rem,1.2rem+3.5vw,3.75rem)] font-bold leading-tight tracking-[-0.02em] text-foreground">
-            {t.journey.scene1.title}
-          </h2>
-          <p className="mt-4 max-w-[42ch] font-mono text-sm leading-relaxed text-muted-foreground">
-            {t.journey.scene1.lead}
-          </p>
+          <div className="text-scrim">
+            <p className="eyebrow mb-4">01</p>
+            <h2 className="text-[clamp(2rem,1.2rem+3.5vw,3.75rem)] font-bold leading-tight tracking-[-0.02em] text-foreground">
+              {t.journey.scene1.title}
+            </h2>
+            <p className="mt-4 max-w-[42ch] font-mono text-sm leading-relaxed text-muted-foreground">
+              {t.journey.scene1.lead}
+            </p>
+          </div>
 
           <div className="mt-12 grid grid-cols-1 gap-3 md:grid-cols-2">
             {items.map((item) => (

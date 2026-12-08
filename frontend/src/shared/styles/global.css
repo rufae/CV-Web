@@ -74,6 +74,27 @@ body {
   animation: panel-in 0.45s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
+/* ---------- Scrim radial tras el texto: garantiza contraste sobre la nube ---------- */
+
+.text-scrim {
+  position: relative;
+  isolation: isolate;
+}
+
+.text-scrim::before {
+  content: '';
+  position: absolute;
+  inset: -3.5rem -2.5rem;
+  z-index: -1;
+  pointer-events: none;
+  background: radial-gradient(
+    ellipse at center,
+    rgba(5, 7, 13, 0.84) 0%,
+    rgba(5, 7, 13, 0.5) 48%,
+    rgba(5, 7, 13, 0) 76%
+  );
+}
+
 /* ---------- Foco visible coherente en ambos temas ---------- */
 
 a:focus-visible,

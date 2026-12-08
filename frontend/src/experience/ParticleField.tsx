@@ -81,8 +81,10 @@ export function ParticleField() {
           uTime: { value: 0 },
           uQuality: { value: quality === 'high' ? 1 : quality === 'medium' ? 0.85 : 0.7 },
           uPixelRatio: { value: Math.min(2, dpr) },
-          uColorDim: { value: new THREE.Color('#45546e') },
-          uColorActive: { value: new THREE.Color('#3dc9ff') },
+          // Valores en espacio de salida (setRGB evita la conversión hex sRGB->lineal):
+          // dim muy tenue (<1.0) y un cian claro SOLO para el ~5% destacado.
+          uColorDim: { value: new THREE.Color().setRGB(0.2, 0.26, 0.4) },
+          uColorActive: { value: new THREE.Color().setRGB(0.72, 0.97, 1.0) },
         },
         transparent: true,
         depthWrite: false,

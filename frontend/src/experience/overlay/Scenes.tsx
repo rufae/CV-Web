@@ -23,7 +23,7 @@ export function Scenes() {
     <main id="main" className="relative z-10">
       {/* 0 · Arranque */}
       <section id="scene-0" className="flex h-screen items-center justify-center">
-        <div className="px-6 text-center">
+        <div className="text-scrim px-6 text-center">
           <p className="eyebrow mb-5">Sevilla · Software &amp; AI</p>
           <h1 className="text-[clamp(2.75rem,1.5rem+6vw,6rem)] font-bold leading-none tracking-[-0.03em] text-foreground">
             {t.journey.scene0.title}
@@ -48,7 +48,7 @@ export function Scenes() {
       {later.map(({ id, num, c }) => (
         <section key={id} id={id} className="flex min-h-[110vh] items-center">
           <div className="w-full px-6 md:px-12">
-            <div className="mx-auto max-w-[1200px]">
+            <div className="text-scrim mx-auto max-w-[1200px]">
               <p className="eyebrow mb-4">{num}</p>
               <h2 className="text-[clamp(2rem,1.2rem+3.5vw,3.75rem)] font-bold leading-tight tracking-[-0.02em] text-foreground">
                 {c.title}

@@ -16,7 +16,7 @@ export function NavBar() {
   const { lang, t, setLang } = useI18n();
 
   return (
-    <header className="fixed inset-x-0 top-0 z-40">
+    <header className="fixed inset-x-0 top-0 z-40 bg-background/90 backdrop-blur-md">
       <div className="mx-auto flex h-16 max-w-[1200px] items-center justify-between px-6">
         <a
           href="#scene-0"
