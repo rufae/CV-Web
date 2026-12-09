@@ -1,6 +1,5 @@
 import { lazy, Suspense, useEffect, useState } from 'react';
 import gsap from 'gsap';
-import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import Lenis from 'lenis';
 
 import { pointer } from './pointer';
@@ -9,8 +8,6 @@ import { useExperience } from './store';
 import { StaticPoster } from './StaticPoster';
 import { NavBar } from './overlay/NavBar';
 import { Scenes } from './overlay/Scenes';
-
-gsap.registerPlugin(ScrollTrigger);
 
 const SceneCanvas = lazy(() => import('./SceneCanvas'));
 
