@@ -1,13 +1,18 @@
+import { useState } from 'react';
+
 import { useApiStatus } from '@/features/chat/useApiStatus';
 import { useI18n } from '@/shared/lib/i18n';
 import { useEvalReport, formatDecimal, formatPercent } from '@/shared/lib/eval-report';
 import { formatLatency } from '@/shared/lib/format-latency';
 
-/** Escena 2 · AI Lab: 3 cifras grandes en vivo + pipeline (3D) + latencia con gate. */
+import { AiLabPanel } from './AiLabPanel';
+
+/** Escena 2 · AI Lab: 3 cifras grandes en vivo + pipeline (3D) + panel de detalle. */
 export function AiLabScene() {
   const { t } = useI18n();
   const report = useEvalReport();
   const status = useApiStatus(true);
+  const [detail, setDetail] = useState(false);
 
   const metrics = report.metrics ?? {};
   const recall = formatDecimal(metrics.recall_at_k);
@@ -62,7 +67,7 @@ export function AiLabScene() {
           )}
 
           {/* Etapas del pipeline + estado de nodos (etiquetas en DOM, nunca solo hover) */}
-          <div className="mt-10 flex flex-wrap items-center gap-x-3 gap-y-2 font-mono text-[0.72rem] uppercase tracking-[0.08em] text-muted-foreground">
+          <div className="mt-10 flex flex-wrap items-center gap-x-3 gap-y-2 font-mono text-xs uppercase tracking-[0.08em] text-muted-foreground">
             {t.aiLab.steps.map((step, i) => (
               <span key={step} className="flex items-center gap-3">
                 {i > 0 && <span aria-hidden="true" className="text-accent-strong">→</span>}
@@ -70,7 +75,7 @@ export function AiLabScene() {
               </span>
             ))}
           </div>
-          <div className="mt-3 flex flex-wrap gap-4 font-mono text-[0.72rem] uppercase tracking-[0.08em]">
+          <div className="mt-3 flex flex-wrap gap-4 font-mono text-xs uppercase tracking-[0.08em]">
             <span className="text-foreground">
               {t.aiLab.nodeNames.tower} <span className={towerState === 'up' ? 'text-accent-strong' : 'text-muted-foreground'}>· {stateLabel(towerState)}</span>
             </span>
@@ -78,11 +83,21 @@ export function AiLabScene() {
               {t.aiLab.nodeNames.dell} <span className={dellState === 'up' ? 'text-accent-strong' : 'text-muted-foreground'}>· {stateLabel(dellState)}</span>
             </span>
           </div>
-          <p className="mt-4 font-mono text-[0.7rem] text-muted-foreground">
+          <p className="mt-4 font-mono text-xs text-muted-foreground">
             {t.metrics.dataset} n={report.cases ?? '—'} · {report.date ?? '—'}
           </p>
+
+          <button
+            type="button"
+            onClick={() => setDetail(true)}
+            className="mt-6 inline-flex h-11 items-center gap-2 rounded-full border border-accent/40 bg-accent/10 px-5 font-mono text-sm text-accent-strong transition-colors hover:bg-accent/20"
+          >
+            {t.aiLab.detail} →
+          </button>
         </div>
       </div>
+
+      <AiLabPanel open={detail} onClose={() => setDetail(false)} />
     </section>
   );
 }

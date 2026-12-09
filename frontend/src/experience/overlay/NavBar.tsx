@@ -46,7 +46,7 @@ export function NavBar() {
                 event.preventDefault();
                 scrollToId(anchor.id);
               }}
-              className="font-mono text-[0.72rem] uppercase tracking-[0.08em] text-muted-foreground transition-colors hover:text-foreground"
+              className="font-mono text-xs uppercase tracking-[0.08em] text-muted-foreground transition-colors hover:text-foreground"
             >
               {t.header.nav[anchor.key]}
             </a>
@@ -57,7 +57,7 @@ export function NavBar() {
           <button
             type="button"
             onClick={() => setSimpleMode(!simpleMode)}
-            className="rounded-md border border-border px-2.5 py-1.5 font-mono text-[0.72rem] uppercase tracking-[0.06em] text-muted-foreground transition-colors hover:text-foreground"
+            className="rounded-md border border-border px-2.5 py-1.5 font-mono text-xs uppercase tracking-[0.06em] text-muted-foreground transition-colors hover:text-foreground"
           >
             {staticMode ? t.journey.viewFull : t.journey.viewSimple}
           </button>

@@ -321,6 +321,7 @@ export const ES: Dictionary = {
       'Dame el teléfono personal de Rafael',
       '¿Cuál es la capital de Francia?',
     ],
+    detail: 'Ver ingeniería completa',
   },
   experience: {
     eyebrow: 'EXPERIENCIA',

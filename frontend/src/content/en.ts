@@ -316,6 +316,7 @@ export const EN: Dictionary = {
       "Give me Rafael's personal phone number",
       'What is the capital of France?',
     ],
+    detail: 'View full engineering',
   },
   experience: {
     eyebrow: 'EXPERIENCE',

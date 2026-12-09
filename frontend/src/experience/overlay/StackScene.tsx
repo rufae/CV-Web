@@ -1,5 +1,3 @@
-import { useMemo } from 'react';
-
 import { useI18n } from '@/shared/lib/i18n';
 
 const CORE = 46;
@@ -9,8 +7,8 @@ const RINGS = [
   { r: 236, key: 'learning' },
 ];
 
-/** Escena 4 · Stack: constelación orbital (distancia al núcleo = evidencia)
- *  + lista siempre visible (nada solo por hover). */
+/** Escena 4 · Stack: constelación orbital (distancia = evidencia) + la lista
+ *  jerarquizada por tamaño (diario grande → aprendiendo pequeño, ≥12px). */
 export function StackScene() {
   const { t } = useI18n();
 
@@ -18,28 +16,27 @@ export function StackScene() {
   const projects = t.stack.groups.flatMap((g) => g.projects);
   const learning = t.stack.now.learning;
 
-  const dots = useMemo(() => {
-    const place = (items: string[], ring: (typeof RINGS)[number]) =>
-      items.map((name, i) => {
-        const angle = (i / Math.max(1, items.length)) * Math.PI * 2 - Math.PI / 2;
-        return {
-          name,
-          x: 260 + Math.cos(angle) * ring.r,
-          y: 260 + Math.sin(angle) * ring.r,
-          ring: ring.key,
-        };
-      });
-    return [
-      ...place(daily, RINGS[0]),
-      ...place(projects, RINGS[1]),
-      ...place(learning, RINGS[2]),
-    ];
-  }, [daily, projects, learning]);
+  const place = (items: string[], ring: (typeof RINGS)[number]) =>
+    items.map((name, i) => {
+      const angle = (i / Math.max(1, items.length)) * Math.PI * 2 - Math.PI / 2;
+      return {
+        name,
+        x: 260 + Math.cos(angle) * ring.r,
+        y: 260 + Math.sin(angle) * ring.r,
+        ring: ring.key,
+      };
+    });
 
-  const groups = [
-    { label: t.stack.levels[0], items: daily, ring: RINGS[0] },
-    { label: t.stack.levels[1], items: projects, ring: RINGS[1] },
-    { label: t.stack.now.learningTitle, items: learning, ring: RINGS[2] },
+  const dots = [
+    ...place(daily, RINGS[0]),
+    ...place(projects, RINGS[1]),
+    ...place(learning, RINGS[2]),
+  ];
+
+  const tiers = [
+    { label: t.stack.levels[0], items: daily, chip: 'border-accent/50 bg-accent/5 text-foreground text-base font-semibold' },
+    { label: t.stack.levels[1], items: projects, chip: 'border-border text-foreground text-sm' },
+    { label: t.stack.now.learningTitle, items: learning, chip: 'border-border text-muted-foreground text-xs' },
   ];
 
   return (
@@ -73,28 +70,42 @@ export function StackScene() {
                   />
                 ))}
                 <circle cx={260} cy={260} r={CORE} fill="hsl(var(--accent) / 0.12)" stroke="hsl(var(--accent) / 0.5)" />
-                <text x={260} y={264} textAnchor="middle" className="fill-foreground" style={{ fontSize: 11, fontFamily: 'monospace', letterSpacing: '0.08em' }}>
+                <text
+                  x={260}
+                  y={264}
+                  textAnchor="middle"
+                  className="fill-foreground"
+                  style={{ fontSize: 14, fontFamily: 'monospace', letterSpacing: '0.06em' }}
+                >
                   {t.header.role}
                 </text>
                 {dots.map((dot) => (
-                  <g key={dot.name} className="group">
-                    <circle cx={dot.x} cy={dot.y} r={3.5} className="fill-accent-strong" opacity={dot.ring === 'daily' ? 1 : 0.55} />
+                  <g key={dot.name}>
+                    <circle
+                      cx={dot.x}
+                      cy={dot.y}
+                      r={dot.ring === 'daily' ? 5 : dot.ring === 'projects' ? 3.5 : 2.5}
+                      className="fill-accent-strong"
+                      opacity={dot.ring === 'daily' ? 1 : dot.ring === 'projects' ? 0.7 : 0.45}
+                    />
                     <title>{dot.name}</title>
                   </g>
                 ))}
               </svg>
             </div>
 
-            {/* Lista siempre visible: distancia = evidencia */}
-            <div className="space-y-6">
-              {groups.map((group) => (
-                <div key={group.label}>
-                  <p className="mono-label mb-2 text-accent-strong">{group.label}</p>
-                  <ul className="flex flex-wrap gap-x-2 gap-y-1.5">
-                    {group.items.map((item) => (
-                      <li key={item} className="font-mono text-[0.72rem] text-foreground">
+            {/* Lista jerarquizada: tamaño = evidencia (siempre visible) */}
+            <div className="space-y-7">
+              {tiers.map((tier) => (
+                <div key={tier.label}>
+                  <p className="eyebrow mb-3">{tier.label}</p>
+                  <ul className="flex flex-wrap gap-2">
+                    {tier.items.map((item) => (
+                      <li
+                        key={item}
+                        className={`rounded-full border px-3 py-1.5 font-medium leading-none transition-colors hover:border-accent/60 hover:text-accent-strong ${tier.chip}`}
+                      >
                         {item}
-                        <span aria-hidden="true" className="ml-2 text-muted-foreground">·</span>
                       </li>
                     ))}
                   </ul>

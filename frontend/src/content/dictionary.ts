@@ -194,6 +194,7 @@ export interface Dictionary {
     challengeTitle: string;
     challengeText: string;
     challengePrompts: [string, string, string];
+    detail: string;
   };
   experience: {
     eyebrow: string;
