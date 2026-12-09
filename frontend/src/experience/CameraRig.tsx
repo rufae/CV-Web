@@ -44,10 +44,12 @@ export function CameraRig() {
     posTarget.current.y += pointer.y * 0.28;
     damp3(state.camera.position, posTarget.current, 5.5, delta);
 
-    // Mirada: hacia el siguiente waypoint + parallax, con suavizado propio.
+    // Punto de mira: SIEMPRE por delante de la posición (nunca degenerado).
     const n = WAYPOINTS.length - 1;
-    const lookIdx = Math.min(n, Math.round(progress * n) + 1);
-    lookTarget.current.copy(WAYPOINTS[lookIdx]);
+    const seg = Math.min(1, Math.max(0, progress)) * n;
+    const idx = Math.min(n, Math.floor(seg) + 1);
+    lookTarget.current.copy(WAYPOINTS[idx]);
+    if (progress >= 0.999) lookTarget.current.z -= 6; // al final, mirar hacia delante
     lookTarget.current.x += pointer.x * 0.55;
     lookTarget.current.y += pointer.y * 0.3;
     damp3(lookSmoothed.current, lookTarget.current, 5.5, delta);

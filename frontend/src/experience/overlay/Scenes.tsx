@@ -2,7 +2,10 @@ import { useI18n } from '@/shared/lib/i18n';
 
 import { useExperience } from '../store';
 import { AiLabScene } from './AiLabScene';
+import { ContactScene } from './ContactScene';
 import { ProjectsScene } from './ProjectsScene';
+import { StackScene } from './StackScene';
+import { TrajectoryScene } from './TrajectoryScene';
 
 /**
  * El DOM semántico que define la altura de scroll y el contenido real
@@ -12,12 +15,6 @@ import { ProjectsScene } from './ProjectsScene';
 export function Scenes() {
   const { t } = useI18n();
   const setChatOpen = useExperience((state) => state.setChatOpen);
-
-  const later = [
-    { id: 'scene-3', num: '03', c: t.journey.scene3 },
-    { id: 'scene-4', num: '04', c: t.journey.scene4 },
-    { id: 'scene-5', num: '05', c: t.journey.scene5 },
-  ];
 
   return (
     <main id="main" className="relative z-10">
@@ -47,22 +44,14 @@ export function Scenes() {
       {/* 2 · AI Lab (cifras en vivo + pipeline) */}
       <AiLabScene />
 
-      {/* 3–5 · paradas del viaje */}
-      {later.map(({ id, num, c }) => (
-        <section key={id} id={id} className="flex min-h-[110vh] items-center">
-          <div className="w-full px-6 md:px-12">
-            <div className="text-scrim mx-auto max-w-[1200px]">
-              <p className="eyebrow mb-4">{num}</p>
-              <h2 className="text-[clamp(2rem,1.2rem+3.5vw,3.75rem)] font-bold leading-tight tracking-[-0.02em] text-foreground">
-                {c.title}
-              </h2>
-              <p className="mt-4 max-w-[42ch] font-mono text-sm leading-relaxed text-muted-foreground">
-                {c.lead}
-              </p>
-            </div>
-          </div>
-        </section>
-      ))}
+      {/* 3 · Trayectoria */}
+      <TrajectoryScene />
+
+      {/* 4 · Stack */}
+      <StackScene />
+
+      {/* 5 · Contacto */}
+      <ContactScene />
     </main>
   );
 }

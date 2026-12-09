@@ -1,0 +1,127 @@
+import { useState } from 'react';
+import { ArrowUpRight, Send } from 'lucide-react';
+import { toast } from 'sonner';
+
+import { sendContactForm, ApiError } from '@/shared/api/client';
+import { useI18n } from '@/shared/lib/i18n';
+
+const GITHUB = 'https://github.com/rufae';
+const LINKEDIN = 'https://www.linkedin.com/in/rafael-casta%C3%B1o-blanca/';
+
+/** Escena 5 · Contacto: formulario mínimo + enlaces; los puntos convergen (3D). */
+export function ContactScene() {
+  const { t } = useI18n();
+  const [sending, setSending] = useState(false);
+  const [form, setForm] = useState({ name: '', email: '', message: '' });
+
+  const set = (key: keyof typeof form) => (event: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) =>
+    setForm((f) => ({ ...f, [key]: event.target.value }));
+
+  const onSubmit = async (event: React.FormEvent) => {
+    event.preventDefault();
+    if (form.name.trim().length < 1 || form.name.length > 100) {
+      toast.error(t.contact.validationName);
+      return;
+    }
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.email)) {
+      toast.error(t.contact.validationEmail);
+      return;
+    }
+    if (form.message.trim().length < 1 || form.message.length > 2000) {
+      toast.error(t.contact.validationMessage);
+      return;
+    }
+    setSending(true);
+    try {
+      await sendContactForm(form);
+      toast.success(t.contact.sent);
+      setForm({ name: '', email: '', message: '' });
+    } catch (error) {
+      if (error instanceof ApiError && error.code === 'rate_limited') {
+        toast.error(t.contact.rateLimited.replace('{seconds}', String(error.retryAfter ?? 0)));
+      } else if (error instanceof ApiError && error.code === 'daily_budget_exhausted') {
+        toast.error(t.contact.dailyBudget);
+      } else {
+        toast.error(t.contact.error);
+      }
+    } finally {
+      setSending(false);
+    }
+  };
+
+  const input =
+    'w-full rounded-md border border-border bg-input-background px-3 py-2.5 text-sm text-foreground placeholder:text-muted-foreground focus:border-ring focus:outline-none focus:ring-2 focus:ring-ring/50';
+
+  return (
+    <section id="scene-5" className="flex min-h-[110vh] items-center">
+      <div className="w-full px-6 md:px-12">
+        <div className="mx-auto max-w-[1200px]">
+          <div className="text-scrim">
+            <p className="eyebrow mb-4">05</p>
+            <h2 className="text-[clamp(2rem,1.2rem+3.5vw,3.75rem)] font-bold leading-tight tracking-[-0.02em] text-foreground">
+              {t.journey.scene5.title}
+            </h2>
+            <p className="mt-4 max-w-[42ch] font-mono text-sm leading-relaxed text-muted-foreground">
+              {t.journey.scene5.lead}
+            </p>
+          </div>
+
+          <div className="mt-10 grid grid-cols-1 gap-10 lg:grid-cols-2">
+            <form onSubmit={onSubmit} className="max-w-md space-y-4" noValidate>
+              <div>
+                <label htmlFor="c-name" className="mono-label mb-1.5 block text-muted-foreground">
+                  {t.contact.name}
+                </label>
+                <input id="c-name" className={input} value={form.name} onChange={set('name')} autoComplete="name" />
+              </div>
+              <div>
+                <label htmlFor="c-email" className="mono-label mb-1.5 block text-muted-foreground">
+                  {t.contact.email}
+                </label>
+                <input id="c-email" type="email" className={input} value={form.email} onChange={set('email')} autoComplete="email" />
+              </div>
+              <div>
+                <label htmlFor="c-msg" className="mono-label mb-1.5 block text-muted-foreground">
+                  {t.contact.message}
+                </label>
+                <textarea id="c-msg" rows={5} className={input} value={form.message} onChange={set('message')} />
+              </div>
+              <button
+                type="submit"
+                disabled={sending}
+                className="inline-flex h-11 items-center gap-2 rounded-full bg-accent-strong px-6 font-mono text-sm text-primary-foreground transition-opacity hover:opacity-90 disabled:opacity-50"
+              >
+                <Send className="h-4 w-4" />
+                {sending ? t.contact.sending : t.contact.send}
+              </button>
+            </form>
+
+            <div className="space-y-4">
+              <p className="mono-label text-accent-strong">{t.contact.linksTitle}</p>
+              <div className="flex flex-col gap-3">
+                {[
+                  { label: 'GitHub', href: GITHUB },
+                  { label: 'LinkedIn', href: LINKEDIN },
+                ].map((link) => (
+                  <a
+                    key={link.label}
+                    href={link.href}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="group inline-flex items-center gap-2 font-mono text-sm text-foreground transition-colors hover:text-accent-strong"
+                  >
+                    {link.label}
+                    <ArrowUpRight className="h-4 w-4 text-accent-strong transition-transform group-hover:translate-x-0.5" />
+                  </a>
+                ))}
+              </div>
+              <p className="max-w-[40ch] font-mono text-xs leading-relaxed text-muted-foreground">
+                {t.contact.availabilityText}
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+}

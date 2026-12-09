@@ -3,10 +3,12 @@ import { PerformanceMonitor, Preload } from '@react-three/drei';
 import { EffectComposer, Bloom, Vignette } from '@react-three/postprocessing';
 
 import { CameraRig } from './CameraRig';
+import { Converge } from './Converge';
 import { ParticleField } from './ParticleField';
 import { Pipeline } from './Pipeline';
 import { TIERS } from './quality';
 import { useExperience } from './store';
+import { Trajectory } from './Trajectory';
 
 /** Flags de aislamiento por URL (?bloom=0, ?points=0, ?pp=0). */
 function flag(name: string): boolean {
@@ -47,6 +49,8 @@ export default function SceneCanvas() {
         <CameraRig />
         {showPoints && <ParticleField />}
         <Pipeline />
+        <Trajectory />
+        <Converge />
         {post && tier.post && (
           <EffectComposer>
             {/* Umbral alto + intensidad baja: solo lo realmente brillante florece. */}
