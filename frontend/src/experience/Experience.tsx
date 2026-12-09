@@ -5,7 +5,7 @@ import Lenis from 'lenis';
 
 import { pointer } from './pointer';
 import { scroll } from './scroll';
-import { useExperience, sceneFromProgress } from './store';
+import { useExperience } from './store';
 import { NavBar } from './overlay/NavBar';
 import { Scenes } from './overlay/Scenes';
 
@@ -32,12 +32,33 @@ export function Experience() {
     const lenis = new Lenis({ lerp: 0.08, smoothWheel: true });
     scroll.lenis = lenis;
 
+    // Centros de cada sección (scroll absoluto). El progreso se deriva de aquí
+    // para que la cámara y el titular de la escena coincidan SIEMPRE.
+    const ids = ['scene-0', 'scene-1', 'scene-2', 'scene-3', 'scene-4', 'scene-5'];
+    let centers: number[] = [];
+    const measure = () => {
+      centers = ids.map((id) => {
+        const el = document.getElementById(id);
+        if (el === null) return 0;
+        const rect = el.getBoundingClientRect();
+        return rect.top + window.scrollY + rect.height / 2;
+      });
+    };
+    measure();
+    window.addEventListener('resize', measure);
+
     const onScroll = () => {
-      const doc = document.documentElement;
-      const max = doc.scrollHeight - window.innerHeight;
-      const p = max > 0 ? Math.min(1, Math.max(0, window.scrollY / max)) : 0;
-      setProgress(p);
-      setScene(sceneFromProgress(p));
+      if (centers.length < 2) return;
+      const y = window.scrollY + window.innerHeight / 2;
+      let i = 0;
+      while (i < centers.length - 2 && y > centers[i + 1]) i++;
+      const a = centers[i];
+      const b = centers[i + 1];
+      let f = b > a ? (y - a) / (b - a) : 0;
+      f = Math.min(1, Math.max(0, f));
+      const u = (i + f) / (centers.length - 1);
+      setProgress(u);
+      setScene(Math.round(u * (centers.length - 1)));
     };
     lenis.on('scroll', onScroll);
 
@@ -56,6 +77,7 @@ export function Experience() {
 
     return () => {
       window.clearTimeout(id);
+      window.removeEventListener('resize', measure);
       window.removeEventListener('pointermove', onPointer);
       gsap.ticker.remove(raf);
       lenis.destroy();

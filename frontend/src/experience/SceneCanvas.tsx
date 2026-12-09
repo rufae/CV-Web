@@ -4,6 +4,7 @@ import { EffectComposer, Bloom, Vignette } from '@react-three/postprocessing';
 
 import { CameraRig } from './CameraRig';
 import { ParticleField } from './ParticleField';
+import { Pipeline } from './Pipeline';
 import { TIERS } from './quality';
 import { useExperience } from './store';
 
@@ -45,6 +46,7 @@ export default function SceneCanvas() {
       >
         <CameraRig />
         {showPoints && <ParticleField />}
+        <Pipeline />
         {post && tier.post && (
           <EffectComposer>
             {/* Umbral alto + intensidad baja: solo lo realmente brillante florece. */}

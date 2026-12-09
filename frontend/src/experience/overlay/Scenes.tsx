@@ -1,6 +1,7 @@
 import { useI18n } from '@/shared/lib/i18n';
 
 import { useExperience } from '../store';
+import { AiLabScene } from './AiLabScene';
 import { ProjectsScene } from './ProjectsScene';
 
 /**
@@ -13,7 +14,6 @@ export function Scenes() {
   const setChatOpen = useExperience((state) => state.setChatOpen);
 
   const later = [
-    { id: 'scene-2', num: '02', c: t.journey.scene2 },
     { id: 'scene-3', num: '03', c: t.journey.scene3 },
     { id: 'scene-4', num: '04', c: t.journey.scene4 },
     { id: 'scene-5', num: '05', c: t.journey.scene5 },
@@ -44,7 +44,10 @@ export function Scenes() {
       {/* 1 · Proyectos */}
       <ProjectsScene />
 
-      {/* 2–5 · paradas del viaje */}
+      {/* 2 · AI Lab (cifras en vivo + pipeline) */}
+      <AiLabScene />
+
+      {/* 3–5 · paradas del viaje */}
       {later.map(({ id, num, c }) => (
         <section key={id} id={id} className="flex min-h-[110vh] items-center">
           <div className="w-full px-6 md:px-12">
