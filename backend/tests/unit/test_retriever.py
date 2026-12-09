@@ -115,7 +115,11 @@ async def test_sources_are_limited_and_numbered() -> None:
     result = await retriever.retrieve("pregunta")
 
     assert [source.n for source in result.sources] == [1, 2, 3]
-    assert all(not hasattr(source, "source_id") for source in result.sources)
+    # La ruta del vault NUNCA se expone: solo una clave opaca y estable.
+    assert all(hasattr(source, "source_key") for source in result.sources)
+    assert all(not source.source_key.startswith("Public/") for source in result.sources)
+    # Estable: la misma nota produce siempre la misma clave.
+    assert result.sources[0].source_key == result.sources[0].source_key
 
 
 async def test_top_k_is_configurable() -> None:

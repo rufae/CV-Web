@@ -34,7 +34,12 @@ def _hit(
 
 def _retrieval(*hits: QueryHit) -> Retrieval:
     sources = tuple(
-        Source(n=index + 1, title=str(hit.metadata["title"]), section=str(hit.metadata["section"]))
+        Source(
+            n=index + 1,
+            title=str(hit.metadata["title"]),
+            section=str(hit.metadata["section"]),
+            source_key="abc123def456",
+        )
         for index, hit in enumerate(hits)
     )
     return Retrieval(hits=hits, sources=sources)

@@ -35,4 +35,19 @@ if (typeof window !== 'undefined') {
         dispatchEvent: () => false,
       }) as unknown as MediaQueryList;
   }
+
+  if (typeof window.ResizeObserver === 'undefined') {
+    class ResizeObserverStub implements ResizeObserver {
+      observe(): void {
+        // Lenis observa el tamaño del documento; en tests no hay redimensionado.
+      }
+      unobserve(): void {
+        // sin lado observable en tests
+      }
+      disconnect(): void {
+        // sin lado observable en tests
+      }
+    }
+    window.ResizeObserver = ResizeObserverStub as unknown as typeof ResizeObserver;
+  }
 }

@@ -47,7 +47,7 @@ describe('chatReducer', () => {
   it('sources y token se acumulan y pasa a streaming', () => {
     const state = reduce([
       SEND,
-      { type: 'sources', sources: [{ n: 1, title: 'Experiencia', section: 'AePTIC' }] },
+      { type: 'sources', sources: [{ n: 1, title: 'Experiencia', section: 'AePTIC', source_key: 'abc123def456' }] },
       { type: 'token', text: 'Rafael ' },
       { type: 'token', text: 'trabaja en AePTIC' },
     ]);

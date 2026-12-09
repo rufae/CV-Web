@@ -53,4 +53,9 @@ class TestRetriever:
             },
             score=0.9,
         )
-        return Retrieval(hits=(hit,), sources=(Source(n=1, title="Experiencia", section="AePTIC"),))
+        return Retrieval(
+            hits=(hit,),
+            sources=(
+                Source(n=1, title="Experiencia", section="AePTIC", source_key="abc123def456"),
+            ),
+        )

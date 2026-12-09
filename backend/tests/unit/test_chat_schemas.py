@@ -58,7 +58,11 @@ def test_too_long_history_is_rejected() -> None:
 def test_sse_formats_event_and_json_data() -> None:
     frame = sse(
         "sources",
-        SourcesEvent(sources=[SourceItem(n=1, title="Experiencia", section="AePTIC")]),
+        SourcesEvent(
+            sources=[
+                SourceItem(n=1, title="Experiencia", section="AePTIC", source_key="abc123def456")
+            ]
+        ),
     )
 
     assert frame.startswith("event: sources\ndata: ")

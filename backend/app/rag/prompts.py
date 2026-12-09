@@ -15,7 +15,7 @@ from dataclasses import dataclass
 from app.features.chat.schemas import Turn
 from app.llm.base import Message
 from app.rag.chunking import estimate_tokens
-from app.rag.retriever import Retrieval, Source
+from app.rag.retriever import Retrieval, Source, make_source_key
 
 REFUSAL_MESSAGE = (
     "No dispongo de esa información sobre Rafael. "
@@ -155,7 +155,11 @@ def _context_blocks(
             break
         if source_id not in numbering:
             numbering[source_id] = number
-            sources.append(Source(n=number, title=title, section=section))
+            sources.append(
+                Source(
+                    n=number, title=title, section=section, source_key=make_source_key(source_id)
+                )
+            )
         blocks.append(block)
         used_tokens += tokens
 

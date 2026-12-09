@@ -3,7 +3,7 @@ import { create } from 'zustand';
 export type Quality = 'high' | 'medium' | 'low' | 'none';
 
 export interface ChatSource {
-  source_id: string;
+  source_key: string;
   title: string;
 }
 

@@ -8,9 +8,11 @@
   rechazaría preguntas legítimas.
 - `hits` conserva **todos** los chunks (una nota larga puede necesitar varios
   para responder); `sources` deduplica por nota y se limita a `max_sources`.
-- Las fuentes expuestas son `título + sección`, nunca rutas del vault.
+- Las fuentes expuestas son `title + section + source_key`; **nunca** rutas del
+  vault (`source_key` es un hash opaco y estable, solo para mapear la fuente).
 """
 
+import hashlib
 from dataclasses import dataclass
 from typing import Protocol
 
@@ -38,6 +40,12 @@ class Source:
     n: int
     title: str
     section: str
+    source_key: str
+
+
+def make_source_key(source_id: str) -> str:
+    """Hash opaco y estable de la ruta de origen (no se exponen rutas del vault)."""
+    return hashlib.sha256(source_id.encode("utf-8")).hexdigest()[:12]
 
 
 @dataclass(frozen=True)
@@ -97,6 +105,7 @@ def _unique_sources(hits: list[QueryHit], max_sources: int) -> tuple[Source, ...
                 n=len(sources) + 1,
                 title=str(hit.metadata.get("title", "")),
                 section=str(hit.metadata.get("section", "")),
+                source_key=make_source_key(source_id),
             )
         )
         if len(sources) >= max_sources:

@@ -1,7 +1,8 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef } from 'react';
 
 import { sendFeedback } from '@/shared/api/client';
 import { useI18n } from '@/shared/lib/i18n';
+import { useExperience } from '@/experience/store';
 
 import type { ChatMessage } from './chatReducer';
 import { ChatLauncher } from './ChatLauncher';
@@ -58,7 +59,9 @@ export function ChatEmbedded() {
 export default function Chat() {
   const { lang } = useI18n();
   const { state, send, stop, retry, reset } = useChat(lang);
-  const [open, setOpen] = useState(false);
+  // El launcher se abre también desde la escena 0 («Hablar con Rafita»).
+  const open = useExperience((s) => s.chatOpen);
+  const setOpen = useExperience((s) => s.setChatOpen);
   const wasOpen = useRef(false);
 
   useEffect(() => {
@@ -72,7 +75,7 @@ export default function Chat() {
 
   return (
     <>
-      <ChatLauncher open={open} onToggle={() => setOpen((previous) => !previous)} />
+      <ChatLauncher open={open} onToggle={() => setOpen(!open)} />
       {open && (
         <ChatPanel
           mode="floating"

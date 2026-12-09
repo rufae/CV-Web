@@ -30,6 +30,7 @@ class SourceItem(BaseModel):
     n: int
     title: str
     section: str
+    source_key: str
 
 
 class SourcesEvent(BaseModel):

@@ -4,6 +4,7 @@ import { streamChat } from '@/shared/api/chatStream';
 import { ApiError } from '@/shared/api/client';
 import type { ErrorData, ServerEvent } from '@/shared/api/types';
 import type { Lang } from '@/content/types';
+import { useExperience } from '@/experience/store';
 
 import {
   buildHistory,
@@ -135,6 +136,12 @@ export function useChat(lang: Lang = 'es', options: UseChatOptions = {}): UseCha
                 return;
               }
               flushTokens();
+              // Las fuentes del turno iluminan la nube 3D (M4).
+              if (event.event === 'sources') {
+                useExperience.setState({
+                  sources: event.data.sources.map((s) => ({ source_key: s.source_key, title: s.title })),
+                });
+              }
               const action = mapEvent(event);
               if (action !== null) {
                 dispatch(action);

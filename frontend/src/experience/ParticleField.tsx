@@ -1,4 +1,4 @@
-import { useMemo } from 'react';
+import { useEffect, useMemo } from 'react';
 import { useFrame, useThree } from '@react-three/fiber';
 import * as THREE from 'three';
 
@@ -59,6 +59,7 @@ function buildCloud(count: number) {
 /** Nube de embeddings: `THREE.Points` con material propio (shader). */
 export function ParticleField() {
   const quality = useExperience((state) => state.quality);
+  const sources = useExperience((state) => state.sources);
   const count = TIERS[quality].points;
   const dpr = useThree((state) => state.viewport.dpr);
 
@@ -96,6 +97,25 @@ export function ParticleField() {
   useFrame((state) => {
     material.uniforms.uTime.value = state.clock.elapsedTime;
   });
+
+  // Ilumina los puntos de las fuentes del último turno (M4): hash estable
+  // source_key -> índice de punto. Se iluminan el punto y sus dos vecinos.
+  useEffect(() => {
+    const attr = geometry.getAttribute('aActive') as THREE.BufferAttribute | undefined;
+    if (attr === undefined) return;
+    const arr = attr.array as Float32Array;
+    arr.fill(0);
+    const n = arr.length;
+    for (const src of sources) {
+      const parsed = Number.parseInt(src.source_key.slice(0, 8), 16);
+      if (Number.isNaN(parsed)) continue;
+      const idx = ((parsed % n) + n) % n;
+      arr[idx] = 1;
+      arr[(idx + 1) % n] = 1;
+      arr[(idx - 1 + n) % n] = 1;
+    }
+    attr.needsUpdate = true;
+  }, [sources, geometry]);
 
   return <points geometry={geometry} material={material} frustumCulled={false} />;
 }

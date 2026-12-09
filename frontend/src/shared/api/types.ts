@@ -26,6 +26,8 @@ export interface SourceItem {
   n: number;
   title: string;
   section: string;
+  /** Clave opaca y estable de la fuente (no es una ruta del vault). */
+  source_key: string;
 }
 
 export interface SourcesData {

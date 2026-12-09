@@ -80,7 +80,10 @@ def _retrieval(*, empty: bool = False) -> Retrieval:
         },
         score=0.9,
     )
-    return Retrieval(hits=(hit,), sources=(Source(n=1, title="Experiencia", section="AePTIC"),))
+    return Retrieval(
+        hits=(hit,),
+        sources=(Source(n=1, title="Experiencia", section="AePTIC", source_key="abc123def456"),),
+    )
 
 
 def _router(provider: StubProvider) -> LLMRouter:
@@ -223,7 +226,9 @@ async def test_heartbeat_and_cancellation_releases_slot() -> None:
         message_id="m1",
         prompt_version="v1",
         tier="cpu",
-        sources=SourcesEvent(sources=[SourceItem(n=1, title="T", section="S")]),
+        sources=SourcesEvent(
+            sources=[SourceItem(n=1, title="T", section="S", source_key="abc123def456")]
+        ),
         routed=routed,
         heartbeat_s=0.01,
     )

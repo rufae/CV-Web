@@ -132,7 +132,12 @@ async def chat_sse(payload: ChatRequest, request: Request) -> StreamingResponse 
 
     sources_event = SourcesEvent(
         sources=[
-            SourceItem(n=source.n, title=source.title, section=source.section)
+            SourceItem(
+                n=source.n,
+                title=source.title,
+                section=source.section,
+                source_key=source.source_key,
+            )
             for source in prompt.sources
         ]
     )
