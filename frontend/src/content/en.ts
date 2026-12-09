@@ -688,5 +688,6 @@ export const EN: Dictionary = {
     scene5: { title: 'Contact', lead: 'Write me or follow me' },
     talk: 'Talk to Rafita',
     viewSimple: 'View simple version',
+    viewFull: 'View full experience',
   },
 };

@@ -18,11 +18,17 @@ interface ExperienceState {
   sources: ChatSource[];
   /** Panel de chat abierto (launcher discreto). */
   chatOpen: boolean;
+  /** El usuario pidió la versión simple (sin WebGL). */
+  simpleMode: boolean;
+  /** Modo estático efectivo (sin WebGL | reduced-motion | simpleMode). */
+  staticMode: boolean;
   setProgress: (p: number) => void;
   setScene: (s: number) => void;
   setQuality: (q: Quality) => void;
   setSources: (sources: ChatSource[]) => void;
   setChatOpen: (open: boolean) => void;
+  setSimpleMode: (simple: boolean) => void;
+  setStaticMode: (isStatic: boolean) => void;
 }
 
 export const useExperience = create<ExperienceState>((set) => ({
@@ -31,11 +37,15 @@ export const useExperience = create<ExperienceState>((set) => ({
   quality: 'high',
   sources: [],
   chatOpen: false,
+  simpleMode: false,
+  staticMode: false,
   setProgress: (p) => set({ progress: p }),
   setScene: (s) => set({ scene: s }),
   setQuality: (q) => set({ quality: q }),
   setSources: (sources) => set({ sources }),
   setChatOpen: (chatOpen) => set({ chatOpen }),
+  setSimpleMode: (simpleMode) => set({ simpleMode }),
+  setStaticMode: (staticMode) => set({ staticMode }),
 }));
 
 /** Índice de escena según el progreso (0..1). */

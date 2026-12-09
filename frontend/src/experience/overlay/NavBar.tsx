@@ -1,6 +1,10 @@
+import { Moon, Sun } from 'lucide-react';
+
 import { useI18n } from '@/shared/lib/i18n';
+import { useTheme } from '@/app/theme-context';
 import { cn } from '@/shared/ui/utils';
 
+import { useExperience } from '../store';
 import { scrollToId } from '../scroll';
 
 const ANCHORS = [
@@ -14,6 +18,10 @@ const ANCHORS = [
 /** Navegación mínima: logo + 5 anclas + ES/EN. Sin selector de tema. */
 export function NavBar() {
   const { lang, t, setLang } = useI18n();
+  const { theme, toggleTheme } = useTheme();
+  const staticMode = useExperience((state) => state.staticMode);
+  const simpleMode = useExperience((state) => state.simpleMode);
+  const setSimpleMode = useExperience((state) => state.setSimpleMode);
 
   return (
     <header className="fixed inset-x-0 top-0 z-40 bg-background/90 backdrop-blur-md">
@@ -44,6 +52,26 @@ export function NavBar() {
             </a>
           ))}
         </nav>
+
+        <div className="hidden items-center gap-2 lg:flex">
+          <button
+            type="button"
+            onClick={() => setSimpleMode(!simpleMode)}
+            className="rounded-md border border-border px-2.5 py-1.5 font-mono text-[0.72rem] uppercase tracking-[0.06em] text-muted-foreground transition-colors hover:text-foreground"
+          >
+            {staticMode ? t.journey.viewFull : t.journey.viewSimple}
+          </button>
+          {staticMode && (
+            <button
+              type="button"
+              onClick={toggleTheme}
+              aria-label={theme === 'light' ? t.header.themeToDark : t.header.themeToLight}
+              className="inline-flex size-9 items-center justify-center rounded-md border border-border text-foreground transition-colors hover:bg-surface-subtle"
+            >
+              {theme === 'light' ? <Moon className="h-4 w-4" /> : <Sun className="h-4 w-4" />}
+            </button>
+          )}
+        </div>
 
         <div role="group" aria-label={t.header.language} className="flex items-center gap-1">
           {(['es', 'en'] as const).map((option) => (

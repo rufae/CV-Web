@@ -697,5 +697,6 @@ export const ES: Dictionary = {
     scene5: { title: 'Hablemos', lead: 'Escríbeme o sígueme' },
     talk: 'Hablar con Rafita',
     viewSimple: 'Ver versión simple',
+    viewFull: 'Ver versión completa',
   },
 };

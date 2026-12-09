@@ -324,5 +324,6 @@ export interface Dictionary {
     scene5: { title: string; lead: string };
     talk: string;
     viewSimple: string;
+    viewFull: string;
   };
 }

@@ -76,6 +76,12 @@ body {
 
 /* ---------- Scrim radial tras el texto: garantiza contraste sobre la nube ---------- */
 
+/* Solo en la experiencia 3D: en modo estático no hay nube que tapar y el
+   scrim (del color del fondo) componía un halo gris sobre el claro. */
+[data-mode='static'] .text-scrim::before {
+  display: none;
+}
+
 .text-scrim {
   position: relative;
   isolation: isolate;
@@ -89,9 +95,9 @@ body {
   pointer-events: none;
   background: radial-gradient(
     ellipse at center,
-    rgba(5, 7, 13, 0.84) 0%,
-    rgba(5, 7, 13, 0.5) 48%,
-    rgba(5, 7, 13, 0) 76%
+    hsl(var(--background) / 0.84) 0%,
+    hsl(var(--background) / 0.5) 48%,
+    hsl(var(--background) / 0) 76%
   );
 }
 

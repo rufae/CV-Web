@@ -6,6 +6,7 @@ import Lenis from 'lenis';
 import { pointer } from './pointer';
 import { scroll } from './scroll';
 import { useExperience } from './store';
+import { StaticPoster } from './StaticPoster';
 import { NavBar } from './overlay/NavBar';
 import { Scenes } from './overlay/Scenes';
 
@@ -15,17 +16,33 @@ const SceneCanvas = lazy(() => import('./SceneCanvas'));
 
 /**
  * Monta el scroll cinematográfico (Lenis → store.progress), el puntero global y
- * el lienzo 3D (cargado tras el primer pintado). El DOM (Scenes) define la
- * altura y el contenido; el canvas vive fijo detrás.
+ * el lienzo 3D (tras el primer pintado). Si no hay WebGL, hay reduced-motion o
+ * el usuario pide la versión simple, sirve el mismo contenido en modo estático
+ * con un póster SVG (sin canvas, sin Lenis).
  */
 export function Experience() {
   const setProgress = useExperience((state) => state.setProgress);
   const setScene = useExperience((state) => state.setScene);
+  const simpleMode = useExperience((state) => state.simpleMode);
+  const staticMode = useExperience((state) => state.staticMode);
+  const setStaticMode = useExperience((state) => state.setStaticMode);
   const [webgl, setWebgl] = useState(false);
 
+  // Detección: WebGL ausente, reduced-motion o versión simple → modo estático.
   useEffect(() => {
     const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    if (reduce) {
+    let hasWebgl = false;
+    try {
+      const probe = document.createElement('canvas');
+      hasWebgl = probe.getContext('webgl2') !== null || probe.getContext('webgl') !== null;
+    } catch {
+      hasWebgl = false;
+    }
+    const isStatic = simpleMode || reduce || !hasWebgl;
+    setStaticMode(isStatic);
+    document.documentElement.dataset.mode = isStatic ? 'static' : '3d';
+    if (isStatic) {
+      setWebgl(false);
       return undefined;
     }
 
@@ -83,12 +100,13 @@ export function Experience() {
       lenis.destroy();
       scroll.lenis = null;
     };
-  }, [setProgress, setScene]);
+  }, [simpleMode, setStaticMode, setProgress, setScene]);
 
   return (
     <>
+      {staticMode && <StaticPoster />}
       <div aria-hidden="true" className="fixed inset-0 z-0">
-        {webgl && (
+        {webgl && !staticMode && (
           <Suspense fallback={null}>
             <SceneCanvas />
           </Suspense>
