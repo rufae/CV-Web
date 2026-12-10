@@ -26,7 +26,7 @@ export function InfoPanel({ open, title, subtitle, blocks, onClose }: InfoPanelP
       <div className="flex items-start justify-between gap-4 border-b border-border px-6 py-5">
         <div>
           {subtitle !== undefined && subtitle !== '' && <p className="eyebrow mb-2">{subtitle}</p>}
-          <h3 className="text-xl font-bold leading-tight tracking-[-0.01em] text-foreground">{title}</h3>
+          <h3 className="t-h2-sm font-bold tracking-[-0.01em] text-foreground">{title}</h3>
         </div>
         <button
           type="button"

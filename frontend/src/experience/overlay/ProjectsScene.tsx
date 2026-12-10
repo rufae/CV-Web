@@ -20,10 +20,10 @@ export function ProjectsScene() {
         <div className="mx-auto max-w-[1200px]">
           <Reveal className="text-scrim">
             <p className="eyebrow mb-4">01</p>
-            <h2 className="text-[clamp(2rem,1.2rem+3.5vw,3.75rem)] font-bold leading-tight tracking-[-0.02em] text-foreground">
+            <h2 className="t-h2 font-bold text-foreground">
               {t.journey.scene1.title}
             </h2>
-            <p className="mt-4 max-w-[62ch] text-base leading-relaxed text-muted-foreground">
+            <p className="mt-4 max-w-[62ch] t-body text-muted-foreground">
               {t.journey.scene1.lead}
             </p>
           </Reveal>

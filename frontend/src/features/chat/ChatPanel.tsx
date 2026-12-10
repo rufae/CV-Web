@@ -107,7 +107,7 @@ export function ChatPanel({
             <h3 id={`chat-title-${mode}`} className="text-base font-semibold leading-tight">
               {t.chat.title}
             </h3>
-            <p className="mt-0.5 text-xs text-muted-foreground">{t.chat.disclaimer}</p>
+            <p className="mt-0.5 text-sm text-muted-foreground">{t.chat.disclaimer}</p>
             <div className="mt-2">
               {llm !== null ? (
                 <StatusPill
@@ -115,13 +115,13 @@ export function ChatPanel({
                   label={statusLabels[llm]}
                   detail={apiStatus !== null ? `${t.aiLab.tier} ${apiStatus.tier}` : undefined}
                   pulse={llm === 'online'}
-                  className="px-2 py-0.5 text-xs"
+                  className="px-2 py-0.5 font-mono text-xs"
                 />
               ) : (
                 <StatusPill
                   tone="neutral"
                   label={t.aiLab.checking}
-                  className="px-2 py-0.5 text-xs"
+                  className="px-2 py-0.5 font-mono text-xs"
                 />
               )}
             </div>

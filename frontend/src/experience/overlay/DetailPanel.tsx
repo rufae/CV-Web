@@ -31,7 +31,7 @@ export function DetailPanel({ item, onClose }: DetailPanelProps) {
           <div className="flex items-start justify-between gap-4 border-b border-border px-6 py-5">
             <div>
               <p className="eyebrow mb-2">{item.type}</p>
-              <h3 className="text-xl font-bold leading-tight tracking-[-0.01em] text-foreground">
+              <h3 className="t-h2-sm font-bold tracking-[-0.01em] text-foreground">
                 {item.title}
               </h3>
             </div>

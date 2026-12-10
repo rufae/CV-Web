@@ -52,7 +52,7 @@ export function ContactScene() {
   };
 
   const input =
-    'w-full rounded-md border border-border bg-input-background px-3 py-2.5 text-sm text-foreground placeholder:text-muted-foreground focus:border-ring focus:outline-none focus:ring-2 focus:ring-ring/50';
+    'w-full rounded-md border border-border bg-input-background px-3 py-2.5 text-base text-foreground placeholder:text-muted-foreground focus:border-ring focus:outline-none focus:ring-2 focus:ring-ring/50';
 
   return (
     <SceneSection id="scene-5">
@@ -60,10 +60,10 @@ export function ContactScene() {
         <div className="mx-auto max-w-[1200px]">
           <Reveal className="text-scrim">
             <p className="eyebrow mb-4">05</p>
-            <h2 className="text-[clamp(2rem,1.2rem+3.5vw,3.75rem)] font-bold leading-tight tracking-[-0.02em] text-foreground">
+            <h2 className="t-h2 font-bold text-foreground">
               {t.journey.scene5.title}
             </h2>
-            <p className="mt-4 max-w-[62ch] text-base leading-relaxed text-muted-foreground">
+            <p className="mt-4 max-w-[62ch] t-body text-muted-foreground">
               {t.journey.scene5.lead}
             </p>
           </Reveal>

@@ -57,10 +57,10 @@ export function AiLabScene() {
           <div className="text-scrim">
             <Reveal>
               <p className="eyebrow mb-4">02</p>
-              <h2 className="text-[clamp(2rem,1.2rem+3.5vw,3.75rem)] font-bold leading-tight tracking-[-0.02em] text-foreground">
+              <h2 className="t-h2 font-bold text-foreground">
                 {t.journey.scene2.title}
               </h2>
-              <p className="mt-4 max-w-[62ch] text-base leading-relaxed text-muted-foreground">
+              <p className="mt-4 max-w-[62ch] t-body text-muted-foreground">
                 {t.journey.scene2.lead}
               </p>
             </Reveal>
@@ -69,7 +69,7 @@ export function AiLabScene() {
             <div className="mt-10 grid grid-cols-1 gap-8 sm:grid-cols-3">
               {figures.map((fig) => (
                 <div key={fig.label}>
-                  <div className="tabular font-mono text-[clamp(2.5rem,1.5rem+4vw,4.5rem)] leading-none text-accent-strong">
+                  <div className="t-figure text-accent-strong">
                     {fig.value}
                   </div>
                   <div className="mono-label mt-3 text-muted-foreground">{fig.label}</div>

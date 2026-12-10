@@ -12,6 +12,58 @@ body {
   line-height: 1.65;
 }
 
+/* ---------- Escala tipográfica: 5 roles (Bloque 3) ----------
+ * display · h2 (escena/panel) · cuerpo · cuerpo pequeño · mono técnico.
+ * Mono también porta las cifras (variante grande, tabular). */
+.t-display {
+  font-size: clamp(2.75rem, 1.5rem + 6vw, 6rem);
+  line-height: 1;
+  letter-spacing: -0.03em;
+}
+
+.t-h2 {
+  font-size: clamp(2rem, 1.2rem + 3.5vw, 3.75rem);
+  line-height: 1.15;
+  letter-spacing: -0.02em;
+}
+
+.t-h2-sm {
+  font-size: 1.25rem;
+  line-height: 1.25;
+  letter-spacing: -0.01em;
+}
+
+@media (min-width: 768px) {
+  .t-h2-sm {
+    font-size: 1.5rem;
+  }
+}
+
+.t-body {
+  font-size: 1rem;
+  line-height: 1.6;
+}
+
+@media (min-width: 768px) {
+  .t-body {
+    font-size: 1.125rem;
+  }
+}
+
+.t-body-sm {
+  font-size: 0.875rem;
+  line-height: 1.55;
+}
+
+.t-figure {
+  font-family:
+    'JetBrains Mono Variable', 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas,
+    monospace;
+  font-size: clamp(2.5rem, 1.5rem + 4vw, 4.5rem);
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+}
+
 /* ---------- Etiquetas técnicas ---------- */
 
 .eyebrow {
@@ -21,7 +73,7 @@ body {
   font-size: 0.75rem;
   font-weight: 500;
   line-height: 1.3;
-  letter-spacing: 0.06em;
+  letter-spacing: 0.04em;
   text-transform: uppercase;
   color: hsl(var(--accent-strong));
 }
@@ -33,7 +85,7 @@ body {
   font-size: 0.75rem;
   font-weight: 500;
   line-height: 1.3;
-  letter-spacing: 0.06em;
+  letter-spacing: 0.04em;
 }
 
 .tabular {

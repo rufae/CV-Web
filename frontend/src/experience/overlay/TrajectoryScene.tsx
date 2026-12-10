@@ -61,10 +61,10 @@ export function TrajectoryScene() {
         <div className="mx-auto max-w-[1200px]">
           <Reveal className="text-scrim">
             <p className="eyebrow mb-4">03</p>
-            <h2 className="text-[clamp(2rem,1.2rem+3.5vw,3.75rem)] font-bold leading-tight tracking-[-0.02em] text-foreground">
+            <h2 className="t-h2 font-bold text-foreground">
               {t.journey.scene3.title}
             </h2>
-            <p className="mt-4 max-w-[62ch] text-base leading-relaxed text-muted-foreground">
+            <p className="mt-4 max-w-[62ch] t-body text-muted-foreground">
               {t.journey.scene3.lead}
             </p>
           </Reveal>
@@ -83,7 +83,7 @@ export function TrajectoryScene() {
                   className="group block w-full text-left"
                 >
                   <span className="mono-label text-accent-strong">{node.year}</span>
-                  <span className="mt-1 block text-xl font-bold leading-tight text-foreground transition-colors group-hover:text-accent-strong">
+                  <span className="mt-1 block t-h2-sm font-bold text-foreground transition-colors group-hover:text-accent-strong">
                     {node.title}
                   </span>
                   {node.subtitle !== '' && (

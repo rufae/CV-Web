@@ -24,12 +24,12 @@ export function Scenes() {
         <div className="text-scrim px-6 text-center">
           <Reveal>
             <p className="eyebrow mb-5">{t.journey.scene0Eyebrow}</p>
-            <h1 className="text-[clamp(2.75rem,1.5rem+6vw,6rem)] font-bold leading-none tracking-[-0.03em] text-foreground">
+            <h1 className="t-display font-bold text-foreground">
               {t.journey.scene0.title}
             </h1>
           </Reveal>
           <Reveal order={1}>
-            <p className="mt-5 text-base leading-relaxed text-muted-foreground md:text-lg">
+            <p className="mt-5 t-body text-muted-foreground">
               {t.journey.scene0.lead}
             </p>
           </Reveal>

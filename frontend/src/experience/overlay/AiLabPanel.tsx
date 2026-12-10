@@ -55,7 +55,7 @@ export function AiLabPanel({ open, onClose }: AiLabPanelProps) {
       <div className="flex items-start justify-between gap-4 border-b border-border px-6 py-5">
         <div>
           <p className="eyebrow mb-2">AI Lab</p>
-          <h3 className="text-xl font-bold leading-tight text-foreground">{t.aiLab.title}</h3>
+          <h3 className="t-h2-sm font-bold text-foreground">{t.aiLab.title}</h3>
         </div>
         <button
           type="button"
@@ -80,7 +80,7 @@ export function AiLabPanel({ open, onClose }: AiLabPanelProps) {
         <Block title={t.aiLab.architectureTitle}>
           <ul className="space-y-2">
             {t.aiLab.specs.map((spec) => (
-              <li key={spec} className="flex gap-3 text-sm leading-relaxed text-foreground">
+              <li key={spec} className="flex gap-3 t-body text-foreground">
                 <span aria-hidden="true" className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-accent-strong" />
                 {spec}
               </li>
@@ -125,10 +125,10 @@ export function AiLabPanel({ open, onClose }: AiLabPanelProps) {
         </Block>
 
         <Block title={t.aiLab.guardsTitle}>
-          <p className="text-sm leading-relaxed text-muted-foreground">
+          <p className="t-body text-muted-foreground">
             <span className="text-foreground">{t.aiLab.canSeeTitle}:</span> {t.aiLab.canSeeText}
           </p>
-          <p className="mt-3 text-sm leading-relaxed text-muted-foreground">
+          <p className="mt-3 t-body text-muted-foreground">
             <span className="text-foreground">{t.aiLab.wontDoTitle}:</span> {t.aiLab.wontDoText}
           </p>
         </Block>
@@ -155,7 +155,7 @@ export function AiLabPanel({ open, onClose }: AiLabPanelProps) {
         </Block>
 
         <Block title={t.aiLab.challengeTitle}>
-          <p className="text-sm leading-relaxed text-muted-foreground">{t.aiLab.challengeText}</p>
+          <p className="t-body text-muted-foreground">{t.aiLab.challengeText}</p>
           <ul className="mt-3 space-y-2">
             {t.aiLab.challengePrompts.map((prompt) => (
               <li key={prompt} className="rounded-md border border-border bg-surface-subtle px-3 py-2 font-mono text-xs text-foreground">

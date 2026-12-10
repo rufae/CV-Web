@@ -41,7 +41,7 @@ export function StackScene() {
   const tiers = [
     { label: t.stack.levels[0], items: daily, chip: 'border-accent/50 bg-accent/5 text-foreground text-base font-semibold' },
     { label: t.stack.levels[1], items: projects, chip: 'border-border text-foreground text-sm' },
-    { label: t.stack.now.learningTitle, items: learning, chip: 'border-border text-muted-foreground text-xs' },
+    { label: t.stack.now.learningTitle, items: learning, chip: "border-border text-muted-foreground font-mono text-xs" },
   ];
 
   return (
@@ -50,10 +50,10 @@ export function StackScene() {
         <div className="mx-auto max-w-[1200px]">
           <Reveal className="text-scrim">
             <p className="eyebrow mb-4">04</p>
-            <h2 className="text-[clamp(2rem,1.2rem+3.5vw,3.75rem)] font-bold leading-tight tracking-[-0.02em] text-foreground">
+            <h2 className="t-h2 font-bold text-foreground">
               {t.journey.scene4.title}
             </h2>
-            <p className="mt-4 max-w-[62ch] text-base leading-relaxed text-muted-foreground">
+            <p className="mt-4 max-w-[62ch] t-body text-muted-foreground">
               {t.journey.scene4.lead}
             </p>
           </Reveal>

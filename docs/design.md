@@ -98,17 +98,23 @@ Reglas:
 
 ## 4. Tipografía
 
-| Rol | Fuente | Tamaño | Notas |
-|---|---|---|---|
-| Display (H1 de escena) | Inter Variable | `clamp(2.75rem, 1.5rem+6vw, 6rem)` | `tracking -0.03em`, `lh 1` |
-| H2 / títulos de panel | Inter Variable | 20–28 px | peso 600 |
-| Cuerpo (lead de escena) | Inter Variable | 16–18 px | `lh 1.6`, ≤ 62 caracteres/línea |
-| Cuerpo pequeño | Inter Variable | 14 px | paneles, ayuda |
-| Mono técnico | JetBrains Mono Variable | 12–14 px | cifras, etiquetas de pipeline, eyebrows, fuentes del chat |
+Escala de **5 roles** (implementada como clases `.t-*` en `global.css`):
 
-- Escala máxima de **5 estilos**. Ningún texto por debajo de **12 px**; cuerpo
-  ≥ 16 px en móvil.
-- Eyebrows: `tracking ≤ 0,04em`, uppercase solo en etiquetas de ≤ 3 palabras.
+| Rol | Clase | Fuente | Tamaño | Uso |
+|---|---|---|---|---|
+| Display | `.t-display` | Inter Variable | `clamp(2.75rem, 1.5rem+6vw, 6rem)`, `lh 1`, `tracking -0.03em` | Solo el H1 del arranque |
+| H2 | `.t-h2` / `.t-h2-sm` | Inter Variable | escena `clamp(2rem, 1.2rem+3.5vw, 3.75rem)` · panel 20–24 px | Títulos de escena y de panel |
+| Cuerpo | `.t-body` | Inter Variable | 16 px móvil / 18 px ≥768 px, `lh 1.6`, ≤ 62 caracteres/línea | Leads y prosa |
+| Cuerpo pequeño | `.t-body-sm` | Inter Variable | 14 px, `lh 1.55` | Filas de datos, notas, UI compacta |
+| Mono técnico | `.t-mono` / `.eyebrow` / `.mono-label` / `.t-figure` | JetBrains Mono Variable | etiquetas 12 px · cifras `clamp(2.5rem, 1.5rem+4vw, 4.5rem)` tabulares | Cifras, etiquetas de pipeline, eyebrows, fuentes del chat |
+
+- Mono **solo** para cifras, etiquetas de pipeline, eyebrows y fuentes del chat.
+- Eyebrows: `tracking 0,04em`, uppercase solo en etiquetas de ≤ 3 palabras.
+- Ningún texto por debajo de **12 px**; el cuerpo nunca baja de **16 px** en
+  móvil. Los campos de formulario van a 16 px (evita el zoom de iOS).
+- Contraste medido sobre el **fondo real muestreado** (con la nube detrás):
+  H1 **18,4:1** (mínimo 7:1) · texto secundario **6,7:1** (mínimo 4,5:1). Incluso
+  con la nube al máximo permitido (luminancia 0,12) no bajan de 14,8:1 y 5,6:1.
 - Fuentes autoalojadas (`@fontsource-variable/inter`,
   `@fontsource-variable/jetbrains-mono`): cero peticiones a terceros.
 
