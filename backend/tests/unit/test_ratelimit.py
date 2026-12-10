@@ -75,6 +75,15 @@ def test_daily_budget_resets_per_day() -> None:
     assert budget.allow()
 
 
+def test_daily_budget_is_per_key() -> None:
+    """Un cliente no puede agotar el presupuesto de otro (tráfico público)."""
+    budget = DailyBudget(1)
+
+    assert budget.allow("1.1.1.1")
+    assert not budget.allow("1.1.1.1")
+    assert budget.allow("2.2.2.2")
+
+
 def test_daily_budget_zero_means_unlimited() -> None:
     budget = DailyBudget(0)
 

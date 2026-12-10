@@ -87,19 +87,25 @@ class DailyBudget:
         self._limit = limit
         self._clock = clock
         self._day = ""
-        self._count = 0
+        self._counts: dict[str, int] = {}
 
-    def allow(self) -> bool:
-        """Consume una unidad del presupuesto diario; `limit <= 0` = sin tope."""
+    def allow(self, key: str = "global") -> bool:
+        """Consume una unidad del presupuesto diario del `key` (por IP).
+
+        `limit <= 0` = sin tope. El presupuesto es POR CLIENTE: un abusador
+        solo agota el suyo y no bloquea al resto de visitantes (importante
+        con tráfico público).
+        """
         day = time.strftime("%Y-%m-%d", time.gmtime(self._clock()))
         if day != self._day:
             self._day = day
-            self._count = 0
+            self._counts.clear()
         if self._limit <= 0:
             return True
-        if self._count >= self._limit:
+        used = self._counts.get(key, 0)
+        if used >= self._limit:
             return False
-        self._count += 1
+        self._counts[key] = used + 1
         return True
 
 
@@ -112,7 +118,7 @@ def enforce_rate_limit(request: Request, attr: str) -> None:
 
 def enforce_budget(request: Request, attr: str = "chat_budget") -> None:
     budget: DailyBudget = getattr(request.app.state, attr)
-    if not budget.allow():
+    if not budget.allow(client_ip(request)):
         raise DailyBudgetExceeded()
 
 
