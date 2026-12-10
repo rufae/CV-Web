@@ -4,11 +4,13 @@ import { Experience } from '@/experience/Experience';
 import { useExperience } from '@/experience/store';
 import { useI18n } from '@/shared/lib/i18n';
 import { I18nProvider } from '@/shared/lib/i18n-provider';
-import { Toaster } from '@/shared/ui/sonner';
 
 import { ThemeContext } from './theme-context';
 
 const Chat = lazy(() => import('@/features/chat/Chat'));
+const Toaster = lazy(() =>
+  import('@/shared/ui/sonner').then((module) => ({ default: module.Toaster })),
+);
 
 function AppContent() {
   const { t } = useI18n();
@@ -57,7 +59,9 @@ function AppContent() {
             <Suspense fallback={null}>
               <Chat />
             </Suspense>
-            <Toaster />
+            <Suspense fallback={null}>
+              <Toaster />
+            </Suspense>
           </>
         )}
       </div>

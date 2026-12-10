@@ -27,7 +27,6 @@
     "class-variance-authority": "^0.7.1",
     "clsx": "^2.1.1",
     "framer-motion": "^12.23.12",
-    "gsap": "^3.12.7",
     "lenis": "^1.1.20",
     "lucide-react": "^0.532.0",
     "maath": "^0.10.8",

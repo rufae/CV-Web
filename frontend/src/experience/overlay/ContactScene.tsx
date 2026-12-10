@@ -67,7 +67,7 @@ export function ContactScene() {
           </div>
 
           <div className="mt-10 grid grid-cols-1 gap-10 lg:grid-cols-2">
-            <form onSubmit={onSubmit} className="max-w-md space-y-4" noValidate>
+            <form onSubmit={onSubmit} className="max-w-md space-y-4">
               <div>
                 <label htmlFor="c-name" className="mono-label mb-1.5 block text-muted-foreground">
                   {t.contact.name}

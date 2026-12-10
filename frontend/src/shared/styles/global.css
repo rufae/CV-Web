@@ -59,6 +59,15 @@ body {
   font-variant-numeric: tabular-nums;
 }
 
+/* Etiqueta central de la constelación (SVG). Como clase y no como atributo
+ * `style`: renderToStaticMarkup serializa los estilos de forma distinta al
+ * cliente y React abortaba la hidratación (#418). */
+.svg-core-label {
+  font-size: 14px;
+  font-family: monospace;
+  letter-spacing: 0.06em;
+}
+
 /* ---------- Entrada de paneles (CSS, sin framer-motion en el bundle inicial) ---------- */
 
 @keyframes panel-in {

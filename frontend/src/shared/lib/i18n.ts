@@ -1,12 +1,22 @@
 import { createContext, useContext } from 'react';
 
 import type { Dictionary } from '@/content/dictionary';
-import { EN } from '@/content/en';
 import { ES } from '@/content/es';
 import type { Lang } from '@/content/types';
 
 const STORAGE_KEY = 'cvweb.lang';
-export const DICTIONARIES: Record<Lang, Dictionary> = { es: ES, en: EN };
+export { ES };
+
+/**
+ * Carga el diccionario de forma asíncrona. El EN no se empaqueta en el bundle
+ * inicial: solo lo pide quien lo usa (ahorra ~34 kB y tiempo de evaluación
+ * del JS crítico, que es lo que frena el LCP/TBT en móvil).
+ */
+export async function loadDictionary(lang: Lang): Promise<Dictionary> {
+  if (lang === 'es') return ES;
+  const module = await import('@/content/en');
+  return module.EN;
+}
 
 export const TITLES: Record<Lang, string> = {
   es: 'Rafael Castaño — Ingeniero de software e IA aplicada',

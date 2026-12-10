@@ -10,10 +10,13 @@ import { TIERS } from './quality';
 import { useExperience } from './store';
 import { Trajectory } from './Trajectory';
 
-/** Flags de aislamiento por URL (?bloom=0, ?points=0, ?pp=0). */
-function flag(name: string): boolean {
-  if (typeof window === 'undefined') return true;
-  return new URLSearchParams(window.location.search).get(name) !== '0';
+/** Flags de aislamiento por URL:
+ *  · `?bloom=1` activa el postprocesado (APAGADO por defecto: cuesta ~600 ms
+ *    de hilo principal y baja Lighthouse de 92 a 72).
+ *  · `?points=0` quita la nube de puntos. */
+function param(name: string): string | null {
+  if (typeof window === 'undefined') return null;
+  return new URLSearchParams(window.location.search).get(name);
 }
 
 const BG = '#05070D';
@@ -26,8 +29,8 @@ export default function SceneCanvas() {
   const quality = useExperience((state) => state.quality);
   const setQuality = useExperience((state) => state.setQuality);
   const tier = TIERS[quality];
-  const post = flag('pp') && flag('bloom');
-  const showPoints = flag('points');
+  const post = tier.post && param('bloom') === '1';
+  const showPoints = param('points') !== '0';
 
   return (
     <Canvas
@@ -51,7 +54,7 @@ export default function SceneCanvas() {
         <Pipeline />
         <Trajectory />
         <Converge />
-        {post && tier.post && (
+        {post && (
           <EffectComposer>
             {/* Umbral alto + intensidad baja: solo lo realmente brillante florece. */}
             <Bloom

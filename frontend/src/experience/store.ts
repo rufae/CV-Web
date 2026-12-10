@@ -31,10 +31,19 @@ interface ExperienceState {
   setStaticMode: (isStatic: boolean) => void;
 }
 
+/** Tier inicial: en móvil/táctil se empieza en 'low' (5k puntos, sin
+ *  postprocesado) para no cargar 25k en el primer render; el resto en 'high'. */
+function detectInitialQuality(): Quality {
+  if (typeof window === 'undefined') return 'high';
+  const coarse = window.matchMedia('(pointer: coarse)').matches;
+  const narrow = window.innerWidth < 1024;
+  return coarse && narrow ? 'low' : 'high';
+}
+
 export const useExperience = create<ExperienceState>((set) => ({
   progress: 0,
   scene: 0,
-  quality: 'high',
+  quality: detectInitialQuality(),
   sources: [],
   chatOpen: false,
   simpleMode: false,

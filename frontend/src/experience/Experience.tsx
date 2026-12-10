@@ -1,5 +1,4 @@
 import { lazy, Suspense, useEffect, useState } from 'react';
-import gsap from 'gsap';
 import Lenis from 'lenis';
 
 import { pointer } from './pointer';
@@ -76,9 +75,13 @@ export function Experience() {
     };
     lenis.on('scroll', onScroll);
 
-    const raf = (time: number) => lenis.raf(time * 1000);
-    gsap.ticker.add(raf);
-    gsap.ticker.lagSmoothing(0);
+    // Bucle rAF propio para Lenis (sin gsap: el tiempo de rAF ya es ms).
+    let rafId = 0;
+    const raf = (time: number) => {
+      lenis.raf(time);
+      rafId = window.requestAnimationFrame(raf);
+    };
+    rafId = window.requestAnimationFrame(raf);
 
     const onPointer = (event: PointerEvent) => {
       pointer.x = (event.clientX / window.innerWidth) * 2 - 1;
@@ -86,14 +89,29 @@ export function Experience() {
     };
     window.addEventListener('pointermove', onPointer, { passive: true });
 
-    // WebGL después del primer pintado: el LCP es el título del DOM.
-    const id = window.setTimeout(() => setWebgl(true), 150);
+    // WebGL en OCIO: el LCP es el título del DOM y el chunk 3D (three.js)
+    // no debe competir con la hidratación (scriptEvaluation ~4,3 s si carga
+    // a los 150 ms). requestIdleCallback lo pospone hasta que el hilo esté
+    // libre; timeout por si nunca llega el ocio.
+    let cancelled = false;
+    const loadWebgl = () => {
+      if (!cancelled) setWebgl(true);
+    };
+    const hasIdle = typeof window.requestIdleCallback === 'function';
+    const id: number = hasIdle
+      ? window.requestIdleCallback(loadWebgl, { timeout: 4000 })
+      : window.setTimeout(loadWebgl, 1200);
 
     return () => {
-      window.clearTimeout(id);
+      cancelled = true;
+      if (hasIdle) {
+        window.cancelIdleCallback(id);
+      } else {
+        window.clearTimeout(id);
+      }
       window.removeEventListener('resize', measure);
       window.removeEventListener('pointermove', onPointer);
-      gsap.ticker.remove(raf);
+      window.cancelAnimationFrame(rafId);
       lenis.destroy();
       scroll.lenis = null;
     };

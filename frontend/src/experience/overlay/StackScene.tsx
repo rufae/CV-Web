@@ -19,10 +19,13 @@ export function StackScene() {
   const place = (items: string[], ring: (typeof RINGS)[number]) =>
     items.map((name, i) => {
       const angle = (i / Math.max(1, items.length)) * Math.PI * 2 - Math.PI / 2;
+      // Redondeo a 2 decimales: el SSR y el cliente minificado calculan
+      // decimales distintos y React abortaba la hidratación por el atributo.
+      const round = (v: number) => Math.round(v * 100) / 100;
       return {
         name,
-        x: 260 + Math.cos(angle) * ring.r,
-        y: 260 + Math.sin(angle) * ring.r,
+        x: round(260 + Math.cos(angle) * ring.r),
+        y: round(260 + Math.sin(angle) * ring.r),
         ring: ring.key,
       };
     });
@@ -74,8 +77,7 @@ export function StackScene() {
                   x={260}
                   y={264}
                   textAnchor="middle"
-                  className="fill-foreground"
-                  style={{ fontSize: 14, fontFamily: 'monospace', letterSpacing: '0.06em' }}
+                  className="fill-foreground svg-core-label"
                 >
                   {t.header.role}
                 </text>
