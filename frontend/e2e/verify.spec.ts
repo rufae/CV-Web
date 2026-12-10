@@ -47,7 +47,6 @@ async function sampleScreenshot(
           const ctx = c.getContext('2d')!;
           ctx.drawImage(img, 0, 0);
           const data = ctx.getImageData(0, 0, c.width, c.height).data;
-          // eslint-disable-next-line no-new-func
           const fn = new Function('data', 'width', 'height', `return (${fnSource})(data, width, height)`);
           resolve(fn(data, c.width, c.height));
         };
