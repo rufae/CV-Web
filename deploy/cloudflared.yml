@@ -1,0 +1,21 @@
+# Túnel de Cloudflare para exponer CVWEB (Opción A — ADR-0005, CGNAT confirmado).
+#
+# Uso (una vez tengas el token de Cloudflare):
+#   echo "TUNNEL_TOKEN=<token>" >> .env        # en la raíz del proyecto
+#   docker compose -f deploy/cloudflared.yml up -d
+#
+# La ruta pública (p. ej. tudominio.com → http://192.168.1.121:8086) se
+# configura en el panel de Cloudflare:
+#   Zero Trust → Networks → Tunnels → tu túnel → Public Hostname → Add a public hostname
+#   Service: http://192.168.1.121:8086   Hostname: tudominio.com
+#
+# `network_mode: host` para que el túnel alcance el servicio del host sin NAT.
+# Sin puertos abiertos en el router y con la IP doméstica oculta (Cloudflare
+# hace de proxy). El TLS lo termina Cloudflare en su borde.
+services:
+  cvweb-tunnel:
+    image: cloudflare/cloudflared:latest
+    container_name: cvweb-tunnel
+    restart: unless-stopped
+    network_mode: host
+    command: tunnel --no-autoupdate run --token ${TUNNEL_TOKEN}
