@@ -1,3 +1,4 @@
+import { useEffect, useRef, useState } from 'react';
 import { Canvas } from '@react-three/fiber';
 import { PerformanceMonitor, Preload } from '@react-three/drei';
 import { EffectComposer, Bloom, Vignette } from '@react-three/postprocessing';
@@ -8,7 +9,7 @@ import { CameraRig } from './CameraRig';
 import { Converge } from './Converge';
 import { ParticleField } from './ParticleField';
 import { Pipeline } from './Pipeline';
-import { TIERS } from './quality';
+import { TIERS, nextTierDown } from './quality';
 import { useExperience } from './store';
 import { Trajectory } from './Trajectory';
 
@@ -23,17 +24,34 @@ function param(name: string): string | null {
 
 const BG = '#05070D';
 
+/** FPS mínimo aceptable: por debajo, PerformanceMonitor degrada de tier. */
+const MIN_FPS = 45;
+
 /**
  * Lienzo 3D (carga por `import()` tras el primer pintado). Fondo opaco propio:
  * no depende del DOM. La cámara la mueve el scroll (store.progress).
+ *
+ * Robustez: render en pausa con la pestaña oculta; si se pierde el contexto
+ * WebGL se intenta restaurar y, si no vuelve, cae a modo estático (póster)
+ * sin romper la página.
  */
 export default function SceneCanvas() {
   const { t } = useI18n();
   const quality = useExperience((state) => state.quality);
   const setQuality = useExperience((state) => state.setQuality);
+  const setStaticMode = useExperience((state) => state.setStaticMode);
   const tier = TIERS[quality];
   const post = tier.post && param('bloom') === '1';
   const showPoints = param('points') !== '0';
+
+  // Render en pausa cuando la pestaña está oculta: cero GPU sin audiencia.
+  const [visible, setVisible] = useState(true);
+  const mountedAt = useRef(Date.now());
+  useEffect(() => {
+    const onVisibility = () => setVisible(document.visibilityState === 'visible');
+    document.addEventListener('visibilitychange', onVisibility);
+    return () => document.removeEventListener('visibilitychange', onVisibility);
+  }, []);
 
   const labels = {
     retrieval: t.aiLab.pipelineNodes.retrieval,
@@ -47,18 +65,40 @@ export default function SceneCanvas() {
   return (
     <Canvas
       dpr={tier.dpr}
+      frameloop={visible ? 'always' : 'never'}
       camera={{ fov: 55, near: 0.1, far: 80, position: [0, 0, 15] }}
       gl={{ antialias: false, powerPreference: 'high-performance', alpha: false }}
       style={{ position: 'absolute', inset: 0, pointerEvents: 'none' }}
+      onCreated={({ gl }) => {
+        const canvas = gl.domElement;
+        let restored = false;
+        canvas.addEventListener('webglcontextlost', (event) => {
+          event.preventDefault(); // permite que el navegador restaure
+          window.setTimeout(() => {
+            if (!restored) {
+              // Sin contexto no hay experiencia 3D: el póster sirve el mismo
+              // contenido y la página sigue viva.
+              document.documentElement.dataset.mode = 'static';
+              setStaticMode(true);
+            }
+          }, 3000);
+        });
+        canvas.addEventListener('webglcontextrestored', () => {
+          restored = true;
+        });
+      }}
     >
       {/* Fondo opaco #05070D: el canvas no hereda el color del DOM. */}
       <color attach="background" args={[BG]} />
 
       <PerformanceMonitor
+        bounds={() => [MIN_FPS, 58]}
         onDecline={() => {
-          const current = useExperience.getState().quality;
-          if (current === 'high') setQuality('medium');
-          else if (current === 'medium') setQuality('low');
+          // Los primeros segundos son ruidosos (carga de shaders, compilación):
+          // degradar ahí confunde más de lo que ayuda.
+          if (Date.now() - mountedAt.current < 5000) return;
+          const down = nextTierDown(useExperience.getState().quality);
+          if (down !== null) setQuality(down);
         }}
       >
         <CameraRig />

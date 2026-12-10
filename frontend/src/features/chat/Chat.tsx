@@ -30,7 +30,7 @@ function useFeedbackHandler() {
 /** Consola del asistente embebida en el hero (sin persistencia de sesión). */
 export function ChatEmbedded() {
   const { lang } = useI18n();
-  const { state, send, stop, retry, reset } = useChat(lang, { persist: false });
+  const { state, stalled, send, stop, retry, reset } = useChat(lang, { persist: false });
   const handleFeedback = useFeedbackHandler();
 
   useEffect(() => {
@@ -49,6 +49,7 @@ export function ChatEmbedded() {
       state={state}
       onSend={send}
       onStop={stop}
+      stalled={stalled}
       onRetry={retry}
       onReset={reset}
       onFeedback={handleFeedback}
@@ -58,7 +59,7 @@ export function ChatEmbedded() {
 
 export default function Chat() {
   const { lang } = useI18n();
-  const { state, send, stop, retry, reset } = useChat(lang);
+  const { state, stalled, send, stop, retry, reset } = useChat(lang);
   // El launcher se abre también desde la escena 0 («Hablar con Rafita»).
   const open = useExperience((s) => s.chatOpen);
   const setOpen = useExperience((s) => s.setChatOpen);
@@ -83,7 +84,8 @@ export default function Chat() {
           onClose={() => setOpen(false)}
           onSend={send}
           onStop={stop}
-          onRetry={retry}
+          stalled={stalled}
+      onRetry={retry}
           onReset={reset}
           onFeedback={handleFeedback}
         />

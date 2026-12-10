@@ -307,6 +307,8 @@ export interface Dictionary {
     close: string;
     open: string;
     retry: string;
+    /** Aviso cuando el modelo tarda más de lo esperado (presupuesto 72 s). */
+    slow: string;
     limit: string;
     limitRetry: string;
     offline: string;

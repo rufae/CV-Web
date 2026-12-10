@@ -19,6 +19,8 @@ export type ChatMode = 'embedded' | 'floating';
 interface ChatPanelProps {
   mode: ChatMode;
   state: ChatState;
+  /** La respuesta supera los 72 s: mostrar estado claro y reintentar. */
+  stalled: boolean;
   onClose?: () => void;
   onSend: (text: string) => Promise<void>;
   onStop: () => void;
@@ -32,6 +34,7 @@ const STATUS_TONE = { online: 'success', degraded: 'warning', offline: 'danger' 
 export function ChatPanel({
   mode,
   state,
+  stalled,
   onClose,
   onSend,
   onStop,
@@ -152,8 +155,9 @@ export function ChatPanel({
       </header>
 
       <ChatStatus chat={state.status} retryAfter={state.retryAfter} llm={llm} />
-      {showRetry && (
+      {(showRetry || stalled) && (
         <div className="px-4 pt-2">
+          {stalled && <p className="mb-2 text-sm text-warning">{t.chat.slow}</p>}
           <Button size="sm" variant="outline" onClick={() => void onRetry()}>
             {t.chat.retry}
           </Button>

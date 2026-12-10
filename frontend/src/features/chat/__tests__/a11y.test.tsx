@@ -56,6 +56,7 @@ describe('accesibilidad del chat', () => {
       <ChatPanel
         mode="floating"
         state={initialChatState}
+        stalled={false}
         onClose={() => undefined}
         onSend={async () => undefined}
         onStop={() => undefined}

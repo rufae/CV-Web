@@ -142,21 +142,39 @@ Escala de **5 roles** (implementada como clases `.t-*` en `global.css`):
 
 ## 6. Presupuestos de rendimiento (contrato)
 
-| Métrica | Presupuesto | Última medición |
+| Métrica | Presupuesto | Medición (GPU real) |
 |---|---|---|
-| JS inicial (sin chat) | ≤ 140 kB gzip | 103,7 kB (`npm run size`) |
-| Chunk 3D (`SceneCanvas`) | ≤ 450 kB gzip | 300,9 kB |
-| Chunk del chat | ≤ 60 kB gzip | 47,4 kB |
+| JS inicial (sin chat) | ≤ 140 kB gzip | 104,7 kB (`npm run size`) |
+| Chunk 3D (`SceneCanvas`) | ≤ 450 kB gzip | 301 kB |
+| Chunk del chat | ≤ 60 kB gzip | 47,5 kB |
 | CLS | < 0,05 | 0,001–0,002 |
-| Lighthouse desktop | ≥ 90 | 97–100 (GPU real) |
-| Lighthouse móvil | ≥ 85 | 88 (throttling 4×) |
-| LCP | = el H1 del DOM prerenderizado | 0 s desktop / 1 s móvil |
+| Lighthouse desktop | ≥ 90 | 92–96 (5 lanzamientos) |
+| Lighthouse móvil | ≥ 85 | 90 mediana (rango 79–96) |
+| LCP | = el H1 del DOM prerenderizado | 243 ms desktop / 0,9–1,6 s móvil |
+| TBT | sin presupuesto propio | 169–235 ms desktop · 245–881 ms móvil |
+
+Comparativa con el commit `005463a` (la medición anterior: 100 desktop / 88
+móvil): la experiencia gana interacción real (marcadores, beats, etiquetas de
+pipeline, estados en vivo) a costa de ±50 ms de TBT en desktop; ambos
+presupuestos siguen cumplidos. La varianza móvil procede de cuándo cae la
+carga del chunk 3D dentro de la ventana de medición (idle ≤ 4 s).
 
 - El chunk 3D se carga en `requestIdleCallback` tras el primer pintado; el
   bloom está **apagado por defecto** (`?bloom=1` lo activa).
+- La nube de puntos se construye **una vez** (25k) y el tier decide cuántos
+  dibuja (`setDrawRange`): degradar por FPS < 45 no reconstruye nada. El
+  `PerformanceMonitor` no degrada durante los primeros 5 s (ruido de carga).
+- Render en pausa con la pestaña oculta; DPR limitado por tier (2 / 1,5 / 1).
+- Si se pierde el contexto WebGL se intenta restaurar y, si no vuelve en 3 s,
+  cae a modo estático (póster) sin romper la página.
+- Geometrías y materiales creados a mano se disponen al desmontar (nube y
+  convergencia); listeners de scroll, resize, puntero y Lenis se limpian.
+- Chat: si la respuesta supera **72 s**, la UI muestra estado claro con
+  "Reintentar" (nunca un spinner mudo).
 - El diccionario EN se carga bajo demanda: quien navega en ES no lo descarga.
 - Medición local con Chrome + GPU real, `--preset=desktop` para desktop y
-  preset por defecto (throttling 4×) para móvil.
+  preset por defecto (throttling 4×) para móvil. El CI de GitHub (sin GPU,
+  SwiftShader) vigila un suelo más laxo: ver `lighthouserc.js`.
 
 ## 7. Fuentes de datos (números nunca a mano)
 

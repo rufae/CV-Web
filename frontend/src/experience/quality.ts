@@ -12,3 +12,18 @@ export const TIERS: Record<'high' | 'medium' | 'low' | 'none', QualityTier> = {
   low: { points: 5000, dpr: 1, post: false },
   none: { points: 0, dpr: 1, post: false },
 };
+
+export type QualityLevel = 'high' | 'medium' | 'low' | 'none';
+
+/** Siguiente tier hacia abajo cuando los FPS caen por debajo del mínimo (45).
+ *  `null` si ya estamos en el suelo: no hay degradación infinita. */
+export function nextTierDown(quality: QualityLevel): QualityLevel | null {
+  switch (quality) {
+    case 'high':
+      return 'medium';
+    case 'medium':
+      return 'low';
+    default:
+      return null;
+  }
+}

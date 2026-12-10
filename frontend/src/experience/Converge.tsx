@@ -1,4 +1,4 @@
-import { useMemo, useRef } from 'react';
+import { useEffect, useMemo, useRef } from 'react';
 import { useFrame } from '@react-three/fiber';
 import * as THREE from 'three';
 
@@ -37,6 +37,9 @@ export function Converge() {
     geo.setAttribute('position', new THREE.BufferAttribute(positions, 3));
     return { geometry: geo, base };
   }, []);
+
+  // Sin fugas: la geometría es creada a mano; se dispone al desmontar.
+  useEffect(() => () => geometry.dispose(), [geometry]);
 
   useFrame(() => {
     // 0 en la escena 4 (disperso) → 1 en la escena 5 (nube tensa alrededor de
