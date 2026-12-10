@@ -491,7 +491,7 @@ export const EN: Dictionary = {
       'Flutter and Docker (OpenWebinars)',
     ],
     languagesTitle: 'Languages',
-    languages: ['Native Spanish', 'Technical English'],
+    languages: ['Native Spanish', 'Technical English (upper B2)', 'Basic French (A2)'],
   },
   stack: {
     eyebrow: 'STACK',

@@ -33,7 +33,7 @@ export function NavBar() {
             event.preventDefault();
             scrollToId('scene-0');
           }}
-          className="font-mono text-sm font-semibold tracking-tight text-foreground"
+          className="inline-flex min-h-11 items-center font-mono text-sm font-semibold tracking-tight text-foreground"
         >
           Rafael Castaño
         </a>
@@ -49,7 +49,7 @@ export function NavBar() {
                 scrollToId(anchor.id);
               }}
               className={cn(
-                'font-mono text-xs uppercase tracking-[0.08em] transition-colors',
+                'inline-flex min-h-11 items-center font-mono text-xs uppercase tracking-[0.08em] transition-colors',
                 scene === anchor.scene ? 'text-foreground' : 'text-muted-foreground hover:text-foreground',
               )}
             >
@@ -62,7 +62,7 @@ export function NavBar() {
           <button
             type="button"
             onClick={() => setSimpleMode(!simpleMode)}
-            className="rounded-md border border-border px-2.5 py-1.5 font-mono text-xs uppercase tracking-[0.06em] text-muted-foreground transition-colors hover:text-foreground"
+            className="inline-flex h-11 items-center rounded-md border border-border px-3 font-mono text-xs uppercase tracking-[0.06em] text-muted-foreground transition-colors hover:text-foreground"
           >
             {staticMode ? t.journey.viewFull : t.journey.viewSimple}
           </button>
@@ -71,7 +71,7 @@ export function NavBar() {
               type="button"
               onClick={toggleTheme}
               aria-label={theme === 'light' ? t.header.themeToDark : t.header.themeToLight}
-              className="inline-flex size-9 items-center justify-center rounded-md border border-border text-foreground transition-colors hover:bg-surface-subtle"
+              className="inline-flex size-11 items-center justify-center rounded-md border border-border text-foreground transition-colors hover:bg-surface-subtle"
             >
               {theme === 'light' ? <Moon className="h-4 w-4" /> : <Sun className="h-4 w-4" />}
             </button>
@@ -86,7 +86,7 @@ export function NavBar() {
               onClick={() => setLang(option)}
               aria-pressed={lang === option}
               className={cn(
-                'rounded px-2 py-1 font-mono text-xs uppercase transition-colors',
+                'inline-flex min-h-11 min-w-11 items-center justify-center rounded font-mono text-xs uppercase transition-colors',
                 lang === option
                   ? 'bg-accent-strong text-primary-foreground'
                   : 'text-muted-foreground hover:text-foreground',

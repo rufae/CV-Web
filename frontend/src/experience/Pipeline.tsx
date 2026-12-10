@@ -72,16 +72,26 @@ export function Pipeline({ labels }: { labels: PipelineLabels }) {
 
   const specs = useMemo<WorldLabelSpec[]>(() => {
     const stageLabels = [labels.retrieval, labels.guards, labels.router, labels.response];
+    // En pantallas estrechas las etiquetas se escalonan en dos filas: con el
+    // grafo reducido, cuatro nombres de 12 px en fila se pisan. El desfase va
+    // en unidades LOCALES (el grupo se encoge con `fit`). Las etiquetas de
+    // GPU/Dell se omiten ahí: la línea de estado del router ya las nombra.
+    const narrow = size.width < 640;
+    const stagger = narrow ? 1.6 : 0;
     return [
       ...STAGE_X.map((x, i) => ({
-        position: [x, -0.38, 0] as [number, number, number],
+        position: [x, -0.38 - (i % 2 === 1 ? stagger : 0), 0] as [number, number, number],
         text: stageLabels[i],
         active: i === 2 ? stageActive : true,
       })),
-      { position: [GPU.x, GPU.y - 0.3, 0], text: labels.gpu, active: gpuActive },
-      { position: [DELL.x, DELL.y - 0.3, 0], text: labels.dell, active: dellActive },
+      ...(narrow
+        ? []
+        : [
+            { position: [GPU.x, GPU.y - 0.3, 0] as [number, number, number], text: labels.gpu, active: gpuActive },
+            { position: [DELL.x, DELL.y - 0.3, 0] as [number, number, number], text: labels.dell, active: dellActive },
+          ]),
     ];
-  }, [labels, stageActive, gpuActive, dellActive]);
+  }, [labels, stageActive, gpuActive, dellActive, size.width]);
 
   const router: [number, number, number] = [ROUTER_X, 0, 0];
 

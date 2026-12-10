@@ -114,7 +114,7 @@ export function ContactScene() {
                     href={link.href}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="group inline-flex items-center gap-2 font-mono text-sm text-foreground transition-colors hover:text-accent-strong"
+                    className="group inline-flex min-h-11 items-center gap-2 font-mono text-sm text-foreground transition-colors hover:text-accent-strong"
                   >
                     {link.label}
                     <ArrowUpRight className="h-4 w-4 text-accent-strong transition-transform group-hover:translate-x-0.5" />

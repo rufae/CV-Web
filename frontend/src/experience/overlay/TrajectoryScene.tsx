@@ -91,7 +91,7 @@ export function TrajectoryScene() {
                       {node.subtitle}
                     </span>
                   )}
-                  <span aria-hidden="true" className="mt-2 inline-block font-mono text-xs text-accent-strong opacity-0 transition-opacity group-hover:opacity-100">
+                  <span aria-hidden="true" className="mt-2 inline-block font-mono text-xs text-accent-strong opacity-0 transition-opacity group-hover:opacity-100 group-focus-visible:opacity-100">
                     → {t.common.openCase}
                   </span>
                 </button>

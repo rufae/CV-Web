@@ -3,7 +3,8 @@ import { useEffect, type RefObject } from 'react';
 const FOCUSABLE =
   'button:not([disabled]), [href], textarea:not([disabled]), input:not([disabled]), select:not([disabled]), [tabindex]:not([tabindex="-1"])';
 
-/** Atrapa el foco dentro del contenedor mientras está activo y enfoca el primer elemento. */
+/** Atrapa el foco dentro del contenedor mientras está activo, enfoca el primer
+ *  elemento y DEVUELVE el foco al elemento que lo abrió al cerrar. */
 export function useFocusTrap(containerRef: RefObject<HTMLElement | null>, active: boolean): void {
   useEffect(() => {
     if (!active) {
@@ -13,6 +14,7 @@ export function useFocusTrap(containerRef: RefObject<HTMLElement | null>, active
     if (container === null) {
       return;
     }
+    const opener = document.activeElement instanceof HTMLElement ? document.activeElement : null;
 
     const focusables = () =>
       Array.from(container.querySelectorAll<HTMLElement>(FOCUSABLE)).filter(
@@ -41,6 +43,10 @@ export function useFocusTrap(containerRef: RefObject<HTMLElement | null>, active
     };
 
     container.addEventListener('keydown', handleKeyDown);
-    return () => container.removeEventListener('keydown', handleKeyDown);
+    return () => {
+      container.removeEventListener('keydown', handleKeyDown);
+      // Devolución del foco: quien abrió el panel lo recupera al cerrar.
+      opener?.focus();
+    };
   }, [containerRef, active]);
 }

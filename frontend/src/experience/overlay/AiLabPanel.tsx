@@ -139,7 +139,7 @@ export function AiLabPanel({ open, onClose }: AiLabPanelProps) {
               href="https://github.com/rufae/CV-Web/blob/main/docs/evaluation.md"
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center gap-2 text-sm text-accent-strong hover:underline"
+              className="inline-flex min-h-11 items-center gap-2 text-sm text-accent-strong hover:underline"
             >
               {t.aiLab.methodology} <ArrowUpRight className="h-4 w-4" />
             </a>
@@ -147,7 +147,7 @@ export function AiLabPanel({ open, onClose }: AiLabPanelProps) {
               href="https://github.com/rufae/CV-Web"
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center gap-2 text-sm text-accent-strong hover:underline"
+              className="inline-flex min-h-11 items-center gap-2 text-sm text-accent-strong hover:underline"
             >
               {t.aiLab.repo} <ArrowUpRight className="h-4 w-4" />
             </a>
