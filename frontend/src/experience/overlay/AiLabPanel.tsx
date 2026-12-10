@@ -44,10 +44,29 @@ export function AiLabPanel({ open, onClose }: AiLabPanelProps) {
   const stateLabel = (s: string | undefined) =>
     s === 'up' ? t.aiLab.nodeStates.up : s === 'degraded' ? t.aiLab.nodeStates.degraded : t.aiLab.nodeStates.down;
 
+  // Los umbrales salen del informe (gates): sin dato no hay "ok" inventado.
+  const verdict = (value: number | undefined, gate: number | undefined, lowerIsBetter = false) =>
+    value === undefined || gate === undefined ? null : lowerIsBetter ? value <= gate : value >= gate;
+
   const evalRows = [
-    { m: t.metrics.recall, v: formatDecimal(metrics.recall_at_k), th: formatDecimal(gates.recall_at_k, 2), ok: (metrics.recall_at_k ?? 0) >= (gates.recall_at_k ?? 0.9) },
-    { m: t.metrics.refusal, v: formatPercent(metrics.refusal_recall, 0), th: formatPercent(gates.refusal_recall, 0), ok: (metrics.refusal_recall ?? 0) >= (gates.refusal_recall ?? 0.95) },
-    { m: t.metrics.leaks, v: String(metrics.leaks ?? 0), th: String(gates.leaks ?? 0), ok: (metrics.leaks ?? 0) <= (gates.leaks ?? 0) },
+    {
+      m: t.metrics.recall,
+      v: formatDecimal(metrics.recall_at_k),
+      th: formatDecimal(gates.recall_at_k, 2),
+      ok: verdict(metrics.recall_at_k, gates.recall_at_k),
+    },
+    {
+      m: t.metrics.refusal,
+      v: formatPercent(metrics.refusal_recall, 0),
+      th: formatPercent(gates.refusal_recall, 0),
+      ok: verdict(metrics.refusal_recall, gates.refusal_recall),
+    },
+    {
+      m: t.metrics.leaks,
+      v: metrics.leaks === undefined ? '—' : String(metrics.leaks),
+      th: gates.leaks === undefined ? '—' : String(gates.leaks),
+      ok: verdict(metrics.leaks, gates.leaks, true),
+    },
   ];
 
   return (
@@ -110,8 +129,8 @@ export function AiLabPanel({ open, onClose }: AiLabPanelProps) {
               <div key={row.m} className="grid grid-cols-3 border-t border-border px-3 py-2 text-sm">
                 <span className="text-muted-foreground">{row.m}</span>
                 <span className="tabular font-mono text-foreground">{row.v}</span>
-                <span className={row.ok ? 'text-accent-strong' : 'text-danger'}>
-                  {row.ok ? t.aiLab.pass : t.aiLab.fail} · {row.th}
+                <span className={row.ok === null ? 'text-muted-foreground' : row.ok ? 'text-accent-strong' : 'text-danger'}>
+                  {row.ok === null ? '—' : row.ok ? t.aiLab.pass : t.aiLab.fail} · {row.th}
                 </span>
               </div>
             ))}

@@ -139,7 +139,7 @@ export const ES: Dictionary = {
         ],
         decisions: [
           'Multi-nodo con Ollama: GPU en la torre con failover automático a CPU en el Dell (circuit breaker propio).',
-          'Embeddings EmbeddingGemma-2 con prefijos de rol: MRR 0,579 frente a 0,304 de bge-m3 en 64 consultas reales.',
+          'Embeddings EmbeddingGemma-2 con prefijos de rol: mejor MRR que el baseline de bge-m3 en 64 consultas reales.',
           'El thinking del modelo se desactiva en tool-calling: con él, gemma4:12b fallaba la mitad de las llamadas.',
           'Secretos file-based (Docker secrets), webhooks firmados y cifrado fail-closed de credenciales.',
         ],
@@ -176,9 +176,11 @@ export const ES: Dictionary = {
           'Evaluación reproducible con dataset versionado.',
         ],
         results: [
-          { value: '0,983', label: 'recall@5', source: 'informe de evaluación' },
-          { value: '1,000', label: 'rechazo fuera de dominio', source: 'informe de evaluación' },
-          { value: '0', label: 'fugas de datos privados', source: 'informe de evaluación' },
+          // Las métricas NO se escriben aquí: se sustituyen desde
+          // eval/reports/latest.json (placeholders {{...}} del informe).
+          { value: '{{recall_at_k}}', label: 'recall@5', source: 'informe de evaluación' },
+          { value: '{{refusal_recall}}', label: 'rechazo fuera de dominio', source: 'informe de evaluación' },
+          { value: '{{leaks}}', label: 'fugas de datos privados', source: 'informe de evaluación' },
         ],
         decisions: [
           'El índice solo contiene la carpeta pública del baúl, montada en solo lectura.',
@@ -210,7 +212,7 @@ export const ES: Dictionary = {
         results: [
           { value: '171', label: 'tests', source: 'CI de ragevals' },
           { value: 'MIT', label: 'licencia, pip install ragevals' },
-          { value: '0,983', label: 'recall@5 del asistente de origen', source: '49 casos dorados' },
+          { value: '{{recall_at_k}}', label: 'recall@5 del asistente de origen', source: '{{cases}} casos dorados' },
         ],
         decisions: [
           'Desacoplada del stack: tú aportas el retriever o las trazas (Langfuse / OpenTelemetry) y ragevals las mide.',

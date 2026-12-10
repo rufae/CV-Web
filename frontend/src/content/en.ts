@@ -139,7 +139,7 @@ export const EN: Dictionary = {
         ],
         decisions: [
           'Multi-node Ollama: GPU tower with automatic CPU failover on the Dell node (own circuit breaker).',
-          'EmbeddingGemma-2 embeddings with role prefixes: MRR 0.579 vs 0.304 for bge-m3 over 64 real queries.',
+          'EmbeddingGemma-2 embeddings with role prefixes: better MRR than the bge-m3 baseline over 64 real queries.',
           'Model thinking disabled for tool-calling: with it on, gemma4:12b failed half of the calls.',
           'File-based secrets (Docker secrets), signed webhooks and fail-closed credential encryption.',
         ],
@@ -176,9 +176,9 @@ export const EN: Dictionary = {
           'Reproducible evaluation with a versioned dataset.',
         ],
         results: [
-          { value: '0.983', label: 'recall@5', source: 'evaluation report' },
-          { value: '1.000', label: 'out-of-domain refusal', source: 'evaluation report' },
-          { value: '0', label: 'private-data leaks', source: 'evaluation report' },
+          { value: '{{recall_at_k}}', label: 'recall@5', source: 'evaluation report' },
+          { value: '{{refusal_recall}}', label: 'out-of-domain refusal', source: 'evaluation report' },
+          { value: '{{leaks}}', label: 'private-data leaks', source: 'evaluation report' },
         ],
         decisions: [
           'The index only contains the public folder of the vault, mounted read-only.',
@@ -210,7 +210,7 @@ export const EN: Dictionary = {
         results: [
           { value: '171', label: 'tests', source: 'ragevals CI' },
           { value: 'MIT', label: 'license, pip install ragevals' },
-          { value: '0.983', label: 'recall@5 of the origin assistant', source: '49 golden cases' },
+          { value: '{{recall_at_k}}', label: 'recall@5 of the origin assistant', source: '{{cases}} golden cases' },
         ],
         decisions: [
           'Stack-agnostic: you provide the retriever or the traces (Langfuse / OpenTelemetry), ragevals measures them.',

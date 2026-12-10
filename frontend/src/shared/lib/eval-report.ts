@@ -26,11 +26,12 @@ export interface EvalReport {
   };
 }
 
-const FALLBACK: EvalReport = {
-  metrics: { recall_at_k: 1, refusal_recall: 1, leaks: 0 },
-  gates: { recall_at_k: 0.9, refusal_recall: 0.95, leaks: 0 },
-  embed_model: 'bge-m3',
-};
+/**
+ * Sin informe no hay cifras: el fallback está VACÍO a propósito. Mostrar un
+ * valor inventado mientras carga el informe sería publicar una métrica que
+ * nadie ha medido; la UI muestra "—" hasta que llegue el dato real.
+ */
+const FALLBACK: EvalReport = {};
 
 /** Lee el informe de evaluación copiado en build (`/eval-latest.json`). */
 export function useEvalReport(): EvalReport {
@@ -66,4 +67,23 @@ export function formatDecimal(value: number | undefined, digits = 3): string {
     return '—';
   }
   return value.toFixed(digits).replace('.', ',');
+}
+
+/**
+ * Sustituye los placeholders `{{métrica}}` del contenido con los valores del
+ * informe de evaluación. Las métricas publicadas NUNCA se escriben a mano:
+ * si el informe no trae el dato, se muestra "—".
+ */
+export function fillReportPlaceholders(text: string, report: EvalReport): string {
+  return text.replace(/\{\{(\w+)\}\}/g, (_match, key: string) => {
+    const metrics = (report.metrics ?? {}) as Record<string, number | undefined>;
+    if (key === 'cases') {
+      return report.cases === undefined ? '—' : String(report.cases);
+    }
+    const value = metrics[key];
+    if (value === undefined) return '—';
+    if (key === 'refusal_recall') return formatPercent(value, 0);
+    if (key === 'leaks') return String(value);
+    return formatDecimal(value);
+  });
 }

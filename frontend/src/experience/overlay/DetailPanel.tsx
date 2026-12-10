@@ -2,6 +2,7 @@ import { ArrowUpRight, X } from 'lucide-react';
 
 import type { CaseStudy } from '@/content/dictionary';
 import { useI18n } from '@/shared/lib/i18n';
+import { fillReportPlaceholders, useEvalReport } from '@/shared/lib/eval-report';
 
 import { PanelShell } from './PanelShell';
 
@@ -22,6 +23,7 @@ function Section({ label, children }: { label: string; children: React.ReactNode
 /** Panel lateral de detalle de proyecto (progressive disclosure). */
 export function DetailPanel({ item, onClose }: DetailPanelProps) {
   const { t } = useI18n();
+  const report = useEvalReport();
   const open = item !== null;
 
   return (
@@ -66,11 +68,16 @@ export function DetailPanel({ item, onClose }: DetailPanelProps) {
                 {item.results.map((result) => (
                   <div key={result.label} className="rounded-lg border border-border bg-surface-subtle p-3">
                     <div className="tabular font-mono text-lg font-semibold text-accent-strong">
-                      {result.value}
+                      {fillReportPlaceholders(result.value, report)}
                     </div>
-                    <div className="mt-1 text-[0.8125rem] leading-snug text-muted-foreground">
+                    <div className="mt-1 text-sm leading-snug text-muted-foreground">
                       {result.label}
                     </div>
+                    {result.source !== undefined && (
+                      <div className="mt-1 font-mono text-xs leading-snug text-muted-foreground">
+                        {fillReportPlaceholders(result.source, report)}
+                      </div>
+                    )}
                   </div>
                 ))}
               </div>
