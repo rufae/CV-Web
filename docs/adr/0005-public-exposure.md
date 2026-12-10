@@ -1,8 +1,13 @@
-# ADR-0005 — Exposición a Internet (propuesta)
+# ADR-0005 — Exposición a Internet
 
-- **Estado:** propuesta — **pendiente de decisión** (depende de si el operador
-  usa CGNAT y del dominio elegido).
-- **Contexto:** R8. El servicio vivirá en el nodo HP (`nodochicohp`).
+- **Estado:** **aceptado — Opción A (Cloudflare Tunnel)**.
+  - **CGNAT confirmado** (2026-12-10): el operador iVivo asigna IP WAN
+    `100.64.19.201` (rango CGNAT `100.64.0.0/10`) ≠ IP pública `5.252.11.140`.
+    Hay doble NAT → **el reenvío de puertos directo (Opción B) no sirve**.
+  - Por tanto: **Cloudflare Tunnel** (`cloudflared`) en el Dell, sin abrir
+    puertos, con TLS en el borde y la IP doméstica oculta.
+- **Contexto:** R8. El servicio vive en el nodo **Dell** (`nodo-dell-1`,
+  192.168.1.121). *(El texto original citaba el HP; el despliegue real es el Dell.)*
 
 ## Opciones
 

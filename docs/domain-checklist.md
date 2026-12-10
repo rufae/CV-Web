@@ -2,6 +2,10 @@
 
 > Pasos exactos para pasar de `http://cv-web.home/` (LAN) a
 > `https://tudominio.com/` en el nodo Dell, sin sorpresas.
+>
+> **Decisión (ADR-0005): CGNAT confirmado con iVivo → sigue la Opción A
+> (Cloudflare Tunnel).** El resto de este documento aplica; ignora la Opción B
+> (reenvío de puertos).
 
 ## 1. Dominio y DNS
 
