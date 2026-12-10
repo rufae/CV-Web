@@ -3,6 +3,9 @@
 .env.*
 !.env.example
 
+# Documento privado de despliegue (token del túnel, dominio) — nunca a git
+DESPLIEGUE.md
+
 # Estado local y datos personales (nunca al repositorio)
 backend/.venv/
 backend/data/
