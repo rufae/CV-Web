@@ -40,7 +40,7 @@ export function MessageBubble({ message, onFeedback }: MessageBubbleProps) {
     <motion.div
       initial={reduce === true ? false : { opacity: 0, y: 10, scale: 0.98 }}
       animate={{ opacity: 1, y: 0, scale: 1 }}
-      transition={{ duration: reduce === true ? 0 : 0.3, ease: [0.16, 1, 0.3, 1] }}
+      transition={{ duration: reduce === true ? 0 : 0.25, ease: [0.2, 0.7, 0.1, 1] }}
       className={`flex ${isUser ? 'justify-end' : 'justify-start'}`}
     >
       <div

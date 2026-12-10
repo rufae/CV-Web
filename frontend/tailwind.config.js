@@ -57,6 +57,19 @@ export default {
       boxShadow: {
         elevated: '0 1px 2px rgba(11, 15, 25, 0.06), 0 8px 24px rgba(11, 15, 25, 0.08)',
       },
+      // Motion (Bloque 4): easing ÚNICO de UI y hover/focus de 150 ms. La
+      // lista de propiedades sale de la de Tailwind MENOS filter y
+      // backdrop-filter: no se anima filter (repinta) ni layout en bucle.
+      transitionTimingFunction: {
+        DEFAULT: 'cubic-bezier(0.2, 0.7, 0.1, 1)',
+      },
+      transitionDuration: {
+        DEFAULT: '150ms',
+      },
+      transitionProperty: {
+        DEFAULT:
+          'color, background-color, border-color, fill, stroke, opacity, box-shadow, transform',
+      },
     },
   },
   plugins: [],

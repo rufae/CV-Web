@@ -120,19 +120,25 @@ Escala de **5 roles** (implementada como clases `.t-*` en `global.css`):
 
 ## 5. Motion
 
-- **Cámara**: amortiguado con `maath/damp3` sobre el progreso de scroll. No se
-  sustituye por transiciones CSS.
-- **Easing de UI único**: `cubic-bezier(.2, .7, .1, 1)`.
-- **Duraciones**: 200–300 ms en UI; 400–700 ms entre escenas; hover/focus 150 ms.
-- Solo `transform` y `opacity` animados en el DOM. Nada de `filter` ni layout en
-  bucle (el bloom vive en el shader, no en CSS).
+- **Cámara**: amortiguado con `maath/damp3`, `smoothTime 0,5 s` (≈ 500 ms hasta
+  el waypoint de cada escena: transiciones dentro de la franja 400–700 ms).
+  No se sustituye por transiciones CSS.
+- **Easing de UI único**: `cubic-bezier(.2, .7, .1, 1)` (Tailwind y framer).
+- **Duraciones**: hover/focus 150 ms · UI (paneles, entradas) 200–300 ms ·
+  entre escenas 400–700 ms (reveal 500 ms + cámara 500 ms).
+- Solo `transform` y `opacity` animados en el DOM: la lista de propiedades de
+  `transition` de Tailwind excluye `filter` y `backdrop-filter`, y el pulso del
+  launcher pasó de `box-shadow` a `scale` + `opacity`.
 - Máximo **3 elementos en movimiento simultáneo** por transición; cada
   transición tiene un "beat" (algo entra o sale antes que el resto).
-- Movimiento ambiental de la nube: lento, sin competir con el titular.
-- `prefers-reduced-motion`: la escena se sirve **estática y completa** (póster),
-  sin parallax ni autoscroll.
+- Movimiento ambiental de la nube: `uTime * 0.06` en el shader — solo cambia
+  el **1,62 % del encuadre cada 3 s** (medido sobre capturas): no compite con
+  el titular.
+- `prefers-reduced-motion`: la escena se sirve **estática y completa** (póster,
+  sin canvas, sin Lenis): verificado — 6/6 escenas visibles y 0 errores.
 - Paneles: con un panel abierto la rueda desplaza el panel, no la escena
   (`data-lenis-prevent` + Lenis en pausa); al cerrar se conserva la posición.
+  Verificado: fondo inmutable y panel con scroll interno completo.
 
 ## 6. Presupuestos de rendimiento (contrato)
 
