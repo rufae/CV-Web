@@ -1,6 +1,6 @@
 # Checklist de puesta en producción (v1.0)
 
-Basada en el Apéndice E de `plan.md`. Estado a 2026-09-30 (F7 completada en
+Basada en el Apéndice E de `archive/plan.md`. Estado a 2026-09-30 (F7 completada en
 código; despliegue real pendiente en el nodo).
 
 | Punto | Estado | Evidencia / nota |

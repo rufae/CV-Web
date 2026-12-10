@@ -1,3 +1,9 @@
+> **ARCHIVADO: sustituido por docs/design.md. Design v1 para Figma Make (CV en secciones). Solo histórico.**
+>
+> No editar. El diseño vigente está en [`docs/design.md`](../design.md).
+
+---
+
 # PROMPT MEGA-DETALLADO PARA FIGMA MAKE — Reconstruir "CVWEB" al 100 %
 
 > **Instrucción global para Figma Make:** Reconstruye desde cero, pixel a pixel, un portfolio web de una sola página (SPA) completo, responsive, con modo claro/oscuro, animaciones de entrada y un widget de chat flotante. Sigue este documento como especificación única de verdad. No inventes nada que no esté aquí: si un valor no aparece, usa el valor por defecto de Tailwind v3 indicado en las tablas. Trabaja en desktop-first con breakpoints reales y entrega TODAS las pantallas listadas en §14.

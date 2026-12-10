@@ -12,25 +12,6 @@ body {
   line-height: 1.65;
 }
 
-/* ---------- Fondo del hero: rejilla sutil + halo ---------- */
-
-.hero-grid {
-  background-image:
-    linear-gradient(hsl(var(--foreground) / 0.04) 1px, transparent 1px),
-    linear-gradient(90deg, hsl(var(--foreground) / 0.04) 1px, transparent 1px);
-  background-size: 32px 32px;
-  mask-image: radial-gradient(ellipse 80% 70% at 50% 0%, #000 40%, transparent 100%);
-  -webkit-mask-image: radial-gradient(ellipse 80% 70% at 50% 0%, #000 40%, transparent 100%);
-}
-
-.hero-halo {
-  background: radial-gradient(circle at 85% 15%, hsl(var(--accent) / 0.08) 0%, transparent 55%);
-}
-
-.dark .hero-halo {
-  background: radial-gradient(circle at 85% 15%, hsl(var(--accent) / 0.14) 0%, transparent 55%);
-}
-
 /* ---------- Etiquetas técnicas ---------- */
 
 .eyebrow {

@@ -1,3 +1,9 @@
+> **ARCHIVADO: sustituido por docs/design.md. Plan de trabajo de la fase de plataforma. Solo histórico.**
+>
+> No editar. El diseño vigente está en [`docs/design.md`](../design.md).
+
+---
+
 # plan.md — CVWEB: de web estática a plataforma profesional con IA local
 
 > Base: `CVWEB.md` (handoff técnico, commit `62ed721`, revisado 30/09/2026) · Repo `rufae/CV-Web`

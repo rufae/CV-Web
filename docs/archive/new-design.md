@@ -1,3 +1,9 @@
+> **ARCHIVADO: sustituido por docs/design.md. Design v2 (portfolio en secciones). Solo histórico.**
+>
+> No editar. El diseño vigente está en [`docs/design.md`](../design.md).
+
+---
+
 # design.md v2 — CVWEB · Portfolio de Software & AI Engineer
 
 > **Instrucción global (Figma Make / implementación):** construye una SPA responsive, bilingüe (ES/EN) y con tema claro/oscuro que presente a Rafael Castaño como **ingeniero de software especializado en IA aplicada** (máster de IA, sistemas con LLM local, RAG y evaluación medible). Este documento sustituye al `design.md` v1. Todo lo marcado `[COMPLETAR]` es un dato que **no debes inventar**: déjalo como placeholder visible en el diseño.

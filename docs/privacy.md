@@ -1,12 +1,12 @@
 # Política de privacidad y datos — CV Web
 
-> Documento vivo. Última actualización: 2026-09-30 (T3.1 de `plan.md`).
+> Documento vivo. Última actualización: 2026-09-30 (T3.1 de `archive/plan.md`).
 > La política pública de cara al visitante se redactará en T6.6.
 
 ## 1. Principios
 
 1. El repositorio `rufae/CV-Web` es **público** y no debe contener datos personales
-   innecesarios ni secretos (decisión D7 de `plan.md`).
+   innecesarios ni secretos (decisión D7 de `archive/plan.md`).
 2. El asistente público **solo** podrá consultar información publicable del portfolio
    (política de allow-list de la Fase 3, T3.1). El vault privado de Obsidian nunca se
    expone ni se indexa completo.

@@ -1,0 +1,163 @@
+# docs/design.md — CVWEB · Diseño vigente
+
+Única fuente de verdad del diseño de la experiencia. Sustituye a `design.md`
+(v1 de Figma), `new-design.md` (v2 en secciones) y `plan.md`, archivados en
+`docs/archive/`. Todo lo que no esté aquí se considera no vigente.
+
+---
+
+## 1. Concepto
+
+**El viaje de una consulta.** El scroll es la línea de tiempo de una pregunta
+real que recorre el pipeline del asistente: recuperación → guardarraíles →
+router GPU/Dell → respuesta. No es un CV con secciones: es una demo
+recorrible. La web **es** la prueba del trabajo (Rafita funciona en directo,
+sus métricas son reales y se pueden retar).
+
+Principios derivados:
+
+- El scroll manda: una única escena 3D persistente detrás de DOM semántico.
+- Cada escena = pantalla completa = **un titular + una línea**. El detalle va
+  en paneles, nunca en la escena.
+- La máquina es la evidencia: cifras vivas (`/api/status`), no adjetivos.
+- Cero terceros, cero cookies, ES/EN completos, accesible por teclado.
+
+## 2. Escenas
+
+Una sección `h-screen` por escena (`scene-0` … `scene-5`). La cámara se alinea
+con la sección centrada; el nav y el titular siguen la misma escena activa.
+
+| # | id | Escena | Contenido (DOM) | Composición 3D |
+|---|----|--------|-----------------|----------------|
+| 0 | `scene-0` | Arranque | Nombre, rol, CTA "Hablar con Rafita" | Nube de puntos tenue, casi negra |
+| 1 | `scene-1` | Proyectos | Titular + línea; detalle en panel | Constelación de proyectos |
+| 2 | `scene-2` | AI Lab | Cifras vivas + pipeline de 4 nodos | Nodos (Recuperación → Guardarraíles → Router → Respuesta) |
+| 3 | `scene-3` | Trayectoria | Titular + línea; hitos en panel | Hilo de luz con nodos |
+| 4 | `scene-4` | Stack | Titular + línea; chips por evidencia | Órbitas: distancia al núcleo = nivel de evidencia |
+| 5 | `scene-5` | Contacto | Formulario + enlaces, escena casi vacía | Respiración visual (vacío deliberado) |
+
+Reglas por escena:
+
+- Máximo **1 titular + 1 línea** visibles; el resto vive en paneles.
+- El canvas es decorativo: `aria-hidden`, luminancia < 0,12 sobre el texto.
+- Sin WebGL / `prefers-reduced-motion` / "Ver versión simple": se sirve el
+  póster estático con el **mismo contenido**, sin canvas ni Lenis.
+
+## 3. Tokens de color
+
+Definidos en `frontend/src/index.css` como variables HSL. La experiencia es
+siempre oscura (`.dark` forzado por la app); el tema claro solo existe para la
+versión estática/simple.
+
+### Tema oscuro (experiencia)
+
+| Token | Valor | Uso |
+|---|---|---|
+| `--background` | `222 30% 4%` | Fondo del lienzo |
+| `--surface` / `--surface-subtle` | `222 26% 7%` / `222 24% 10%` | Paneles, chips |
+| `--foreground` | `214 22% 96%` | Texto principal |
+| `--muted-foreground` | `216 16% 60%` | Texto secundario |
+| `--accent` / `--accent-strong` | `190 92% 56%` / `188 100% 66%` | Único acento: cian |
+| `--accent-soft` | `192 55% 15%` | Fondos de acento |
+| `--border` | `222 18% 17%` | Bordes |
+| `--success` / `--warning` / `--danger` | `152 65% 52%` / `40 90% 58%` / `0 78% 62%` | Estados del sistema |
+
+### Tema claro (versión estática/simple)
+
+| Token | Valor | Uso |
+|---|---|---|
+| `--background` | `0 0% 100%` | Fondo |
+| `--foreground` | `222 30% 12%` | Texto principal |
+| `--accent-strong` | `190 78% 32%` | Acento (contraste ≥ 4,5:1) |
+| `--border` | `217 16% 89%` | Bordes |
+
+Reglas:
+
+- **Cian = único acento.** Ningún otro color decorativo.
+- Contraste mínimo: H1 ≥ 7:1, texto secundario ≥ 4,5:1 **sobre el fondo real**
+  (muestreado con la nube detrás, no sobre el token).
+- La nube del canvas no puede superponerse a un número o texto.
+
+## 4. Tipografía
+
+| Rol | Fuente | Tamaño | Notas |
+|---|---|---|---|
+| Display (H1 de escena) | Inter Variable | `clamp(2.75rem, 1.5rem+6vw, 6rem)` | `tracking -0.03em`, `lh 1` |
+| H2 / títulos de panel | Inter Variable | 20–28 px | peso 600 |
+| Cuerpo (lead de escena) | Inter Variable | 16–18 px | `lh 1.6`, ≤ 62 caracteres/línea |
+| Cuerpo pequeño | Inter Variable | 14 px | paneles, ayuda |
+| Mono técnico | JetBrains Mono Variable | 12–14 px | cifras, etiquetas de pipeline, eyebrows, fuentes del chat |
+
+- Escala máxima de **5 estilos**. Ningún texto por debajo de **12 px**; cuerpo
+  ≥ 16 px en móvil.
+- Eyebrows: `tracking ≤ 0,04em`, uppercase solo en etiquetas de ≤ 3 palabras.
+- Fuentes autoalojadas (`@fontsource-variable/inter`,
+  `@fontsource-variable/jetbrains-mono`): cero peticiones a terceros.
+
+## 5. Motion
+
+- **Cámara**: amortiguado con `maath/damp3` sobre el progreso de scroll. No se
+  sustituye por transiciones CSS.
+- **Easing de UI único**: `cubic-bezier(.2, .7, .1, 1)`.
+- **Duraciones**: 200–300 ms en UI; 400–700 ms entre escenas; hover/focus 150 ms.
+- Solo `transform` y `opacity` animados en el DOM. Nada de `filter` ni layout en
+  bucle (el bloom vive en el shader, no en CSS).
+- Máximo **3 elementos en movimiento simultáneo** por transición; cada
+  transición tiene un "beat" (algo entra o sale antes que el resto).
+- Movimiento ambiental de la nube: lento, sin competir con el titular.
+- `prefers-reduced-motion`: la escena se sirve **estática y completa** (póster),
+  sin parallax ni autoscroll.
+- Paneles: con un panel abierto la rueda desplaza el panel, no la escena
+  (`data-lenis-prevent` + Lenis en pausa); al cerrar se conserva la posición.
+
+## 6. Presupuestos de rendimiento (contrato)
+
+| Métrica | Presupuesto | Última medición |
+|---|---|---|
+| JS inicial (sin chat) | ≤ 140 kB gzip | 103,7 kB (`npm run size`) |
+| Chunk 3D (`SceneCanvas`) | ≤ 450 kB gzip | 300,9 kB |
+| Chunk del chat | ≤ 60 kB gzip | 47,4 kB |
+| CLS | < 0,05 | 0,001–0,002 |
+| Lighthouse desktop | ≥ 90 | 97–100 (GPU real) |
+| Lighthouse móvil | ≥ 85 | 88 (throttling 4×) |
+| LCP | = el H1 del DOM prerenderizado | 0 s desktop / 1 s móvil |
+
+- El chunk 3D se carga en `requestIdleCallback` tras el primer pintado; el
+  bloom está **apagado por defecto** (`?bloom=1` lo activa).
+- El diccionario EN se carga bajo demanda: quien navega en ES no lo descarga.
+- Medición local con Chrome + GPU real, `--preset=desktop` para desktop y
+  preset por defecto (throttling 4×) para móvil.
+
+## 7. Fuentes de datos (números nunca a mano)
+
+| Fuente | Contenido | Consumidores |
+|---|---|---|
+| `frontend/src/content/facts.json` | Perfil, experiencia, proyectos, skills, certificaciones, idiomas (derivado del vault) | Contenido ES/EN |
+| `eval/reports/latest.json` | recall@5, rechazo, fugas, inyecciones (n y fecha) | AI Lab |
+| `/api/status` | Estado de proveedores, latencia p50 (≥ 20 muestras) | AI Lab, chat |
+
+Regla: ningún número publicado se escribe a mano en un componente. Las
+latencias solo se muestran con ≥ 20 muestras (un p50 de 1 muestra no es un p50).
+
+## 8. Decisiones descartadas
+
+| Decisión | Motivo del descarte |
+|---|---|
+| GSAP (+ ScrollTrigger) | Solo movía el ticker de Lenis: rAF puro lo sustituye, −27 kB |
+| Bloom por defecto | ~600 ms de hilo principal y Lighthouse 100→72; hoy solo `?bloom=1` |
+| `createRoot` sobre HTML prerenderizado | Borraba el HTML y perdía el LCP; hoy `hydrateRoot` + renderer moderno |
+| `renderToStaticMarkup` (renderer legacy) | Emite atributos distintos al cliente → #418; hoy `renderToPipeableStream` |
+| Diccionario EN en el bundle inicial | −21 kB y TBT móvil 1068→466 ms bajo demanda |
+| `r3f-perf` / `leva` | Herramientas dev sin uso; medido con Playwright |
+| v1 Figma (CV en secciones) y v2 (portfolio en secciones) | Sustituidas por la experiencia guiada por scroll; ver `docs/archive/` |
+| Cuatro librerías de terceros (analítica) | Conflicto con "cero terceros" y privacidad |
+| Acento azul único de v1 | Revisado en v2; hoy el acento es cian y único |
+
+## 9. Accesibilidad e i18n
+
+- Un `h1` y un `h2` por escena, landmarks y enlaces reales; canvas `aria-hidden`.
+- Navegación completa por teclado: nav, marcadores de escena, paneles
+  (foco atrapado, Escape, clic fuera, devolución del foco), chat y formulario.
+- Targets ≥ 44 px en táctil; nada accesible solo por hover.
+- ES (default) y EN completos, sin cadenas mezcladas; cambiar idioma no
+  reinicia el scroll. El idioma se detecta y recuerda.
