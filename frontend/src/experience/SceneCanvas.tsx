@@ -2,6 +2,8 @@ import { Canvas } from '@react-three/fiber';
 import { PerformanceMonitor, Preload } from '@react-three/drei';
 import { EffectComposer, Bloom, Vignette } from '@react-three/postprocessing';
 
+import { useI18n } from '@/shared/lib/i18n';
+
 import { CameraRig } from './CameraRig';
 import { Converge } from './Converge';
 import { ParticleField } from './ParticleField';
@@ -26,11 +28,21 @@ const BG = '#05070D';
  * no depende del DOM. La cámara la mueve el scroll (store.progress).
  */
 export default function SceneCanvas() {
+  const { t } = useI18n();
   const quality = useExperience((state) => state.quality);
   const setQuality = useExperience((state) => state.setQuality);
   const tier = TIERS[quality];
   const post = tier.post && param('bloom') === '1';
   const showPoints = param('points') !== '0';
+
+  const labels = {
+    retrieval: t.aiLab.pipelineNodes.retrieval,
+    guards: t.aiLab.pipelineNodes.guards,
+    router: t.aiLab.pipelineNodes.router,
+    response: t.aiLab.pipelineNodes.response,
+    gpu: t.aiLab.nodeNames.tower,
+    dell: t.aiLab.nodeNames.dell,
+  };
 
   return (
     <Canvas
@@ -51,7 +63,7 @@ export default function SceneCanvas() {
       >
         <CameraRig />
         {showPoints && <ParticleField />}
-        <Pipeline />
+        <Pipeline labels={labels} />
         <Trajectory />
         <Converge />
         {post && (

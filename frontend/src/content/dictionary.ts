@@ -130,6 +130,7 @@ export interface Dictionary {
     latency: string;
     latencyNote: string;
     dataset: string;
+    thresholds: string;
     methodology: string;
     injection: string;
   };
@@ -158,7 +159,10 @@ export interface Dictionary {
     lead: string;
     architectureTitle: string;
     diagramAlt: string;
-    steps: [string, string, string, string];
+    /** Etiquetas cortas de los 4 nodos del pipeline 3D (la única explicación del flujo). */
+    pipelineNodes: { retrieval: string; guards: string; router: string; response: string };
+    /** Estado del router: UN único estado principal derivado de /api/status. */
+    router: { primary: string; secondary: string; serving: string; standby: string; offline: string };
     /** Especificaciones tecnicas de la arquitectura desplegada. */
     specs: string[];
     statusTitle: string;

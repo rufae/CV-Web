@@ -56,6 +56,7 @@ export const EN: Dictionary = {
     latency: 'p50 latency to first token',
     latencyNote: 'live measurement · no samples yet',
     dataset: 'dataset',
+    thresholds: 'gate thresholds',
     methodology: 'methodology',
     injection: 'prompt injection resistance',
   },
@@ -262,7 +263,19 @@ export const EN: Dictionary = {
     architectureTitle: 'Architecture',
     diagramAlt:
       'Architecture diagram: FastAPI and Chroma on the HP node, Ollama on the GPU tower with failover to the Dell node plus Whisper for voice, all over Tailscale; the vault is mounted read-only',
-    steps: ['query', 'retrieval (bge-m3 + Chroma)', 'guardrails', 'LLM router (GPU → Dell)'],
+    pipelineNodes: {
+      retrieval: 'Retrieval',
+      guards: 'Guardrails',
+      router: 'Router',
+      response: 'Response',
+    },
+    router: {
+      primary: 'Primary · GPU tower',
+      secondary: 'Backup · Dell node',
+      serving: 'serving',
+      standby: 'standby',
+      offline: 'offline',
+    },
     specs: [
       '3 self-hosted nodes connected over Tailscale (no ports exposed to the internet)',
       'Local LLM gemma4:12b: GPU tower with CPU failover on the Dell node',
@@ -287,7 +300,7 @@ export const EN: Dictionary = {
       dell: 'Dell',
     },
     nodeStates: {
-      up: 'up',
+      up: 'online',
       degraded: 'degraded',
       down: 'down',
     },
@@ -682,7 +695,7 @@ export const EN: Dictionary = {
     scene1: { title: 'Projects', lead: 'Four AI systems, from idea to production' },
     scene2: {
       title: 'AI Lab',
-      lead: "A query's journey: retrieval → guardrails → router → answer",
+      lead: "One query's journey, step by step",
     },
     scene3: { title: 'Path', lead: 'From DAM to applied-AI engineer' },
     scene4: { title: 'Stack', lead: 'Distance from the core = level of evidence' },
