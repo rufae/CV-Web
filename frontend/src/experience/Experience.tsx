@@ -3,9 +3,11 @@ import Lenis from 'lenis';
 
 import { pointer } from './pointer';
 import { scroll } from './scroll';
+import { progressFromCenters } from './scene-progress';
 import { useExperience } from './store';
 import { StaticPoster } from './StaticPoster';
 import { NavBar } from './overlay/NavBar';
+import { Progress } from './overlay/Progress';
 import { Scenes } from './overlay/Scenes';
 
 const SceneCanvas = lazy(() => import('./SceneCanvas'));
@@ -44,14 +46,7 @@ export function Experience() {
     const onScroll = () => {
       if (centers.length < 2) return;
       const y = window.scrollY + window.innerHeight / 2;
-      let i = 0;
-      while (i < centers.length - 2 && y > centers[i + 1]) i++;
-      const a = centers[i];
-      const b = centers[i + 1];
-      let f = b > a ? (y - a) / (b - a) : 0;
-      f = Math.min(1, Math.max(0, f));
-      const u = (i + f) / (centers.length - 1);
-      const scene = Math.round(u * (centers.length - 1));
+      const { u, scene } = progressFromCenters(y, centers);
       // Atributo de diagnóstico: los tests de Bloque 8 verifican con él que la
       // escena activa coincide con la sección centrada.
       document.documentElement.dataset['scene'] = String(scene);
@@ -140,6 +135,7 @@ export function Experience() {
         )}
       </div>
       <NavBar />
+      <Progress />
       <Scenes />
     </>
   );

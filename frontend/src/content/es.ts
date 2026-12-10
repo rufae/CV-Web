@@ -696,6 +696,7 @@ export const ES: Dictionary = {
   },
   journey: {
     scene0: { title: 'Rafael Castaño', lead: 'Ingeniero de software · IA aplicada' },
+    scene0Eyebrow: 'Sevilla · Software & AI',
     scene1: { title: 'Proyectos', lead: 'Cuatro sistemas de IA, de la idea al despliegue' },
     scene2: {
       title: 'AI Lab',
@@ -704,6 +705,8 @@ export const ES: Dictionary = {
     scene3: { title: 'Trayectoria', lead: 'De DAM a ingeniero de IA aplicada' },
     scene4: { title: 'Stack', lead: 'Distancia al núcleo = nivel de evidencia' },
     scene5: { title: 'Hablemos', lead: 'Escríbeme o sígueme' },
+    sceneNames: ['Inicio', 'Proyectos', 'AI Lab', 'Trayectoria', 'Stack', 'Contacto'],
+    scenesLabel: 'Escenas del viaje',
     talk: 'Hablar con Rafita',
     viewSimple: 'Ver versión simple',
     viewFull: 'Ver versión completa',

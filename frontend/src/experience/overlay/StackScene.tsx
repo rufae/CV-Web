@@ -1,5 +1,7 @@
 import { useI18n } from '@/shared/lib/i18n';
 
+import { Reveal, SceneSection } from './SceneSection';
+
 const CORE = 46;
 const RINGS = [
   { r: 108, key: 'daily' },
@@ -43,20 +45,21 @@ export function StackScene() {
   ];
 
   return (
-    <section id="scene-4" className="flex min-h-[110vh] items-center">
+    <SceneSection id="scene-4">
       <div className="w-full px-6 md:px-12">
         <div className="mx-auto max-w-[1200px]">
-          <div className="text-scrim">
+          <Reveal className="text-scrim">
             <p className="eyebrow mb-4">04</p>
             <h2 className="text-[clamp(2rem,1.2rem+3.5vw,3.75rem)] font-bold leading-tight tracking-[-0.02em] text-foreground">
               {t.journey.scene4.title}
             </h2>
-            <p className="mt-4 max-w-[42ch] font-mono text-sm leading-relaxed text-muted-foreground">
+            <p className="mt-4 max-w-[62ch] text-base leading-relaxed text-muted-foreground">
               {t.journey.scene4.lead}
             </p>
-          </div>
+          </Reveal>
 
-          <div className="mt-10 grid grid-cols-1 items-center gap-10 lg:grid-cols-2">
+          <Reveal order={1}>
+            <div className="mt-10 grid grid-cols-1 items-center gap-10 lg:grid-cols-2">
             {/* Constelación orbital (SVG) */}
             <div className="relative mx-auto w-full max-w-[520px]">
               <svg viewBox="0 0 520 520" className="w-full" role="img" aria-label={t.journey.scene4.lead}>
@@ -115,8 +118,9 @@ export function StackScene() {
               ))}
             </div>
           </div>
+          </Reveal>
         </div>
       </div>
-    </section>
+    </SceneSection>
   );
 }

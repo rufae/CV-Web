@@ -8,20 +8,21 @@ import { useExperience } from '../store';
 import { scrollToId } from '../scroll';
 
 const ANCHORS = [
-  { id: 'scene-1', key: 'projects' },
-  { id: 'scene-2', key: 'lab' },
-  { id: 'scene-3', key: 'experience' },
-  { id: 'scene-4', key: 'stack' },
-  { id: 'scene-5', key: 'contact' },
+  { id: 'scene-1', key: 'projects', scene: 1 },
+  { id: 'scene-2', key: 'lab', scene: 2 },
+  { id: 'scene-3', key: 'experience', scene: 3 },
+  { id: 'scene-4', key: 'stack', scene: 4 },
+  { id: 'scene-5', key: 'contact', scene: 5 },
 ] as const;
 
-/** Navegación mínima: logo + 5 anclas + ES/EN. Sin selector de tema. */
+/** Navegación mínima: logo + 5 anclas + ES/EN. */
 export function NavBar() {
   const { lang, t, setLang } = useI18n();
   const { theme, toggleTheme } = useTheme();
   const staticMode = useExperience((state) => state.staticMode);
   const simpleMode = useExperience((state) => state.simpleMode);
   const setSimpleMode = useExperience((state) => state.setSimpleMode);
+  const scene = useExperience((state) => state.scene);
 
   return (
     <header className="fixed inset-x-0 top-0 z-40 bg-background/90 backdrop-blur-md">
@@ -42,11 +43,15 @@ export function NavBar() {
             <a
               key={anchor.id}
               href={`#${anchor.id}`}
+              aria-current={scene === anchor.scene ? 'true' : undefined}
               onClick={(event) => {
                 event.preventDefault();
                 scrollToId(anchor.id);
               }}
-              className="font-mono text-xs uppercase tracking-[0.08em] text-muted-foreground transition-colors hover:text-foreground"
+              className={cn(
+                'font-mono text-xs uppercase tracking-[0.08em] transition-colors',
+                scene === anchor.scene ? 'text-foreground' : 'text-muted-foreground hover:text-foreground',
+              )}
             >
               {t.header.nav[anchor.key]}
             </a>

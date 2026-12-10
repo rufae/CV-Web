@@ -40,6 +40,58 @@ body {
   font-variant-numeric: tabular-nums;
 }
 
+/* ---------- Beats de entrada por escena (Bloque 2) ----------
+ * Máximo 3 grupos en movimiento por transición, con retardo escalonado.
+ * Solo en modo 3D: en estático/reduced-motion el contenido se sirve completo
+ * desde el HTML prerenderizado (sin JS no hay nada oculto). */
+[data-mode='3d'] .reveal {
+  opacity: 0;
+  transform: translateY(14px);
+  transition:
+    opacity 0.5s cubic-bezier(0.2, 0.7, 0.1, 1),
+    transform 0.5s cubic-bezier(0.2, 0.7, 0.1, 1);
+}
+
+[data-mode='3d'] [data-shown='true'] .reveal {
+  opacity: 1;
+  transform: none;
+}
+
+[data-mode='3d'] .reveal-1 {
+  transition-delay: 0.12s;
+}
+
+[data-mode='3d'] .reveal-2 {
+  transition-delay: 0.24s;
+}
+
+/* ---------- Constelación de proyectos (escena 1) ---------- */
+.const-band {
+  position: relative;
+  min-height: 380px;
+}
+
+.const-node {
+  position: absolute;
+  transform: translate(-50%, -50%);
+}
+
+.const-node-0 { left: 14%; top: 62%; }
+.const-node-1 { left: 38%; top: 24%; }
+.const-node-2 { left: 63%; top: 60%; }
+.const-node-3 { left: 88%; top: 28%; }
+
+@media (max-width: 640px) {
+  .const-band {
+    min-height: 460px;
+  }
+
+  .const-node-0 { left: 22%; top: 82%; }
+  .const-node-1 { left: 42%; top: 56%; }
+  .const-node-2 { left: 62%; top: 30%; }
+  .const-node-3 { left: 78%; top: 62%; }
+}
+
 /* Etiqueta central de la constelación (SVG). Como clase y no como atributo
  * `style`: renderToStaticMarkup serializa los estilos de forma distinta al
  * cliente y React abortaba la hidratación (#418). */

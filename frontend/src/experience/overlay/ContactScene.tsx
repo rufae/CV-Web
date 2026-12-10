@@ -5,6 +5,8 @@ import { toast } from 'sonner';
 import { sendContactForm, ApiError } from '@/shared/api/client';
 import { useI18n } from '@/shared/lib/i18n';
 
+import { Reveal, SceneSection } from './SceneSection';
+
 const GITHUB = 'https://github.com/rufae';
 const LINKEDIN = 'https://www.linkedin.com/in/rafael-casta%C3%B1o-blanca/';
 
@@ -53,21 +55,23 @@ export function ContactScene() {
     'w-full rounded-md border border-border bg-input-background px-3 py-2.5 text-sm text-foreground placeholder:text-muted-foreground focus:border-ring focus:outline-none focus:ring-2 focus:ring-ring/50';
 
   return (
-    <section id="scene-5" className="flex min-h-[110vh] items-center">
+    <SceneSection id="scene-5">
       <div className="w-full px-6 md:px-12">
         <div className="mx-auto max-w-[1200px]">
-          <div className="text-scrim">
+          <Reveal className="text-scrim">
             <p className="eyebrow mb-4">05</p>
             <h2 className="text-[clamp(2rem,1.2rem+3.5vw,3.75rem)] font-bold leading-tight tracking-[-0.02em] text-foreground">
               {t.journey.scene5.title}
             </h2>
-            <p className="mt-4 max-w-[42ch] font-mono text-sm leading-relaxed text-muted-foreground">
+            <p className="mt-4 max-w-[62ch] text-base leading-relaxed text-muted-foreground">
               {t.journey.scene5.lead}
             </p>
-          </div>
+          </Reveal>
 
-          <div className="mt-10 grid grid-cols-1 gap-10 lg:grid-cols-2">
-            <form onSubmit={onSubmit} className="max-w-md space-y-4">
+          {/* Escena casi vacía: mucho aire entre tres bloques tranquilos. */}
+          <div className="mt-16 grid grid-cols-1 gap-16 lg:grid-cols-2">
+            <Reveal order={1}>
+              <form onSubmit={onSubmit} className="max-w-md space-y-6">
               <div>
                 <label htmlFor="c-name" className="mono-label mb-1.5 block text-muted-foreground">
                   {t.contact.name}
@@ -94,9 +98,11 @@ export function ContactScene() {
                 <Send className="h-4 w-4" />
                 {sending ? t.contact.sending : t.contact.send}
               </button>
-            </form>
+              </form>
+            </Reveal>
 
-            <div className="space-y-4">
+            <Reveal order={2}>
+              <div className="space-y-6">
               <p className="mono-label text-accent-strong">{t.contact.linksTitle}</p>
               <div className="flex flex-col gap-3">
                 {[
@@ -118,10 +124,11 @@ export function ContactScene() {
               <p className="max-w-[40ch] font-mono text-xs leading-relaxed text-muted-foreground">
                 {t.contact.availabilityText}
               </p>
-            </div>
+              </div>
+            </Reveal>
           </div>
         </div>
       </div>
-    </section>
+    </SceneSection>
   );
 }

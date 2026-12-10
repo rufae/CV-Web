@@ -3,6 +3,7 @@ import { useState } from 'react';
 import { useI18n } from '@/shared/lib/i18n';
 
 import { InfoPanel, type InfoBlock } from './InfoPanel';
+import { Reveal, SceneSection } from './SceneSection';
 
 interface Node {
   year: string;
@@ -55,20 +56,21 @@ export function TrajectoryScene() {
   ];
 
   return (
-    <section id="scene-3" className="flex min-h-[110vh] items-center">
+    <SceneSection id="scene-3">
       <div className="w-full px-6 md:px-12">
         <div className="mx-auto max-w-[1200px]">
-          <div className="text-scrim">
+          <Reveal className="text-scrim">
             <p className="eyebrow mb-4">03</p>
             <h2 className="text-[clamp(2rem,1.2rem+3.5vw,3.75rem)] font-bold leading-tight tracking-[-0.02em] text-foreground">
               {t.journey.scene3.title}
             </h2>
-            <p className="mt-4 max-w-[42ch] font-mono text-sm leading-relaxed text-muted-foreground">
+            <p className="mt-4 max-w-[62ch] text-base leading-relaxed text-muted-foreground">
               {t.journey.scene3.lead}
             </p>
-          </div>
+          </Reveal>
 
-          <ol className="mt-12 max-w-3xl">
+          <Reveal order={1}>
+            <ol className="mt-12 max-w-3xl">
             {nodes.map((node, i) => (
               <li key={i} className="relative border-l border-border pb-8 pl-8 last:pb-0">
                 <span
@@ -95,7 +97,8 @@ export function TrajectoryScene() {
                 </button>
               </li>
             ))}
-          </ol>
+            </ol>
+          </Reveal>
         </div>
       </div>
 
@@ -106,6 +109,6 @@ export function TrajectoryScene() {
         blocks={active?.blocks ?? []}
         onClose={() => setActive(null)}
       />
-    </section>
+    </SceneSection>
   );
 }

@@ -2,15 +2,18 @@ import { useMemo, useRef } from 'react';
 import { useFrame } from '@react-three/fiber';
 import * as THREE from 'three';
 
+import { useWindowFade } from './fade';
 import { useExperience } from './store';
 
 const COUNT = 90;
 const CYAN = '#38bdf8';
 
-/** Los puntos convergen hacia una señal central al llegar a la escena 5. */
+/** Los puntos convergen hacia una señal central al llegar a la escena 5.
+ *  Solo se ve en su ventana (fade): la señal no asoma en otras escenas. */
 export function Converge() {
   const progress = useExperience((state) => state.progress);
   const pointsRef = useRef<THREE.Points>(null);
+  useWindowFade(pointsRef, [0.72, 1.01]);
 
   const { geometry, base } = useMemo(() => {
     const positions = new Float32Array(COUNT * 3);
@@ -36,28 +39,34 @@ export function Converge() {
   }, []);
 
   useFrame(() => {
-    // 0 en la escena 4 (disperso) → 1 en la escena 5 (convergido).
+    // 0 en la escena 4 (disperso) → 1 en la escena 5 (nube tensa alrededor de
+    // la señal; nunca colapsa a un punto para seguir leyéndose como cúmulo).
     const t = Math.min(1, Math.max(0, (progress - 0.72) / 0.23));
     const ease = t * t * (3 - 2 * t);
+    const factor = 0.22 + 0.78 * (1 - ease);
     const attr = geometry.getAttribute('position') as THREE.BufferAttribute;
     const arr = attr.array as Float32Array;
     for (let i = 0; i < COUNT; i++) {
       const j = i * 3;
-      arr[j] = base[j] * (1 - ease);
-      arr[j + 1] = base[j + 1] * (1 - ease);
-      arr[j + 2] = base[j + 2] * (1 - ease);
+      arr[j] = base[j] * factor;
+      arr[j + 1] = base[j + 1] * factor;
+      arr[j + 2] = base[j + 2] * factor;
     }
     attr.needsUpdate = true;
     if (pointsRef.current) pointsRef.current.rotation.y = progress * 0.6;
   });
 
   return (
-    <points ref={pointsRef} geometry={geometry} position={[0, 1.4, -26]}>
+    <points ref={pointsRef} geometry={geometry} position={[1.4, 0.5, -26]}>
       <pointsMaterial size={0.06} color={CYAN} transparent opacity={0.7} sizeAttenuation depthWrite={false} />
-      {/* Señal central */}
+      {/* Señal central: punto pequeño con halo, no una bola sólida. */}
       <mesh>
-        <sphereGeometry args={[0.18, 16, 16]} />
-        <meshBasicMaterial color="#ffffff" transparent opacity={0.95} />
+        <sphereGeometry args={[0.07, 16, 16]} />
+        <meshBasicMaterial color="#e2f4ff" transparent opacity={0.95} />
+      </mesh>
+      <mesh>
+        <sphereGeometry args={[0.22, 16, 16]} />
+        <meshBasicMaterial color={CYAN} transparent opacity={0.12} />
       </mesh>
     </points>
   );

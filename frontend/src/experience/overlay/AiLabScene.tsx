@@ -7,6 +7,7 @@ import { formatLatency } from '@/shared/lib/format-latency';
 
 import { routerView } from '../router-state';
 import { AiLabPanel } from './AiLabPanel';
+import { Reveal, SceneSection } from './SceneSection';
 
 /** Escena 2 · AI Lab.
  *
@@ -49,19 +50,22 @@ export function AiLabScene() {
   const nodes = t.aiLab.pipelineNodes;
 
   return (
-    <section id="scene-2" className="flex min-h-[110vh] items-center">
+    <SceneSection id="scene-2">
       <div className="w-full px-6 md:px-12">
         <div className="mx-auto max-w-[1200px]">
           {/* FRANJA 1 · titular + cifras + fuentes */}
           <div className="text-scrim">
-            <p className="eyebrow mb-4">02</p>
-            <h2 className="text-[clamp(2rem,1.2rem+3.5vw,3.75rem)] font-bold leading-tight tracking-[-0.02em] text-foreground">
-              {t.journey.scene2.title}
-            </h2>
-            <p className="mt-4 max-w-[42ch] text-base leading-relaxed text-muted-foreground">
-              {t.journey.scene2.lead}
-            </p>
+            <Reveal>
+              <p className="eyebrow mb-4">02</p>
+              <h2 className="text-[clamp(2rem,1.2rem+3.5vw,3.75rem)] font-bold leading-tight tracking-[-0.02em] text-foreground">
+                {t.journey.scene2.title}
+              </h2>
+              <p className="mt-4 max-w-[62ch] text-base leading-relaxed text-muted-foreground">
+                {t.journey.scene2.lead}
+              </p>
+            </Reveal>
 
+            <Reveal order={1}>
             <div className="mt-10 grid grid-cols-1 gap-8 sm:grid-cols-3">
               {figures.map((fig) => (
                 <div key={fig.label}>
@@ -86,6 +90,7 @@ export function AiLabScene() {
                 {t.metrics.latency}: {latency} · n={samples}
               </p>
             )}
+            </Reveal>
           </div>
 
           {/* FRANJA 2 · grafo del pipeline (el 3D se ve a través; sin texto) */}
@@ -100,7 +105,8 @@ export function AiLabScene() {
           </div>
 
           {/* Estado del router (único) + entrada al detalle */}
-          <div className="text-scrim flex flex-wrap items-center justify-between gap-4">
+          <Reveal order={2}>
+            <div className="text-scrim flex flex-wrap items-center justify-between gap-4">
             <div className="font-mono text-xs uppercase tracking-[0.04em]">
               {router.offline ? (
                 <span className="text-danger">{t.aiLab.router.offline}</span>
@@ -121,11 +127,12 @@ export function AiLabScene() {
             >
               {t.aiLab.detail} →
             </button>
-          </div>
+            </div>
+          </Reveal>
         </div>
       </div>
 
       <AiLabPanel open={detail} onClose={() => setDetail(false)} />
-    </section>
+    </SceneSection>
   );
 }

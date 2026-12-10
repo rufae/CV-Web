@@ -12,7 +12,7 @@ import { useExperience } from './store';
  * `onFade` propaga el fade a capas DOM ancladas (etiquetas de drei/Html).
  */
 export function useWindowFade(
-  ref: RefObject<THREE.Group | null>,
+  ref: RefObject<THREE.Object3D | null>,
   window: [number, number],
   onFade?: (fade: number) => void,
   speed = 2.5,

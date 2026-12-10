@@ -322,11 +322,16 @@ export interface Dictionary {
   };
   journey: {
     scene0: { title: string; lead: string };
+    scene0Eyebrow: string;
     scene1: { title: string; lead: string };
     scene2: { title: string; lead: string };
     scene3: { title: string; lead: string };
     scene4: { title: string; lead: string };
     scene5: { title: string; lead: string };
+    /** Nombres cortos de las 6 escenas (marcadores y progreso). */
+    sceneNames: [string, string, string, string, string, string];
+    /** Etiqueta del nav de marcadores de escena. */
+    scenesLabel: string;
     talk: string;
     viewSimple: string;
     viewFull: string;

@@ -27,14 +27,17 @@ Principios derivados:
 Una sección `h-screen` por escena (`scene-0` … `scene-5`). La cámara se alinea
 con la sección centrada; el nav y el titular siguen la misma escena activa.
 
-| # | id | Escena | Contenido (DOM) | Composición 3D |
-|---|----|--------|-----------------|----------------|
-| 0 | `scene-0` | Arranque | Nombre, rol, CTA "Hablar con Rafita" | Nube de puntos tenue, casi negra |
-| 1 | `scene-1` | Proyectos | Titular + línea; detalle en panel | Constelación de proyectos |
-| 2 | `scene-2` | AI Lab | Cifras vivas + pipeline de 4 nodos | Nodos (Recuperación → Guardarraíles → Router → Respuesta) |
-| 3 | `scene-3` | Trayectoria | Titular + línea; hitos en panel | Hilo de luz con nodos |
-| 4 | `scene-4` | Stack | Titular + línea; chips por evidencia | Órbitas: distancia al núcleo = nivel de evidencia |
-| 5 | `scene-5` | Contacto | Formulario + enlaces, escena casi vacía | Respiración visual (vacío deliberado) |
+| # | id | Escena | Intensidad | Contenido (DOM) | Composición |
+|---|----|--------|------------|-----------------|-------------|
+| 0 | `scene-0` | Arranque | 1 | Nombre, rol, CTA "Hablar con Rafita" | Nube de puntos tenue, casi negra |
+| 1 | `scene-1` | Proyectos | 2 | Titular + línea; detalle en panel | Constelación de 4 nodos unidos por un hilo; el nombre aparece al acercarse (hover/foco) |
+| 2 | `scene-2` | AI Lab | 3 | Cifras vivas + fuentes + estado del router | Franja de cifras arriba; grafo etiquetado (Recuperación → Guardarraíles → Router → Respuesta) abajo |
+| 3 | `scene-3` | Trayectoria | 2 | Titular + línea; hitos en panel | Hilo DOM con nodos (izquierda) + hilo de luz 3D (derecha), sin cruzarse |
+| 4 | `scene-4` | Stack | 2 | Titular + línea; chips por evidencia | Órbitas: distancia al núcleo = nivel de evidencia |
+| 5 | `scene-5` | Contacto | 1 | Formulario + enlaces, escena casi vacía | Respiración visual: señal pequeña y nube tensa (Converge) |
+
+Intensidad 0 = silencio, 3 = densa. La escena 2 es la única densa: concentra
+cifras, fuentes y grafo. La 5 respira (mucho aire, tres bloques tranquilos).
 
 Reglas por escena:
 
@@ -42,6 +45,21 @@ Reglas por escena:
 - El canvas es decorativo: `aria-hidden`, luminancia < 0,12 sobre el texto.
 - Sin WebGL / `prefers-reduced-motion` / "Ver versión simple": se sirve el
   póster estático con el **mismo contenido**, sin canvas ni Lenis.
+
+### Ritmo del scroll
+
+- **Escena activa = sección centrada**: `progressFromCenters` deriva escena y
+  progreso de los centros del DOM (`src/experience/scene-progress.ts`, con
+  test). Nav, marcadores, titular y cámara cuentan lo mismo.
+- **Beats de entrada**: cada transición mueve como mucho **3 grupos** con
+  retardo escalonado (0 / 120 / 240 ms) — el titular entra primero
+  (`SceneSection` + `Reveal`).
+- **Objetos 3D por ventana**: cada grafo se muestra solo en su escena con
+  fade de opacidad (`fade.ts`); la cámara atraviesa el eje Z y sin ventana los
+  objetos se colarían en escenas vecinas.
+- **Progreso**: barra de 2 px en el borde superior (solo `scaleX`) y
+  marcadores de escena clicables en desktop (enlaces reales, `aria-current`,
+  foco visible, target 44 px).
 
 ## 3. Tokens de color
 
