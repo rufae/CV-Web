@@ -76,19 +76,43 @@ export function ContactScene() {
                 <label htmlFor="c-name" className="mono-label mb-1.5 block text-muted-foreground">
                   {t.contact.name}
                 </label>
-                <input id="c-name" className={input} value={form.name} onChange={set('name')} autoComplete="name" />
+                <input
+                  id="c-name"
+                  className={input}
+                  value={form.name}
+                  onChange={set('name')}
+                  autoComplete="name"
+                  required
+                  maxLength={100}
+                />
               </div>
               <div>
                 <label htmlFor="c-email" className="mono-label mb-1.5 block text-muted-foreground">
                   {t.contact.email}
                 </label>
-                <input id="c-email" type="email" className={input} value={form.email} onChange={set('email')} autoComplete="email" />
+                <input
+                  id="c-email"
+                  type="email"
+                  className={input}
+                  value={form.email}
+                  onChange={set('email')}
+                  autoComplete="email"
+                  required
+                />
               </div>
               <div>
                 <label htmlFor="c-msg" className="mono-label mb-1.5 block text-muted-foreground">
                   {t.contact.message}
                 </label>
-                <textarea id="c-msg" rows={5} className={input} value={form.message} onChange={set('message')} />
+                <textarea
+                  id="c-msg"
+                  rows={5}
+                  className={input}
+                  value={form.message}
+                  onChange={set('message')}
+                  required
+                  maxLength={2000}
+                />
               </div>
               <button
                 type="submit"

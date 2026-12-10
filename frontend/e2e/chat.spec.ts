@@ -27,22 +27,31 @@ test('rechaza preguntas fuera de dominio y ofrece contacto', async ({ page }) =>
   await expect(chat.getByRole('link', { name: 'Usa el formulario de contacto' })).toBeVisible();
 });
 
-test('el tema oscuro persiste en el documento', async ({ page }) => {
+test('el tema se conmuta en la versión simple y persiste', async ({ page }) => {
   await page.goto('/');
+  await page.getByRole('button', { name: 'Ver versión simple' }).click();
   await page.getByRole('button', { name: 'Activar tema oscuro' }).click();
 
   await expect(page.locator('html')).toHaveClass(/dark/);
   await expect(page.getByRole('button', { name: 'Activar tema claro' })).toBeVisible();
+
+  // La preferencia se recuerda: al volver (versión simple) sigue en oscuro.
+  await page.reload();
+  await page.getByRole('button', { name: 'Ver versión simple' }).click();
+  await expect(page.locator('html')).toHaveClass(/dark/);
 });
 
 test('el formulario valida antes de enviar', async ({ page }) => {
-  await page.goto('/#contact');
-  // Hay dos 'Enviar mensaje' en la página (botón deshabilitado del hero y el
-  // submit del formulario): se acota al formulario de contacto.
-  await page.locator('form:has(#name) button[type="submit"]').click();
+  await page.goto('/');
+  await page.evaluate(() => {
+    document.getElementById('scene-5')?.scrollIntoView();
+  });
+  // Hay dos 'Enviar mensaje' en la página (CTA del hero y submit del
+  // formulario): se acota al formulario de contacto.
+  await page.locator('form:has(#c-name) button[type="submit"]').click();
 
   const nameIsInvalid = await page
-    .locator('#name')
+    .locator('#c-name')
     .evaluate((element) => !(element as HTMLInputElement).checkValidity());
   expect(nameIsInvalid).toBe(true);
 });
