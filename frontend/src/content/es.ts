@@ -624,6 +624,10 @@ export const ES: Dictionary = {
     availabilityText: 'Abierto a puestos de IA aplicada, colaboraciones y proyectos de IA local.',
     linksTitle: 'Enlaces',
     copyEmail: 'Copiar email',
+    copied: '¡Copiado!',
+    privacyNote: 'Uso tus datos solo para responderte',
+    moreInfo: 'Más información',
+    emailAddress: 'rafaelcastanoblanca1805@gmail.com',
     sent: '¡Mensaje enviado correctamente! Te responderé pronto.',
     validationName: 'Indica tu nombre (máximo 100 caracteres).',
     validationEmail: 'El email no parece válido.',
@@ -658,7 +662,7 @@ export const ES: Dictionary = {
       'Fuentes y tipografías autoalojadas: esta página no hace peticiones a terceros.',
     rightsTitle: 'Tus derechos (RGPD)',
     rightsText:
-      'Puedes ejercer tus derechos de acceso, rectificación, supresión y oposición escribiendo a',
+      'Puedes ejercer tus derechos de acceso, rectificación, supresión y oposición escribiendo a rafaelcastanoblanca1805@gmail.com.',
   },
   footer: {
     tagline: 'Ingeniero de software especializado en IA aplicada.',

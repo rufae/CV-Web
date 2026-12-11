@@ -619,6 +619,10 @@ export const EN: Dictionary = {
     availabilityText: 'Open to applied-AI roles, collaborations and local-AI projects.',
     linksTitle: 'Links',
     copyEmail: 'Copy email',
+    copied: 'Copied!',
+    privacyNote: 'I only use your data to reply to you',
+    moreInfo: 'Learn more',
+    emailAddress: 'rafaelcastanoblanca1805@gmail.com',
     sent: 'Message sent successfully! I will get back to you soon.',
     validationName: 'Please enter your name (max 100 characters).',
     validationEmail: 'That email does not look valid.',
@@ -652,7 +656,7 @@ export const EN: Dictionary = {
     noThirdParties: 'Self-hosted fonts and assets: this page makes no third-party requests.',
     rightsTitle: 'Your rights (GDPR)',
     rightsText:
-      'You can exercise your rights of access, rectification, erasure and objection by writing to',
+      'You can exercise your rights of access, rectification, erasure and objection by writing to rafaelcastanoblanca1805@gmail.com.',
   },
   footer: {
     tagline: 'Software engineer specialised in applied AI.',

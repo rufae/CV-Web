@@ -274,6 +274,14 @@ export interface Dictionary {
     availabilityText: string;
     linksTitle: string;
     copyEmail: string;
+    /** Confirmación de copia al portapapeles. */
+    copied: string;
+    /** Nota breve de privacidad bajo el botón de enviar. */
+    privacyNote: string;
+    /** Enlace que abre el panel de privacidad. */
+    moreInfo: string;
+    /** Dirección de contacto (se ensambla en cliente: nunca en el HTML). */
+    emailAddress: string;
     sent: string;
     validationName: string;
     validationEmail: string;
