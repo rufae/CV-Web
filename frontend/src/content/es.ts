@@ -508,6 +508,7 @@ export const ES: Dictionary = {
     title: 'Tecnologías y nivel de evidencia',
     lead: 'Sin porcentajes: cada nivel indica cuánto lo he usado y dónde puedes verlo.',
     levels: ['Uso diario', 'En proyectos'],
+    full: 'Stack completo',
     evidence: 'Ver evidencia',
     empty: '—',
     groups: [
@@ -711,7 +712,7 @@ export const ES: Dictionary = {
       lead: 'El viaje de una consulta, paso a paso',
     },
     scene3: { title: 'Trayectoria', lead: 'De DAM a ingeniero de IA aplicada' },
-    scene4: { title: 'Stack', lead: 'Distancia al núcleo = nivel de evidencia' },
+    scene4: { title: 'Stack', lead: 'Lo que uso a diario, y lo que estoy aprendiendo.' },
     scene5: { title: 'Hablemos', lead: 'Escríbeme o sígueme' },
     sceneNames: ['Inicio', 'Proyectos', 'AI Lab', 'Trayectoria', 'Stack', 'Contacto'],
     scenesLabel: 'Escenas del viaje',

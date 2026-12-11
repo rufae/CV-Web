@@ -503,6 +503,7 @@ export const EN: Dictionary = {
     title: 'Technologies and level of evidence',
     lead: 'No percentages: each level says how much I have used it and where you can see it.',
     levels: ['Daily use', 'In projects'],
+    full: 'All technologies',
     evidence: 'View evidence',
     empty: '—',
     groups: [
@@ -705,7 +706,7 @@ export const EN: Dictionary = {
       lead: "One query's journey, step by step",
     },
     scene3: { title: 'Path', lead: 'From DAM to applied-AI engineer' },
-    scene4: { title: 'Stack', lead: 'Distance from the core = level of evidence' },
+    scene4: { title: 'Stack', lead: 'What I use daily, and what I am learning.' },
     scene5: { title: 'Contact', lead: 'Write me or follow me' },
     sceneNames: ['Home', 'Projects', 'AI Lab', 'Path', 'Stack', 'Contact'],
     scenesLabel: 'Journey scenes',

@@ -242,6 +242,8 @@ export interface Dictionary {
     title: string;
     lead: string;
     levels: [string, string];
+    /** Botón que abre el panel con el stack completo. */
+    full: string;
     evidence: string;
     empty: string;
     groups: StackGroup[];
