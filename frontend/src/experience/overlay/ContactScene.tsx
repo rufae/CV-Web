@@ -117,9 +117,9 @@ export function ContactScene() {
           </Reveal>
 
           {/* Escena casi vacía: mucho aire entre tres bloques tranquilos. */}
-          <div className="mt-16 grid grid-cols-1 gap-16 lg:grid-cols-2">
+          <div className="mt-6 grid grid-cols-1 gap-6 sm:mt-16 sm:gap-16 lg:grid-cols-2">
             <Reveal order={1}>
-              <form onSubmit={onSubmit} noValidate className="max-w-md space-y-6">
+              <form onSubmit={onSubmit} noValidate className="max-w-md space-y-4 sm:space-y-6">
                 <div>
                   <label htmlFor="c-name" className="mono-label mb-1.5 block text-muted-foreground">
                     {t.contact.name}
@@ -168,7 +168,7 @@ export function ContactScene() {
                   </label>
                   <textarea
                     id="c-msg"
-                    rows={5}
+                    rows={3}
                     className={input}
                     value={form.message}
                     onChange={set('message')}
@@ -218,9 +218,9 @@ export function ContactScene() {
             </Reveal>
 
             <Reveal order={2}>
-              <div className="space-y-6">
+              <div className="space-y-4 sm:space-y-6">
                 <p className="mono-label text-accent-strong">{t.contact.linksTitle}</p>
-                <div className="flex flex-col gap-3">
+                <div className="flex flex-wrap items-center gap-x-6 gap-y-1">
                   {[
                     { label: 'GitHub', href: GITHUB },
                     { label: 'LinkedIn', href: LINKEDIN },

@@ -43,7 +43,7 @@ export function ChatLauncher({ open, onToggle }: ChatLauncherProps) {
   const showTeaser = teaser && !open && scene === 0;
 
   return (
-    <div className="fixed bottom-6 right-6 z-50 flex flex-col items-end gap-3">
+    <div className="fixed bottom-[max(1.5rem,env(safe-area-inset-bottom))] right-6 z-50 flex flex-col items-end gap-3">
       {showTeaser && (
         <div className="flex max-w-[240px] items-start gap-2 rounded-xl border border-border bg-surface p-3 t-body-sm shadow-elevated">
           <p className="text-foreground">{t.chat.teaser}</p>

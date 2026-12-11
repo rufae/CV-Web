@@ -37,7 +37,7 @@ export function ProjectsScene() {
   const items = t.projects.items;
 
   return (
-    <SceneSection id="scene-1" className="flex min-h-[110vh] flex-col justify-center">
+    <SceneSection id="scene-1" className="flex min-h-[110vh] flex-col justify-start pb-28 pt-24 md:justify-center md:pb-0 md:pt-0">
       <div className="w-full px-6 md:px-12">
         <div className="mx-auto flex min-h-[74vh] max-w-[1200px] flex-col">
           <Reveal className="text-scrim">

@@ -86,7 +86,7 @@ export function AiLabScene() {
   const nodes = t.aiLab.pipelineNodes;
 
   return (
-    <SceneSection id="scene-2" className="flex min-h-[110vh] items-start pt-24 md:items-center md:pt-0">
+    <SceneSection id="scene-2" className="flex min-h-[110vh] items-start pb-28 pt-24 md:items-center md:pb-0 md:pt-0">
       <div className="w-full px-6 md:px-12">
         <div className="mx-auto max-w-[1200px]">
           {/* FRANJA 1 · titular + cifras + fuentes */}
@@ -102,7 +102,7 @@ export function AiLabScene() {
             </Reveal>
 
             <Reveal order={1}>
-            <div className="mt-10 grid grid-cols-1 gap-8 sm:grid-cols-3">
+            <div className="mt-6 grid grid-cols-1 gap-4 sm:mt-10 sm:grid-cols-3 sm:gap-8">
               {figures.map((fig) => (
                 <div key={fig.label}>
                   <div className="t-figure text-accent-strong">
@@ -115,12 +115,12 @@ export function AiLabScene() {
 
             {/* Fuente de las cifras: UNA línea corta (n y fecha). Los
                 umbrales viven en el panel de detalle ("ver umbrales"). */}
-            <p className="mt-6 font-mono text-xs leading-relaxed text-muted-foreground">
+            <p className="mt-4 font-mono text-xs leading-relaxed text-muted-foreground sm:mt-6">
               n={report.cases ?? '—'} · {report.date ?? '—'} ·{' '}
               <button
                 type="button"
                 onClick={() => setDetail(true)}
-                className="underline underline-offset-2 text-accent-strong transition-colors hover:text-foreground"
+                className="inline-flex min-h-11 items-center align-middle underline underline-offset-2 text-accent-strong transition-colors hover:text-foreground"
               >
                 {t.aiLab.showThresholds}
               </button>
@@ -136,7 +136,7 @@ export function AiLabScene() {
           </div>
 
           {/* FRANJA 2 · grafo del pipeline (el 3D se ve a través; sin texto) */}
-          <div className="graph-band mt-6 min-h-[32vh]">
+          <div className="graph-band mt-5 min-h-[26vh] md:min-h-[32vh]">
             {/* Modo simple / reduced-motion: el pipeline completo, estático. */}
             {staticMode && (
               <div className="flex justify-center">
