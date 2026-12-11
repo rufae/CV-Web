@@ -64,6 +64,11 @@ export function StaticPoster() {
             opacity={node.hot ? 0.9 : 0.6}
           />
         ))}
+        {/* La consulta, fija en un fotograma estático (modo simple/reduced-motion). */}
+        <g aria-hidden="true">
+          <circle cx={50} cy={88} r={4.6} fill="hsl(var(--accent) / 0.18)" />
+          <circle cx={50} cy={88} r={1.6} fill="#ffffff" />
+        </g>
       </svg>
     </div>
   );

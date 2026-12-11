@@ -6,8 +6,44 @@ import { useEvalReport, formatDecimal, formatPercent } from '@/shared/lib/eval-r
 import { formatLatency } from '@/shared/lib/format-latency';
 
 import { routerView } from '../router-state';
+import { useExperience } from '../store';
 import { AiLabPanel } from './AiLabPanel';
 import { Reveal, SceneSection } from './SceneSection';
+
+/** Diagrama estático del pipeline para modo simple / reduced-motion: el
+ *  grafo completo, sin WebGL (la consulta queda fija en el póster). */
+function StaticPipeline() {
+  const { t } = useI18n();
+  const nodes = [t.aiLab.pipelineNodes.retrieval, t.aiLab.pipelineNodes.guards, t.aiLab.pipelineNodes.router, t.aiLab.pipelineNodes.response];
+  const xs = [60, 233, 406, 580];
+  return (
+    <svg viewBox="0 0 640 150" className="w-full max-w-[640px]" aria-hidden="true">
+      <line x1={xs[0]} y1={50} x2={xs[3]} y2={50} stroke="hsl(var(--accent) / 0.55)" strokeWidth={2} />
+      {/* Bifurcación del router hacia los dos nodos de inferencia */}
+      <line x1={xs[2]} y1={50} x2={330} y2={112} stroke="hsl(var(--border))" strokeWidth={1.5} />
+      <line x1={xs[2]} y1={50} x2={482} y2={112} stroke="hsl(var(--border))" strokeWidth={1.5} />
+      {xs.map((x, i) => (
+        <g key={i}>
+          <circle cx={x} cy={50} r={9} fill="hsl(var(--accent))" opacity={0.9} />
+          <text x={x} y={78} textAnchor="middle" fontSize={12} className="fill-muted-foreground" fontFamily="monospace">
+            {nodes[i]}
+          </text>
+        </g>
+      ))}
+      {[
+        { x: 330, label: t.aiLab.nodeNames.tower },
+        { x: 482, label: t.aiLab.nodeNames.dell },
+      ].map((sub) => (
+        <g key={sub.x}>
+          <circle cx={sub.x} cy={112} r={6} fill="hsl(var(--muted-foreground) / 0.7)" />
+          <text x={sub.x} y={134} textAnchor="middle" fontSize={12} className="fill-muted-foreground" fontFamily="monospace">
+            {sub.label}
+          </text>
+        </g>
+      ))}
+    </svg>
+  );
+}
 
 /** Escena 2 · AI Lab.
  *
@@ -18,6 +54,7 @@ export function AiLabScene() {
   const { t } = useI18n();
   const report = useEvalReport();
   const status = useApiStatus(true);
+  const staticMode = useExperience((state) => state.staticMode);
   const [detail, setDetail] = useState(false);
 
   const metrics = report.metrics ?? {};
@@ -95,6 +132,12 @@ export function AiLabScene() {
 
           {/* FRANJA 2 · grafo del pipeline (el 3D se ve a través; sin texto) */}
           <div className="graph-band mt-6 min-h-[32vh]">
+            {/* Modo simple / reduced-motion: el pipeline completo, estático. */}
+            {staticMode && (
+              <div className="flex justify-center">
+                <StaticPipeline />
+              </div>
+            )}
             {/* Equivalente accesible del grafo (el canvas es aria-hidden). */}
             <ol className="sr-only">
               <li>{nodes.retrieval}</li>
