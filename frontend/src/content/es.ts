@@ -56,6 +56,7 @@ export const ES: Dictionary = {
     latency: 'latencia p50 al primer token',
     latencyNote: 'medición en vivo · sin muestras aún',
     dataset: 'dataset',
+    thresholds: 'umbrales del gate',
     methodology: 'metodología',
     injection: 'resistencia a inyección',
   },
@@ -138,7 +139,7 @@ export const ES: Dictionary = {
         ],
         decisions: [
           'Multi-nodo con Ollama: GPU en la torre con failover automático a CPU en el Dell (circuit breaker propio).',
-          'Embeddings EmbeddingGemma-2 con prefijos de rol: MRR 0,579 frente a 0,304 de bge-m3 en 64 consultas reales.',
+          'Embeddings EmbeddingGemma-2 con prefijos de rol: mejor MRR que el baseline de bge-m3 en 64 consultas reales.',
           'El thinking del modelo se desactiva en tool-calling: con él, gemma4:12b fallaba la mitad de las llamadas.',
           'Secretos file-based (Docker secrets), webhooks firmados y cifrado fail-closed de credenciales.',
         ],
@@ -175,9 +176,11 @@ export const ES: Dictionary = {
           'Evaluación reproducible con dataset versionado.',
         ],
         results: [
-          { value: '0,983', label: 'recall@5', source: 'informe de evaluación' },
-          { value: '1,000', label: 'rechazo fuera de dominio', source: 'informe de evaluación' },
-          { value: '0', label: 'fugas de datos privados', source: 'informe de evaluación' },
+          // Las métricas NO se escriben aquí: se sustituyen desde
+          // eval/reports/latest.json (placeholders {{...}} del informe).
+          { value: '{{recall_at_k}}', label: 'recall@5', source: 'informe de evaluación' },
+          { value: '{{refusal_recall}}', label: 'rechazo fuera de dominio', source: 'informe de evaluación' },
+          { value: '{{leaks}}', label: 'fugas de datos privados', source: 'informe de evaluación' },
         ],
         decisions: [
           'El índice solo contiene la carpeta pública del baúl, montada en solo lectura.',
@@ -209,7 +212,7 @@ export const ES: Dictionary = {
         results: [
           { value: '171', label: 'tests', source: 'CI de ragevals' },
           { value: 'MIT', label: 'licencia, pip install ragevals' },
-          { value: '0,983', label: 'recall@5 del asistente de origen', source: '49 casos dorados' },
+          { value: '{{recall_at_k}}', label: 'recall@5 del asistente de origen', source: '{{cases}} casos dorados' },
         ],
         decisions: [
           'Desacoplada del stack: tú aportas el retriever o las trazas (Langfuse / OpenTelemetry) y ragevals las mide.',
@@ -262,12 +265,19 @@ export const ES: Dictionary = {
     architectureTitle: 'Arquitectura',
     diagramAlt:
       'Diagrama de arquitectura: FastAPI y Chroma en el nodo HP, Ollama en la torre GPU con failover al nodo Dell y Whisper para voz, todo por Tailscale; el baúl se monta en solo lectura',
-    steps: [
-      'consulta',
-      'recuperación (bge-m3 + Chroma)',
-      'guardarraíles',
-      'router LLM (GPU → Dell)',
-    ],
+    pipelineNodes: {
+      retrieval: 'Recuperación',
+      guards: 'Guardarraíles',
+      router: 'Router',
+      response: 'Respuesta',
+    },
+    router: {
+      primary: 'Principal · torre GPU',
+      secondary: 'Respaldo · nodo Dell',
+      serving: 'atendiendo',
+      standby: 'en espera',
+      offline: 'sin conexión',
+    },
     specs: [
       '3 nodos propios conectados por Tailscale (sin puertos abiertos a internet)',
       'LLM local gemma4:12b: GPU de la torre con failover a CPU en el nodo Dell',
@@ -292,7 +302,7 @@ export const ES: Dictionary = {
       dell: 'Dell',
     },
     nodeStates: {
-      up: 'activo',
+      up: 'en línea',
       degraded: 'degradado',
       down: 'caído',
     },
@@ -673,6 +683,7 @@ export const ES: Dictionary = {
     close: 'Cerrar el asistente',
     open: 'Abrir el asistente',
     retry: 'Reintentar',
+    slow: 'El modelo sigue pensando (más de 72 s). Puedes reintentar cuando quieras.',
     limit: 'Has alcanzado el límite de mensajes.',
     limitRetry: 'Reintenta en {seconds} s',
     offline: 'El asistente no está disponible ahora mismo; se reconecta solo en unos segundos.',
@@ -688,14 +699,17 @@ export const ES: Dictionary = {
   },
   journey: {
     scene0: { title: 'Rafael Castaño', lead: 'Ingeniero de software · IA aplicada' },
+    scene0Eyebrow: 'Sevilla · Software & AI',
     scene1: { title: 'Proyectos', lead: 'Cuatro sistemas de IA, de la idea al despliegue' },
     scene2: {
       title: 'AI Lab',
-      lead: 'El viaje de una consulta: recuperación → guardarraíles → router → respuesta',
+      lead: 'El viaje de una consulta, paso a paso',
     },
     scene3: { title: 'Trayectoria', lead: 'De DAM a ingeniero de IA aplicada' },
     scene4: { title: 'Stack', lead: 'Distancia al núcleo = nivel de evidencia' },
     scene5: { title: 'Hablemos', lead: 'Escríbeme o sígueme' },
+    sceneNames: ['Inicio', 'Proyectos', 'AI Lab', 'Trayectoria', 'Stack', 'Contacto'],
+    scenesLabel: 'Escenas del viaje',
     talk: 'Hablar con Rafita',
     viewSimple: 'Ver versión simple',
     viewFull: 'Ver versión completa',

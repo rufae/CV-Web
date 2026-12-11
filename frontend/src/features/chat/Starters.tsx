@@ -14,7 +14,7 @@ export function Starters({ compact = false, onSelect }: StartersProps) {
 
   return (
     <div className="space-y-2">
-      <p className="flex items-center gap-1.5 text-xs font-medium text-muted-foreground">
+      <p className="flex items-center gap-1.5 text-sm font-medium text-muted-foreground">
         <Sparkles className="h-3.5 w-3.5" />
         {t.chat.startersLabel}
       </p>

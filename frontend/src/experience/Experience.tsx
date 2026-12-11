@@ -3,12 +3,16 @@ import Lenis from 'lenis';
 
 import { pointer } from './pointer';
 import { scroll } from './scroll';
+import { progressFromCenters } from './scene-progress';
 import { useExperience } from './store';
 import { StaticPoster } from './StaticPoster';
 import { NavBar } from './overlay/NavBar';
+import { Progress } from './overlay/Progress';
 import { Scenes } from './overlay/Scenes';
 
 const SceneCanvas = lazy(() => import('./SceneCanvas'));
+
+const SCENE_IDS = ['scene-0', 'scene-1', 'scene-2', 'scene-3', 'scene-4', 'scene-5'];
 
 /**
  * Monta el scroll cinematográfico (Lenis → store.progress), el puntero global y
@@ -23,6 +27,40 @@ export function Experience() {
   const staticMode = useExperience((state) => state.staticMode);
   const setStaticMode = useExperience((state) => state.setStaticMode);
   const [webgl, setWebgl] = useState(false);
+
+  // Escena activa y progreso: se derivan de los CENTROS de cada sección, así
+  // el nav, el titular y la cámara cuentan lo mismo que ve el usuario.
+  useEffect(() => {
+    let centers: number[] = [];
+    const measure = () => {
+      centers = SCENE_IDS.map((id) => {
+        const el = document.getElementById(id);
+        if (el === null) return 0;
+        const rect = el.getBoundingClientRect();
+        return rect.top + window.scrollY + rect.height / 2;
+      });
+    };
+    measure();
+    window.addEventListener('resize', measure);
+
+    const onScroll = () => {
+      if (centers.length < 2) return;
+      const y = window.scrollY + window.innerHeight / 2;
+      const { u, scene } = progressFromCenters(y, centers);
+      // Atributo de diagnóstico: los tests de Bloque 8 verifican con él que la
+      // escena activa coincide con la sección centrada.
+      document.documentElement.dataset['scene'] = String(scene);
+      setProgress(u);
+      setScene(scene);
+    };
+    window.addEventListener('scroll', onScroll, { passive: true });
+    onScroll();
+
+    return () => {
+      window.removeEventListener('resize', measure);
+      window.removeEventListener('scroll', onScroll);
+    };
+  }, [setProgress, setScene]);
 
   // Detección: WebGL ausente, reduced-motion o versión simple → modo estático.
   useEffect(() => {
@@ -44,36 +82,6 @@ export function Experience() {
 
     const lenis = new Lenis({ lerp: 0.08, smoothWheel: true });
     scroll.lenis = lenis;
-
-    // Centros de cada sección (scroll absoluto). El progreso se deriva de aquí
-    // para que la cámara y el titular de la escena coincidan SIEMPRE.
-    const ids = ['scene-0', 'scene-1', 'scene-2', 'scene-3', 'scene-4', 'scene-5'];
-    let centers: number[] = [];
-    const measure = () => {
-      centers = ids.map((id) => {
-        const el = document.getElementById(id);
-        if (el === null) return 0;
-        const rect = el.getBoundingClientRect();
-        return rect.top + window.scrollY + rect.height / 2;
-      });
-    };
-    measure();
-    window.addEventListener('resize', measure);
-
-    const onScroll = () => {
-      if (centers.length < 2) return;
-      const y = window.scrollY + window.innerHeight / 2;
-      let i = 0;
-      while (i < centers.length - 2 && y > centers[i + 1]) i++;
-      const a = centers[i];
-      const b = centers[i + 1];
-      let f = b > a ? (y - a) / (b - a) : 0;
-      f = Math.min(1, Math.max(0, f));
-      const u = (i + f) / (centers.length - 1);
-      setProgress(u);
-      setScene(Math.round(u * (centers.length - 1)));
-    };
-    lenis.on('scroll', onScroll);
 
     // Bucle rAF propio para Lenis (sin gsap: el tiempo de rAF ya es ms).
     let rafId = 0;
@@ -109,7 +117,6 @@ export function Experience() {
       } else {
         window.clearTimeout(id);
       }
-      window.removeEventListener('resize', measure);
       window.removeEventListener('pointermove', onPointer);
       window.cancelAnimationFrame(rafId);
       lenis.destroy();
@@ -128,6 +135,7 @@ export function Experience() {
         )}
       </div>
       <NavBar />
+      <Progress />
       <Scenes />
     </>
   );

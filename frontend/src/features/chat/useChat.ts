@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useReducer, useRef } from 'react';
+import { useCallback, useEffect, useReducer, useRef, useState } from 'react';
 
 import { streamChat } from '@/shared/api/chatStream';
 import { ApiError } from '@/shared/api/client';
@@ -45,6 +45,8 @@ function mapEvent(event: ServerEvent): ChatAction | null {
 
 export interface UseChat {
   state: ChatState;
+  /** La petición supera el presupuesto de respuesta (72 s) sin primer token. */
+  stalled: boolean;
   send: (text: string) => Promise<void>;
   stop: () => void;
   retry: () => Promise<void>;
@@ -78,6 +80,7 @@ export function useChat(lang: Lang = 'es', options: UseChatOptions = {}): UseCha
   const bufferRef = useRef('');
   const frameRef = useRef<number | null>(null);
   const lastPromptRef = useRef<string | null>(null);
+  const [stalled, setStalled] = useState(false);
 
   stateRef.current = state;
 
@@ -124,12 +127,21 @@ export function useChat(lang: Lang = 'es', options: UseChatOptions = {}): UseCha
       const controller = new AbortController();
       abortRef.current = controller;
 
+      // Presupuesto de respuesta: si no llega NADA en 72 s, la UI deja de estar
+      // muda y ofrece reintentar (nunca un spinner infinito).
+      const stallTimer = window.setTimeout(() => setStalled(true), 72_000);
+      const touch = () => {
+        window.clearTimeout(stallTimer);
+        setStalled(false);
+      };
+
       try {
         await streamChat(
           { message: trimmed, history: buildHistory(stateRef.current.messages), lang },
           {
             signal: controller.signal,
             onEvent: (event) => {
+              touch();
               if (event.event === 'token') {
                 bufferRef.current += event.data.t;
                 scheduleFlush();
@@ -168,6 +180,7 @@ export function useChat(lang: Lang = 'es', options: UseChatOptions = {}): UseCha
           dispatch({ type: 'error', error: data });
         }
       } finally {
+        touch();
         flushTokens();
         abortRef.current = null;
       }
@@ -183,6 +196,8 @@ export function useChat(lang: Lang = 'es', options: UseChatOptions = {}): UseCha
   }, []);
 
   const retry = useCallback(async () => {
+    // Reintenta limpio: aborta lo que siga vivo y vuelve a lanzar la consulta.
+    abortRef.current?.abort();
     if (lastPromptRef.current !== null) {
       await run(lastPromptRef.current);
     }
@@ -193,5 +208,5 @@ export function useChat(lang: Lang = 'es', options: UseChatOptions = {}): UseCha
     dispatch({ type: 'reset' });
   }, []);
 
-  return { state, send, stop, retry, reset };
+  return { state, stalled, send, stop, retry, reset };
 }

@@ -1,7 +1,7 @@
 # Arquitectura de CV Web
 
 > Documento vivo. Última actualización: 2026-09-30 (T1.4).
-> Objetivo final: `plan.md`. Estado del código: fases 1-7 en curso.
+> Objetivo final: `archive/plan.md`. Estado del código: fases 1-7 en curso.
 
 ## 1. Visión general
 
@@ -82,4 +82,4 @@ Referencia completa en `backend/.env.example`:
 - ADR-0006: ubicación del contexto personal fuera del repo.
 - ADRs previstos en el plan: 0001 (allow-list del vault), 0002 (estado en un solo worker),
   0003 (prompt hardening), 0004 (fuente única de contenido), 0005 (exposición a Internet).
-- Decisiones D1-D9 en `plan.md` §2.
+- Decisiones D1-D9 en `archive/plan.md` §2.

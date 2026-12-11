@@ -4,6 +4,7 @@ import { useExperience } from '../store';
 import { AiLabScene } from './AiLabScene';
 import { ContactScene } from './ContactScene';
 import { ProjectsScene } from './ProjectsScene';
+import { Reveal, SceneSection } from './SceneSection';
 import { StackScene } from './StackScene';
 import { TrajectoryScene } from './TrajectoryScene';
 
@@ -19,24 +20,30 @@ export function Scenes() {
   return (
     <main id="main" className="relative z-10">
       {/* 0 · Arranque */}
-      <section id="scene-0" className="flex h-screen items-center justify-center">
+      <SceneSection id="scene-0" className="flex h-screen items-center justify-center">
         <div className="text-scrim px-6 text-center">
-          <p className="eyebrow mb-5">Sevilla · Software &amp; AI</p>
-          <h1 className="text-[clamp(2.75rem,1.5rem+6vw,6rem)] font-bold leading-none tracking-[-0.03em] text-foreground">
-            {t.journey.scene0.title}
-          </h1>
-          <p className="mt-5 font-mono text-sm text-muted-foreground">
-            {t.journey.scene0.lead}
-          </p>
-          <button
-            type="button"
-            onClick={() => setChatOpen(true)}
-            className="mt-10 inline-flex h-12 items-center gap-2 rounded-full border border-accent/40 bg-accent/10 px-6 font-mono text-sm text-accent-strong transition-colors hover:bg-accent/20"
-          >
-            {t.journey.talk}
-          </button>
+          <Reveal>
+            <p className="eyebrow mb-5">{t.journey.scene0Eyebrow}</p>
+            <h1 className="t-display font-bold text-foreground">
+              {t.journey.scene0.title}
+            </h1>
+          </Reveal>
+          <Reveal order={1}>
+            <p className="mt-5 t-body text-muted-foreground">
+              {t.journey.scene0.lead}
+            </p>
+          </Reveal>
+          <Reveal order={2}>
+            <button
+              type="button"
+              onClick={() => setChatOpen(true)}
+              className="mt-10 inline-flex h-12 items-center gap-2 rounded-full border border-accent/40 bg-accent/10 px-6 font-mono text-sm text-accent-strong transition-colors hover:bg-accent/20"
+            >
+              {t.journey.talk}
+            </button>
+          </Reveal>
         </div>
-      </section>
+      </SceneSection>
 
       {/* 1 · Proyectos */}
       <ProjectsScene />

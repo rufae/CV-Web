@@ -44,10 +44,29 @@ export function AiLabPanel({ open, onClose }: AiLabPanelProps) {
   const stateLabel = (s: string | undefined) =>
     s === 'up' ? t.aiLab.nodeStates.up : s === 'degraded' ? t.aiLab.nodeStates.degraded : t.aiLab.nodeStates.down;
 
+  // Los umbrales salen del informe (gates): sin dato no hay "ok" inventado.
+  const verdict = (value: number | undefined, gate: number | undefined, lowerIsBetter = false) =>
+    value === undefined || gate === undefined ? null : lowerIsBetter ? value <= gate : value >= gate;
+
   const evalRows = [
-    { m: t.metrics.recall, v: formatDecimal(metrics.recall_at_k), th: formatDecimal(gates.recall_at_k, 2), ok: (metrics.recall_at_k ?? 0) >= (gates.recall_at_k ?? 0.9) },
-    { m: t.metrics.refusal, v: formatPercent(metrics.refusal_recall, 0), th: formatPercent(gates.refusal_recall, 0), ok: (metrics.refusal_recall ?? 0) >= (gates.refusal_recall ?? 0.95) },
-    { m: t.metrics.leaks, v: String(metrics.leaks ?? 0), th: String(gates.leaks ?? 0), ok: (metrics.leaks ?? 0) <= (gates.leaks ?? 0) },
+    {
+      m: t.metrics.recall,
+      v: formatDecimal(metrics.recall_at_k),
+      th: formatDecimal(gates.recall_at_k, 2),
+      ok: verdict(metrics.recall_at_k, gates.recall_at_k),
+    },
+    {
+      m: t.metrics.refusal,
+      v: formatPercent(metrics.refusal_recall, 0),
+      th: formatPercent(gates.refusal_recall, 0),
+      ok: verdict(metrics.refusal_recall, gates.refusal_recall),
+    },
+    {
+      m: t.metrics.leaks,
+      v: metrics.leaks === undefined ? '—' : String(metrics.leaks),
+      th: gates.leaks === undefined ? '—' : String(gates.leaks),
+      ok: verdict(metrics.leaks, gates.leaks, true),
+    },
   ];
 
   return (
@@ -55,7 +74,7 @@ export function AiLabPanel({ open, onClose }: AiLabPanelProps) {
       <div className="flex items-start justify-between gap-4 border-b border-border px-6 py-5">
         <div>
           <p className="eyebrow mb-2">AI Lab</p>
-          <h3 className="text-xl font-bold leading-tight text-foreground">{t.aiLab.title}</h3>
+          <h3 className="t-h2-sm font-bold text-foreground">{t.aiLab.title}</h3>
         </div>
         <button
           type="button"
@@ -80,7 +99,7 @@ export function AiLabPanel({ open, onClose }: AiLabPanelProps) {
         <Block title={t.aiLab.architectureTitle}>
           <ul className="space-y-2">
             {t.aiLab.specs.map((spec) => (
-              <li key={spec} className="flex gap-3 text-sm leading-relaxed text-foreground">
+              <li key={spec} className="flex gap-3 t-body text-foreground">
                 <span aria-hidden="true" className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-accent-strong" />
                 {spec}
               </li>
@@ -110,8 +129,8 @@ export function AiLabPanel({ open, onClose }: AiLabPanelProps) {
               <div key={row.m} className="grid grid-cols-3 border-t border-border px-3 py-2 text-sm">
                 <span className="text-muted-foreground">{row.m}</span>
                 <span className="tabular font-mono text-foreground">{row.v}</span>
-                <span className={row.ok ? 'text-accent-strong' : 'text-danger'}>
-                  {row.ok ? t.aiLab.pass : t.aiLab.fail} · {row.th}
+                <span className={row.ok === null ? 'text-muted-foreground' : row.ok ? 'text-accent-strong' : 'text-danger'}>
+                  {row.ok === null ? '—' : row.ok ? t.aiLab.pass : t.aiLab.fail} · {row.th}
                 </span>
               </div>
             ))}
@@ -125,10 +144,10 @@ export function AiLabPanel({ open, onClose }: AiLabPanelProps) {
         </Block>
 
         <Block title={t.aiLab.guardsTitle}>
-          <p className="text-sm leading-relaxed text-muted-foreground">
+          <p className="t-body text-muted-foreground">
             <span className="text-foreground">{t.aiLab.canSeeTitle}:</span> {t.aiLab.canSeeText}
           </p>
-          <p className="mt-3 text-sm leading-relaxed text-muted-foreground">
+          <p className="mt-3 t-body text-muted-foreground">
             <span className="text-foreground">{t.aiLab.wontDoTitle}:</span> {t.aiLab.wontDoText}
           </p>
         </Block>
@@ -139,7 +158,7 @@ export function AiLabPanel({ open, onClose }: AiLabPanelProps) {
               href="https://github.com/rufae/CV-Web/blob/main/docs/evaluation.md"
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center gap-2 text-sm text-accent-strong hover:underline"
+              className="inline-flex min-h-11 items-center gap-2 text-sm text-accent-strong hover:underline"
             >
               {t.aiLab.methodology} <ArrowUpRight className="h-4 w-4" />
             </a>
@@ -147,7 +166,7 @@ export function AiLabPanel({ open, onClose }: AiLabPanelProps) {
               href="https://github.com/rufae/CV-Web"
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center gap-2 text-sm text-accent-strong hover:underline"
+              className="inline-flex min-h-11 items-center gap-2 text-sm text-accent-strong hover:underline"
             >
               {t.aiLab.repo} <ArrowUpRight className="h-4 w-4" />
             </a>
@@ -155,7 +174,7 @@ export function AiLabPanel({ open, onClose }: AiLabPanelProps) {
         </Block>
 
         <Block title={t.aiLab.challengeTitle}>
-          <p className="text-sm leading-relaxed text-muted-foreground">{t.aiLab.challengeText}</p>
+          <p className="t-body text-muted-foreground">{t.aiLab.challengeText}</p>
           <ul className="mt-3 space-y-2">
             {t.aiLab.challengePrompts.map((prompt) => (
               <li key={prompt} className="rounded-md border border-border bg-surface-subtle px-3 py-2 font-mono text-xs text-foreground">

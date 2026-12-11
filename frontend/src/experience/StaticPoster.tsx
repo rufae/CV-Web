@@ -1,33 +1,37 @@
 /**
  * Póster del universo para la versión estático (sin WebGL): constelación en
  * SVG/CSS con el mismo lenguaje visual (puntos tenues + cian de acento).
+ * Los nodos abrazan los BORDES: ninguno entra en la banda central de texto
+ * (x 20–80, y 36–64 del viewBox) para no cruzar titulares ni leads.
  */
 const NODES: Array<{ x: number; y: number; r: number; hot?: boolean }> = [
-  { x: 8, y: 30, r: 2 },
-  { x: 16, y: 62, r: 1.5 },
-  { x: 24, y: 44, r: 2.5, hot: true },
-  { x: 33, y: 70, r: 1.5 },
-  { x: 41, y: 26, r: 2 },
-  { x: 49, y: 55, r: 3, hot: true },
-  { x: 57, y: 34, r: 1.5 },
-  { x: 65, y: 66, r: 2 },
-  { x: 72, y: 40, r: 2.5, hot: true },
-  { x: 81, y: 58, r: 1.5 },
-  { x: 89, y: 30, r: 2 },
-  { x: 94, y: 72, r: 1.5 },
+  { x: 6, y: 28, r: 2 },
+  { x: 12, y: 52, r: 1.5, hot: true },
+  { x: 16, y: 74, r: 2.5 },
+  { x: 28, y: 72, r: 1.5 },
+  { x: 38, y: 26, r: 2, hot: true },
+  { x: 50, y: 20, r: 3 },
+  { x: 62, y: 74, r: 1.5 },
+  { x: 72, y: 28, r: 2, hot: true },
+  { x: 86, y: 46, r: 2.5 },
+  { x: 92, y: 68, r: 1.5 },
+  { x: 94, y: 24, r: 2 },
+  { x: 44, y: 82, r: 1.5 },
 ];
 
 const EDGES: Array<[number, number]> = [
-  [0, 2],
-  [2, 4],
+  [0, 1],
+  [1, 2],
+  [2, 3],
+  [3, 11],
+  [0, 4],
   [4, 5],
   [5, 7],
   [7, 8],
-  [8, 10],
-  [1, 3],
-  [3, 5],
-  [5, 6],
-  [6, 8],
+  [8, 9],
+  [7, 10],
+  [3, 6],
+  [6, 9],
 ];
 
 export function StaticPoster() {

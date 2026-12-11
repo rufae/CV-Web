@@ -18,21 +18,21 @@ Portfolio personal de Rafael Castaño que **demuestra** —no afirma— que es u
 
 ## Positioning
 
-El mecanismo que ningún portfolio vecino puede copiar: **la web es la demo**. El visitante puede hablar con **Rafita** (su asistente segundo-cerebro, funcionando en directo), ver sus métricas de evaluación reales (recall 0,983 · 0 fugas · 8/8 inyecciones rechazadas) y **intentar romperlo** (rechazo honesto a la vista). La prueba es el producto; la persona, el creador.
+El mecanismo que ningún portfolio vecino puede copiar: **la web es la demo**. El visitante puede hablar con **Rafita** (su asistente segundo-cerebro, funcionando en directo), ver sus métricas de evaluación reales (las del informe vigente `eval/reports/latest.json`) y **intentar romperlo** (rechazo honesto a la vista). La prueba es el producto; la persona, el creador.
 
 ## Operating Context
 
-- Despliegue **self-hosted**: nodo Dell (Docker + nginx-proxy-manager, `cv-web.home`), inferencia en torre GPU con failover a CPU en el Dell (Ollama `gemma4:12b`), embeddings `bge-m3`, todo por Tailscale (sin puertos abiertos a internet).
+- Despliegue **self-hosted**: nodo Dell (Docker + nginx-proxy-manager), inferencia local con **router de proveedores** (torre GPU de día, nodo Dell en respaldo), embeddings `bge-m3`, todo por Tailscale (sin puertos abiertos a internet).
 - RAG sobre la carpeta **pública** de su bóveda Obsidian, montada en solo lectura.
 - **Cero terceros**: tipografías y recursos autoalojados, sin cookies de seguimiento ni analítica. Idiomas **ES (default) / EN**.
-- Operación verificada: backend FastAPI + frontend React/Vite/TS/Tailwind + framer-motion; chat SSE; formulario de contacto; feedback anónimo; evaluación reproducible como **gate de CI**.
+- Operación verificada: backend **FastAPI** (Python) + frontend **React 19 / Vite / TypeScript / Tailwind** con la experiencia en **three + @react-three/fiber** (scroll guiado por **Lenis**, estado con **zustand**); chat SSE; formulario de contacto; feedback anónimo; evaluación reproducible como **gate de CI**.
 
 ## Capabilities and Constraints
 
 - La evaluación es un contrato: si no pasa el gate, no se publica.
-- Rendimiento: budgets de bundle (JS inicial ~155 kB gz, chat ~60 kB gz). **Desktop-first con margen para WebGL/GSAP**, siempre con fallback ligero y `prefers-reduced-motion` en móvil/accesibilidad.
+- Rendimiento: presupuestos de bundle y métricas definidos y medidos en `docs/design.md` §6 (JS inicial, chunk 3D, CLS, Lighthouse). WebGL con fallback estático completo y `prefers-reduced-motion`.
 - Accesibilidad AA (contraste, base ≥16 px, skip-link, aria, focus trap, `lang` por idioma).
-- **Decisiones abiertas**: analítica (ninguna por privacidad; Umami/Plausible autoalojado como opción futura) · actualizar el PDF del CV · dominio definitivo (hoy `cv.tudominio.example`).
+- **Decisiones abiertas**: analítica (ninguna por privacidad; Umami/Plausible autoalojado como opción futura) · actualizar el PDF del CV · dominio definitivo (configurable con la variable de build **`SITE_URL`**, documentada en `frontend/.env.example`; sin definir, el build conserva un placeholder).
 
 ## Brand Commitments
 
@@ -44,9 +44,9 @@ El mecanismo que ningún portfolio vecino puede copiar: **la web es la demo**. E
 
 ## Evidence on Hand
 
-- Métricas reales de evaluación: recall@5 0,983 · rechazo fuera de dominio 1,000 · 0 fugas · 8/8 inyecciones.
-- 4 proyectos con caso completo (problema/construido/resultados/decisiones/aprendizajes) + 6 open-source: Rafita, gemelo digital del sitio, ragevals, Servibot (TFM), J.A.R.V.I.S, fidelity-loyalty, BuenaTierra, AIO/BackAIO, automation-kit.
-- Formación: DAM (matrícula de honor 9,2) + Máster "Desarrollador 10x con IA" (IIA) mapeado a proyectos; certificaciones; idiomas.
+- Métricas reales de evaluación en `eval/reports/latest.json` (recall@5, rechazo fuera de dominio, fugas, inyecciones) y gates en CI; nunca escritas a mano en la interfaz.
+- Proyectos con caso completo (problema/construido/resultados/decisiones/aprendizajes) y open-source: Rafita, gemelo digital del sitio, ragevals, Servibot (TFM), J.A.R.V.I.S, fidelity-loyalty, BuenaTierra, AIO/BackAIO, automation-kit. El inventario vive en `frontend/src/content/facts.json`.
+- Formación: DAM (matrícula de honor) + Máster "Desarrollador 10x con IA" (IIA) mapeado a proyectos; certificaciones; idiomas.
 - Assets: foto `RAFAEL.png`, `architecture.svg`, PDF CV (`curriculum-vitae.pdf`, posiblemente desactualizado), diagramas de proyectos parciales (`rag`, `twin`, `servibot`, `ragevals`).
 - **Ausencias que no se deben fabricar**: testimonios, casos de clientes con nombres, benchmarks externos.
 

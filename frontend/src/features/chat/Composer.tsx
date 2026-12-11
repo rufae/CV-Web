@@ -69,7 +69,7 @@ export function Composer({ disabled, streaming, onSend, onStop }: ComposerProps)
         )}
       </div>
       {text.length > 350 && (
-        <p className="mt-1 text-right text-xs text-muted-foreground">
+        <p className="mt-1 text-right font-mono text-xs text-muted-foreground">
           {text.length}/{MAX_MESSAGE_CHARS}
         </p>
       )}

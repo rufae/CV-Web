@@ -130,6 +130,7 @@ export interface Dictionary {
     latency: string;
     latencyNote: string;
     dataset: string;
+    thresholds: string;
     methodology: string;
     injection: string;
   };
@@ -158,7 +159,10 @@ export interface Dictionary {
     lead: string;
     architectureTitle: string;
     diagramAlt: string;
-    steps: [string, string, string, string];
+    /** Etiquetas cortas de los 4 nodos del pipeline 3D (la única explicación del flujo). */
+    pipelineNodes: { retrieval: string; guards: string; router: string; response: string };
+    /** Estado del router: UN único estado principal derivado de /api/status. */
+    router: { primary: string; secondary: string; serving: string; standby: string; offline: string };
     /** Especificaciones tecnicas de la arquitectura desplegada. */
     specs: string[];
     statusTitle: string;
@@ -303,6 +307,8 @@ export interface Dictionary {
     close: string;
     open: string;
     retry: string;
+    /** Aviso cuando el modelo tarda más de lo esperado (presupuesto 72 s). */
+    slow: string;
     limit: string;
     limitRetry: string;
     offline: string;
@@ -318,11 +324,16 @@ export interface Dictionary {
   };
   journey: {
     scene0: { title: string; lead: string };
+    scene0Eyebrow: string;
     scene1: { title: string; lead: string };
     scene2: { title: string; lead: string };
     scene3: { title: string; lead: string };
     scene4: { title: string; lead: string };
     scene5: { title: string; lead: string };
+    /** Nombres cortos de las 6 escenas (marcadores y progreso). */
+    sceneNames: [string, string, string, string, string, string];
+    /** Etiqueta del nav de marcadores de escena. */
+    scenesLabel: string;
     talk: string;
     viewSimple: string;
     viewFull: string;

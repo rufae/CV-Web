@@ -56,6 +56,7 @@ export const EN: Dictionary = {
     latency: 'p50 latency to first token',
     latencyNote: 'live measurement · no samples yet',
     dataset: 'dataset',
+    thresholds: 'gate thresholds',
     methodology: 'methodology',
     injection: 'prompt injection resistance',
   },
@@ -138,7 +139,7 @@ export const EN: Dictionary = {
         ],
         decisions: [
           'Multi-node Ollama: GPU tower with automatic CPU failover on the Dell node (own circuit breaker).',
-          'EmbeddingGemma-2 embeddings with role prefixes: MRR 0.579 vs 0.304 for bge-m3 over 64 real queries.',
+          'EmbeddingGemma-2 embeddings with role prefixes: better MRR than the bge-m3 baseline over 64 real queries.',
           'Model thinking disabled for tool-calling: with it on, gemma4:12b failed half of the calls.',
           'File-based secrets (Docker secrets), signed webhooks and fail-closed credential encryption.',
         ],
@@ -175,9 +176,9 @@ export const EN: Dictionary = {
           'Reproducible evaluation with a versioned dataset.',
         ],
         results: [
-          { value: '0.983', label: 'recall@5', source: 'evaluation report' },
-          { value: '1.000', label: 'out-of-domain refusal', source: 'evaluation report' },
-          { value: '0', label: 'private-data leaks', source: 'evaluation report' },
+          { value: '{{recall_at_k}}', label: 'recall@5', source: 'evaluation report' },
+          { value: '{{refusal_recall}}', label: 'out-of-domain refusal', source: 'evaluation report' },
+          { value: '{{leaks}}', label: 'private-data leaks', source: 'evaluation report' },
         ],
         decisions: [
           'The index only contains the public folder of the vault, mounted read-only.',
@@ -209,7 +210,7 @@ export const EN: Dictionary = {
         results: [
           { value: '171', label: 'tests', source: 'ragevals CI' },
           { value: 'MIT', label: 'license, pip install ragevals' },
-          { value: '0.983', label: 'recall@5 of the origin assistant', source: '49 golden cases' },
+          { value: '{{recall_at_k}}', label: 'recall@5 of the origin assistant', source: '{{cases}} golden cases' },
         ],
         decisions: [
           'Stack-agnostic: you provide the retriever or the traces (Langfuse / OpenTelemetry), ragevals measures them.',
@@ -262,7 +263,19 @@ export const EN: Dictionary = {
     architectureTitle: 'Architecture',
     diagramAlt:
       'Architecture diagram: FastAPI and Chroma on the HP node, Ollama on the GPU tower with failover to the Dell node plus Whisper for voice, all over Tailscale; the vault is mounted read-only',
-    steps: ['query', 'retrieval (bge-m3 + Chroma)', 'guardrails', 'LLM router (GPU → Dell)'],
+    pipelineNodes: {
+      retrieval: 'Retrieval',
+      guards: 'Guardrails',
+      router: 'Router',
+      response: 'Response',
+    },
+    router: {
+      primary: 'Primary · GPU tower',
+      secondary: 'Backup · Dell node',
+      serving: 'serving',
+      standby: 'standby',
+      offline: 'offline',
+    },
     specs: [
       '3 self-hosted nodes connected over Tailscale (no ports exposed to the internet)',
       'Local LLM gemma4:12b: GPU tower with CPU failover on the Dell node',
@@ -287,7 +300,7 @@ export const EN: Dictionary = {
       dell: 'Dell',
     },
     nodeStates: {
-      up: 'up',
+      up: 'online',
       degraded: 'degraded',
       down: 'down',
     },
@@ -478,7 +491,7 @@ export const EN: Dictionary = {
       'Flutter and Docker (OpenWebinars)',
     ],
     languagesTitle: 'Languages',
-    languages: ['Native Spanish', 'Technical English'],
+    languages: ['Native Spanish', 'Technical English (upper B2)', 'Basic French (A2)'],
   },
   stack: {
     eyebrow: 'STACK',
@@ -664,6 +677,7 @@ export const EN: Dictionary = {
     close: 'Close assistant',
     open: 'Open assistant',
     retry: 'Retry',
+    slow: 'The model is still thinking (over 72 s). You can retry whenever you want.',
     limit: 'You have reached the message limit.',
     limitRetry: 'Try again in {seconds} s',
     offline: 'The assistant is unavailable right now; it reconnects by itself in a few seconds.',
@@ -679,14 +693,17 @@ export const EN: Dictionary = {
   },
   journey: {
     scene0: { title: 'Rafael Castaño', lead: 'Software engineer · Applied AI' },
+    scene0Eyebrow: 'Sevilla · Software & AI',
     scene1: { title: 'Projects', lead: 'Four AI systems, from idea to production' },
     scene2: {
       title: 'AI Lab',
-      lead: "A query's journey: retrieval → guardrails → router → answer",
+      lead: "One query's journey, step by step",
     },
     scene3: { title: 'Path', lead: 'From DAM to applied-AI engineer' },
     scene4: { title: 'Stack', lead: 'Distance from the core = level of evidence' },
     scene5: { title: 'Contact', lead: 'Write me or follow me' },
+    sceneNames: ['Home', 'Projects', 'AI Lab', 'Path', 'Stack', 'Contact'],
+    scenesLabel: 'Journey scenes',
     talk: 'Talk to Rafita',
     viewSimple: 'View simple version',
     viewFull: 'View full experience',

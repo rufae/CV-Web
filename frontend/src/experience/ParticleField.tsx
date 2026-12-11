@@ -56,22 +56,25 @@ function buildCloud(count: number) {
   return { positions, aCluster, aActive, aSeed };
 }
 
-/** Nube de embeddings: `THREE.Points` con material propio (shader). */
+/** Nube de embeddings: `THREE.Points` con material propio (shader).
+ *
+ *  La geometría se construye UNA vez con el máximo de puntos y el tier decide
+ *  cuántos se dibujan (`setDrawRange`): degradar de calidad por FPS bajos no
+ *  debe reconstruir la nube (costaba cientos de ms en cada bajada). */
 export function ParticleField() {
   const quality = useExperience((state) => state.quality);
   const sources = useExperience((state) => state.sources);
-  const count = TIERS[quality].points;
   const dpr = useThree((state) => state.viewport.dpr);
 
   const geometry = useMemo(() => {
-    const { positions, aCluster, aActive, aSeed } = buildCloud(count);
+    const { positions, aCluster, aActive, aSeed } = buildCloud(TIERS.high.points);
     const geo = new THREE.BufferGeometry();
     geo.setAttribute('position', new THREE.BufferAttribute(positions, 3));
     geo.setAttribute('aCluster', new THREE.BufferAttribute(aCluster, 1));
     geo.setAttribute('aActive', new THREE.BufferAttribute(aActive, 1));
     geo.setAttribute('aSeed', new THREE.BufferAttribute(aSeed, 1));
     return geo;
-  }, [count]);
+  }, []);
 
   const material = useMemo(
     () =>
@@ -80,8 +83,8 @@ export function ParticleField() {
         fragmentShader: cloudFragment,
         uniforms: {
           uTime: { value: 0 },
-          uQuality: { value: quality === 'high' ? 1 : quality === 'medium' ? 0.85 : 0.7 },
-          uPixelRatio: { value: Math.min(2, dpr) },
+          uQuality: { value: 1 },
+          uPixelRatio: { value: 2 },
           // Valores en espacio de salida (setRGB evita la conversión hex sRGB->lineal):
           // dim muy tenue (<1.0) y un cian claro SOLO para el ~5% destacado.
           uColorDim: { value: new THREE.Color().setRGB(0.2, 0.26, 0.4) },
@@ -91,8 +94,20 @@ export function ParticleField() {
         depthWrite: false,
         blending: THREE.AdditiveBlending,
       }),
-    [quality, dpr],
+    [],
   );
+
+  // El tier de calidad ajusta uniforms y puntos visibles SIN reconstruir.
+  useEffect(() => {
+    geometry.setDrawRange(0, TIERS[quality].points);
+    material.uniforms.uQuality.value = quality === 'high' ? 1 : quality === 'medium' ? 0.85 : 0.7;
+    material.uniforms.uPixelRatio.value = Math.min(2, dpr);
+  }, [geometry, material, quality, dpr]);
+
+  // Sin fugas: la geometría y el material son míos (no declarativos), así que
+  // los dispongo al desmontar o al recrearse por cambio de tier.
+  useEffect(() => () => geometry.dispose(), [geometry]);
+  useEffect(() => () => material.dispose(), [material]);
 
   useFrame((state) => {
     material.uniforms.uTime.value = state.clock.elapsedTime;

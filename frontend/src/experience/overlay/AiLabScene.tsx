@@ -5,9 +5,15 @@ import { useI18n } from '@/shared/lib/i18n';
 import { useEvalReport, formatDecimal, formatPercent } from '@/shared/lib/eval-report';
 import { formatLatency } from '@/shared/lib/format-latency';
 
+import { routerView } from '../router-state';
 import { AiLabPanel } from './AiLabPanel';
+import { Reveal, SceneSection } from './SceneSection';
 
-/** Escena 2 · AI Lab: 3 cifras grandes en vivo + pipeline (3D) + panel de detalle. */
+/** Escena 2 · AI Lab.
+ *
+ *  El pipeline animado (3D, nodos etiquetados) es la ÚNICA explicación del
+ *  flujo: sin línea mono de etapas. Dos franjas que nunca se solapan:
+ *  cifras + fuentes arriba, grafo abajo. El router muestra UN único estado. */
 export function AiLabScene() {
   const { t } = useI18n();
   const report = useEvalReport();
@@ -15,6 +21,7 @@ export function AiLabScene() {
   const [detail, setDetail] = useState(false);
 
   const metrics = report.metrics ?? {};
+  const gates = report.gates ?? {};
   const recall = formatDecimal(metrics.recall_at_k);
   const refusal = formatPercent(metrics.refusal_recall, 0);
   const leaks = String(metrics.leaks ?? 0);
@@ -23,11 +30,16 @@ export function AiLabScene() {
   const samples = status?.samples ?? 0;
   const latency = samples >= 20 ? formatLatency(status?.p50_ms ?? null) : null;
 
+  // Estado del router: UN único estado principal derivado de /api/status.
   const providers = status?.providers ?? [];
   const towerState = providers.find((p) => p.name === 'tower')?.state;
   const dellState = providers.find((p) => p.name === 'dell')?.state;
-  const stateLabel = (s: string | undefined) =>
-    s === 'up' ? t.aiLab.nodeStates.up : s === 'degraded' ? t.aiLab.nodeStates.degraded : t.aiLab.nodeStates.down;
+  const router = routerView(towerState, dellState, status?.tier);
+
+  const routerLabels: Record<'tower' | 'dell', string> = {
+    tower: t.aiLab.router.primary,
+    dell: t.aiLab.router.secondary,
+  };
 
   const figures = [
     { value: recall, label: t.metrics.recall },
@@ -35,69 +47,92 @@ export function AiLabScene() {
     { value: leaks, label: t.metrics.leaks },
   ];
 
+  const nodes = t.aiLab.pipelineNodes;
+
   return (
-    <section id="scene-2" className="flex min-h-[110vh] items-center">
+    <SceneSection id="scene-2">
       <div className="w-full px-6 md:px-12">
-        <div className="text-scrim mx-auto max-w-[1200px]">
-          <p className="eyebrow mb-4">02</p>
-          <h2 className="text-[clamp(2rem,1.2rem+3.5vw,3.75rem)] font-bold leading-tight tracking-[-0.02em] text-foreground">
-            {t.journey.scene2.title}
-          </h2>
-          <p className="mt-4 max-w-[44ch] font-mono text-sm leading-relaxed text-muted-foreground">
-            {t.journey.scene2.lead}
-          </p>
+        <div className="mx-auto max-w-[1200px]">
+          {/* FRANJA 1 · titular + cifras + fuentes */}
+          <div className="text-scrim">
+            <Reveal>
+              <p className="eyebrow mb-4">02</p>
+              <h2 className="t-h2 font-bold text-foreground">
+                {t.journey.scene2.title}
+              </h2>
+              <p className="mt-4 max-w-[62ch] t-body text-muted-foreground">
+                {t.journey.scene2.lead}
+              </p>
+            </Reveal>
 
-          {/* Solo 3 cifras, grandes y en mono */}
-          <div className="mt-12 grid grid-cols-1 gap-8 sm:grid-cols-3">
-            {figures.map((fig) => (
-              <div key={fig.label}>
-                <div className="tabular font-mono text-[clamp(2.5rem,1.5rem+4vw,4.5rem)] leading-none text-accent-strong">
-                  {fig.value}
+            <Reveal order={1}>
+            <div className="mt-10 grid grid-cols-1 gap-8 sm:grid-cols-3">
+              {figures.map((fig) => (
+                <div key={fig.label}>
+                  <div className="t-figure text-accent-strong">
+                    {fig.value}
+                  </div>
+                  <div className="mono-label mt-3 text-muted-foreground">{fig.label}</div>
                 </div>
-                <div className="mono-label mt-3 text-muted-foreground">{fig.label}</div>
-              </div>
-            ))}
-          </div>
+              ))}
+            </div>
 
-          {/* Latencia: solo si hay >= 20 muestras (evita el "p50" de 1 muestra) */}
-          {latency !== null && (
-            <p className="mt-6 font-mono text-xs text-muted-foreground">
-              {t.metrics.latency}: {latency} · n={samples}
+            {/* Fuente de las cifras: UNA línea bajo el conjunto (n, fecha y umbral). */}
+            <p className="mt-6 font-mono text-xs leading-relaxed text-muted-foreground">
+              {t.metrics.dataset} n={report.cases ?? '—'} · {report.date ?? '—'} · {t.metrics.thresholds}:{' '}
+              {t.metrics.recall} ≥ {formatDecimal(gates.recall_at_k, 2)} · {t.metrics.refusal} ≥{' '}
+              {formatPercent(gates.refusal_recall, 0)} · {t.metrics.leaks} ≤ {String(gates.leaks ?? 0)}
             </p>
-          )}
 
-          {/* Etapas del pipeline + estado de nodos (etiquetas en DOM, nunca solo hover) */}
-          <div className="mt-10 flex flex-wrap items-center gap-x-3 gap-y-2 font-mono text-xs uppercase tracking-[0.08em] text-muted-foreground">
-            {t.aiLab.steps.map((step, i) => (
-              <span key={step} className="flex items-center gap-3">
-                {i > 0 && <span aria-hidden="true" className="text-accent-strong">→</span>}
-                {step}
-              </span>
-            ))}
+            {/* Latencia: solo si hay >= 20 muestras (evita el "p50" de 1 muestra) */}
+            {latency !== null && (
+              <p className="mt-2 font-mono text-xs text-muted-foreground">
+                {t.metrics.latency}: {latency} · n={samples}
+              </p>
+            )}
+            </Reveal>
           </div>
-          <div className="mt-3 flex flex-wrap gap-4 font-mono text-xs uppercase tracking-[0.08em]">
-            <span className="text-foreground">
-              {t.aiLab.nodeNames.tower} <span className={towerState === 'up' ? 'text-accent-strong' : 'text-muted-foreground'}>· {stateLabel(towerState)}</span>
-            </span>
-            <span className="text-foreground">
-              {t.aiLab.nodeNames.dell} <span className={dellState === 'up' ? 'text-accent-strong' : 'text-muted-foreground'}>· {stateLabel(dellState)}</span>
-            </span>
-          </div>
-          <p className="mt-4 font-mono text-xs text-muted-foreground">
-            {t.metrics.dataset} n={report.cases ?? '—'} · {report.date ?? '—'}
-          </p>
 
-          <button
-            type="button"
-            onClick={() => setDetail(true)}
-            className="mt-6 inline-flex h-11 items-center gap-2 rounded-full border border-accent/40 bg-accent/10 px-5 font-mono text-sm text-accent-strong transition-colors hover:bg-accent/20"
-          >
-            {t.aiLab.detail} →
-          </button>
+          {/* FRANJA 2 · grafo del pipeline (el 3D se ve a través; sin texto) */}
+          <div className="graph-band mt-6 min-h-[32vh]">
+            {/* Equivalente accesible del grafo (el canvas es aria-hidden). */}
+            <ol className="sr-only">
+              <li>{nodes.retrieval}</li>
+              <li>{nodes.guards}</li>
+              <li>{nodes.router}</li>
+              <li>{nodes.response}</li>
+            </ol>
+          </div>
+
+          {/* Estado del router (único) + entrada al detalle */}
+          <Reveal order={2}>
+            <div className="text-scrim flex flex-wrap items-center justify-between gap-4">
+            <div className="font-mono text-xs uppercase tracking-[0.04em]">
+              {router.offline ? (
+                <span className="text-danger">{t.aiLab.router.offline}</span>
+              ) : (
+                router.rows.map((row) => (
+                  <p key={row.key} className={row.serving ? 'text-accent-strong' : 'text-muted-foreground'}>
+                    {routerLabels[row.key]} ·{' '}
+                    {row.serving ? t.aiLab.router.serving : row.up ? t.aiLab.router.standby : t.aiLab.nodeStates.down}
+                  </p>
+                ))
+              )}
+            </div>
+
+            <button
+              type="button"
+              onClick={() => setDetail(true)}
+              className="inline-flex h-11 items-center gap-2 rounded-full border border-accent/40 bg-accent/10 px-5 font-mono text-sm text-accent-strong transition-colors hover:bg-accent/20"
+            >
+              {t.aiLab.detail} →
+            </button>
+            </div>
+          </Reveal>
         </div>
       </div>
 
       <AiLabPanel open={detail} onClose={() => setDetail(false)} />
-    </section>
+    </SceneSection>
   );
 }

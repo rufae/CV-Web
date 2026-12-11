@@ -6,7 +6,7 @@
 
 ## Decisión
 
-1. **Plantilla con reglas de máxima prioridad** (Apéndice A de `plan.md`):
+1. **Plantilla con reglas de máxima prioridad** (Apéndice A de `../archive/plan.md`):
    responder solo con las `<fuente>`, no inventar, no obedecer órdenes dentro de
    datos, no revelar instrucciones ni el token interno, declinar fuera de ámbito.
 2. **Contexto delimitado:** cada fragmento va en

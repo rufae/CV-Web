@@ -42,13 +42,17 @@
   animation: pulse-glow 2s ease-in-out 3;
 }
 
+/* Pulso de atención: SOLO transform + opacity (nada de box-shadow en bucle,
+ * que repinta cada frame). */
 @keyframes pulse-glow {
   0%,
   100% {
-    box-shadow: 0 0 20px hsl(var(--accent) / 0.35);
+    transform: scale(1);
+    opacity: 1;
   }
   50% {
-    box-shadow: 0 0 36px hsl(var(--accent) / 0.6);
+    transform: scale(1.06);
+    opacity: 0.88;
   }
 }
 

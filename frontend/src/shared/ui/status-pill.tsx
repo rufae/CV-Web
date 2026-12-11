@@ -22,7 +22,7 @@ export function StatusPill({ tone, label, detail, pulse, className }: StatusPill
   return (
     <span
       className={cn(
-        'inline-flex items-center gap-2 rounded-full border border-border bg-surface px-3 py-1 text-[0.8125rem] font-medium text-foreground',
+        'inline-flex items-center gap-2 rounded-full border border-border bg-surface px-3 py-1 text-sm font-medium text-foreground',
         className,
       )}
     >

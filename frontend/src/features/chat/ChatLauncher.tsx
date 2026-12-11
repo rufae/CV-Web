@@ -4,6 +4,8 @@ import { MessageCircle, X } from 'lucide-react';
 import { Button } from '@/shared/ui/button';
 import { useI18n } from '@/shared/lib/i18n';
 
+import { useExperience } from '@/experience/store';
+
 interface ChatLauncherProps {
   open: boolean;
   onToggle: () => void;
@@ -13,6 +15,7 @@ const TEASER_KEY = 'cvweb.chat.teaser';
 
 export function ChatLauncher({ open, onToggle }: ChatLauncherProps) {
   const { t } = useI18n();
+  const scene = useExperience((state) => state.scene);
   const [teaser, setTeaser] = useState(false);
 
   useEffect(() => {
@@ -35,16 +38,20 @@ export function ChatLauncher({ open, onToggle }: ChatLauncherProps) {
     }
   };
 
+  // El teaser solo se muestra al llegar (escena 0) para no tapar contenido de
+  // las escenas con botones a la derecha; se descarta con la X o al hablar.
+  const showTeaser = teaser && !open && scene === 0;
+
   return (
     <div className="fixed bottom-6 right-6 z-50 flex flex-col items-end gap-3">
-      {teaser && !open && (
-        <div className="flex max-w-[240px] items-start gap-2 rounded-xl border border-border bg-surface p-3 text-sm shadow-elevated">
+      {showTeaser && (
+        <div className="flex max-w-[240px] items-start gap-2 rounded-xl border border-border bg-surface p-3 t-body-sm shadow-elevated">
           <p className="text-foreground">{t.chat.teaser}</p>
           <button
             type="button"
             onClick={dismissTeaser}
             aria-label={t.chat.close}
-            className="shrink-0 text-muted-foreground hover:text-foreground"
+            className="inline-flex size-11 shrink-0 items-center justify-center text-muted-foreground hover:text-foreground"
           >
             <X className="h-4 w-4" />
           </button>

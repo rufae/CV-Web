@@ -1,0 +1,209 @@
+import axe from 'axe-core';
+import { expect, test, type Page } from '@playwright/test';
+
+/**
+ * Verificación obligatoria de la experiencia (Bloque 8).
+ *
+ * Estos tests FALLAN si:
+ *  · hay texto visible por debajo de 12 px,
+ *  · el contraste del H1 baja de 7:1 sobre el fondo real (con la nube detrás),
+ *  · la luminancia media del canvas sube de 0,12 en modo oscuro,
+ *  · una etiqueta/nodo del pipeline se cruza con las cifras de la escena 2,
+ *  · la escena activa no es la sección centrada,
+ *  · se pide un dominio externo (cero terceros).
+ */
+
+const SIZES = [
+  { width: 1920, height: 1080 },
+  { width: 1440, height: 900 },
+  { width: 768, height: 1024 },
+  { width: 390, height: 844 },
+];
+
+function scrollToScene(page: Page, index: number) {
+  return page.evaluate((idx) => {
+    const el = document.getElementById(`scene-${idx}`);
+    if (el === null) return;
+    const r = el.getBoundingClientRect();
+    window.scrollTo(0, r.top + window.scrollY + r.height / 2 - window.innerHeight / 2);
+  }, index);
+}
+
+/** Muestrea una captura en el navegador y devuelve métricas de píxeles. */
+async function sampleScreenshot(
+  page: Page,
+  clip: { x: number; y: number; width: number; height: number },
+  fn: string,
+): Promise<number> {
+  const shot = await page.screenshot({ clip });
+  return page.evaluate(
+    ({ b64, fnSource }) =>
+      new Promise<number>((resolve) => {
+        const img = new Image();
+        img.onload = () => {
+          const c = document.createElement('canvas');
+          c.width = img.width;
+          c.height = img.height;
+          const ctx = c.getContext('2d')!;
+          ctx.drawImage(img, 0, 0);
+          const data = ctx.getImageData(0, 0, c.width, c.height).data;
+          const fn = new Function('data', 'width', 'height', `return (${fnSource})(data, width, height)`);
+          resolve(fn(data, c.width, c.height));
+        };
+        img.src = 'data:image/png;base64,' + b64;
+      }),
+    { b64: shot.toString('base64'), fnSource: fn },
+  );
+}
+
+test.describe('experiencia: verificación de presupuestos visuales', () => {
+  test('cero peticiones a dominios externos', async ({ page }) => {
+    const external: string[] = [];
+    page.on('request', (request) => {
+      const url = new URL(request.url());
+      if (!['localhost', '127.0.0.1', ''].includes(url.hostname) && url.protocol !== 'data:') {
+        external.push(request.url());
+      }
+    });
+    await page.goto('/');
+    await page.waitForTimeout(5500);
+    expect(external).toEqual([]);
+  });
+
+  test('ningún texto visible por debajo de 12 px', async ({ page }) => {
+    for (const size of SIZES) {
+      await page.setViewportSize(size);
+      await page.goto('/');
+      await page.waitForTimeout(3500);
+      const small = await page.evaluate(() => {
+        const bad: string[] = [];
+        const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+        let node = walker.nextNode();
+        while (node !== null) {
+          const parent = node.parentElement;
+          const text = (node.textContent ?? '').trim();
+          if (parent !== null && text !== '' && parent.offsetParent !== null && !parent.closest('.sr-only')) {
+            const px = Number.parseFloat(getComputedStyle(parent).fontSize);
+            if (px < 12) bad.push(`${text.slice(0, 24)} → ${px}px`);
+          }
+          node = walker.nextNode();
+        }
+        return bad;
+      });
+      expect(small, `textos <12px en ${size.width}x${size.height}`).toEqual([]);
+    }
+  });
+
+  test('la escena activa es siempre la sección centrada', async ({ page }) => {
+    await page.goto('/');
+    await page.waitForTimeout(4500);
+    for (let i = 0; i < 6; i++) {
+      await scrollToScene(page, i);
+      await page.waitForTimeout(700);
+      const reported = await page.evaluate(() => Number(document.documentElement.dataset.scene ?? -1));
+      expect(reported, `escena activa al centrar scene-${i}`).toBe(i);
+    }
+  });
+
+  test('las etiquetas del pipeline no se cruzan con las cifras', async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.goto('/');
+    await page.waitForTimeout(5500);
+    await scrollToScene(page, 2);
+    await page.waitForTimeout(2500);
+    const overlaps = await page.evaluate(() => {
+      const boxes = (selector: string) =>
+        Array.from(document.querySelectorAll<HTMLElement>(selector)).map((el) => el.getBoundingClientRect());
+      const intersects = (a: DOMRect, b: DOMRect) =>
+        a.left < b.right && a.right > b.left && a.top < b.bottom && a.bottom > b.top;
+      const numbers = boxes('#scene-2 .t-figure');
+      const labels = boxes('.world-label');
+      const sources = boxes('#scene-2 .text-scrim p');
+      const bad: string[] = [];
+      for (const label of labels) {
+        for (const number of [...numbers, ...sources]) {
+          if (intersects(label, number)) bad.push(`etiqueta ${Math.round(label.x)},${Math.round(label.y)}`);
+        }
+      }
+      return bad;
+    });
+    expect(overlaps).toEqual([]);
+  });
+
+  test('contraste del H1 ≥ 7:1 sobre el fondo real', async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.goto('/');
+    await page.waitForTimeout(5500);
+    const shot = await page.screenshot();
+    const ratio = await page.evaluate(
+      (b64) =>
+        new Promise<number>((resolve) => {
+          const el = document.querySelector('h1')!;
+          const rect = el.getBoundingClientRect();
+          const img = new Image();
+          img.onload = () => {
+            const c = document.createElement('canvas');
+            c.width = img.width;
+            c.height = img.height;
+            const ctx = c.getContext('2d')!;
+            ctx.drawImage(img, 0, 0);
+            const data = ctx.getImageData(rect.left, rect.top, rect.width, rect.height).data;
+            const lum: number[] = [];
+            for (let i = 0; i < data.length; i += 4) {
+              lum.push(0.2126 * data[i] + 0.7152 * data[i + 1] + 0.0722 * data[i + 2]);
+            }
+            lum.sort((a, b) => a - b);
+            const bg = lum[Math.floor(lum.length * 0.15)]; // fondo real (glifos aparte)
+            const rgb = /rgb\((\d+), ?(\d+), ?(\d+)\)/.exec(getComputedStyle(el).color)!;
+            const lin = (v: number) => {
+              const s = v / 255;
+              return s <= 0.03928 ? s / 12.92 : ((s + 0.055) / 1.055) ** 2.4;
+            };
+            const fgLum = 0.2126 * lin(+rgb[1]) + 0.7152 * lin(+rgb[2]) + 0.0722 * lin(+rgb[3]);
+            const bgLum = lin(bg);
+            resolve((Math.max(fgLum, bgLum) + 0.05) / (Math.min(fgLum, bgLum) + 0.05));
+          };
+          img.src = 'data:image/png;base64,' + b64;
+        }),
+      shot.toString('base64'),
+    );
+    expect(ratio).toBeGreaterThanOrEqual(7);
+  });
+
+  test('axe-core: sin violaciones críticas ni serias', async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.goto('/');
+    await page.waitForTimeout(5000);
+    await page.addScriptTag({ content: axe.source });
+    const violations = await page.evaluate(async () => {
+      // @ts-expect-error axe se inyecta arriba
+      const results = await window.axe.run(document, {
+        resultTypes: ['violations'],
+      });
+      return results.violations
+        .filter((v: { impact: string }) => v.impact === 'critical' || v.impact === 'serious')
+        .map((v: { id: string; impact: string; nodes: unknown[] }) => `${v.impact}:${v.id}×${v.nodes.length}`);
+    });
+    expect(violations).toEqual([]);
+  });
+
+  test('la luminancia media del canvas no supera 0,12 en oscuro', async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.goto('/');
+    await page.waitForTimeout(5500);
+    const luminance = await sampleScreenshot(
+      page,
+      { x: 0, y: 0, width: 1440, height: 900 },
+      `function (data) {
+        let sum = 0;
+        let n = 0;
+        for (let i = 0; i < data.length; i += 4) {
+          sum += (0.2126 * data[i] + 0.7152 * data[i + 1] + 0.0722 * data[i + 2]) / 255;
+          n++;
+        }
+        return sum / n;
+      }`,
+    );
+    expect(luminance).toBeLessThanOrEqual(0.12);
+  });
+});
