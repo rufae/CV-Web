@@ -17,6 +17,8 @@ export interface CaseStudy {
   id: string;
   type: string;
   title: string;
+  /** Nombre corto visible en la constelación (el título largo va al panel). */
+  short: string;
   problem: string;
   built: string[];
   results: CaseResult[];

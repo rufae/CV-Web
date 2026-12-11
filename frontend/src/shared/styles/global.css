@@ -117,31 +117,29 @@ body {
   transition-delay: 0.24s;
 }
 
-/* ---------- Constelación de proyectos (escena 1) ---------- */
+/* ---------- Constelación de proyectos (escena 1) ----------
+ * Los vértices viven en VERTICES (ProjectsScene): las líneas del hilo y los
+ * marcadores se derivan de ellos. El anillo de 44 px se centra EXACTAMENTE en
+ * el vértice (translate -22 px = radio del anillo). */
 .const-band {
   position: relative;
-  min-height: 380px;
+  min-height: 420px;
+  height: 100%;
 }
 
 .const-node {
   position: absolute;
-  transform: translate(-50%, -50%);
+  transform: translate(-50%, -22px);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
 }
-
-.const-node-0 { left: 14%; top: 62%; }
-.const-node-1 { left: 38%; top: 24%; }
-.const-node-2 { left: 63%; top: 60%; }
-.const-node-3 { left: 88%; top: 28%; }
 
 @media (max-width: 640px) {
   .const-band {
-    min-height: 460px;
+    min-height: 520px;
   }
-
-  .const-node-0 { left: 22%; top: 82%; }
-  .const-node-1 { left: 42%; top: 56%; }
-  .const-node-2 { left: 62%; top: 30%; }
-  .const-node-3 { left: 78%; top: 62%; }
 }
 
 /* Etiqueta central de la constelación (SVG). Como clase y no como atributo

@@ -121,6 +121,7 @@ export const EN: Dictionary = {
     items: [
       {
         id: 'rafita',
+        short: 'Rafita',
         type: 'AI / RAG',
         title: 'Rafita — local, private personal assistant',
         problem:
@@ -164,6 +165,7 @@ export const EN: Dictionary = {
       },
       {
         id: 'twin',
+        short: 'Digital twin',
         type: 'AI / RAG',
         title: 'Digital twin of this site — Rafita with privacy layers',
         problem:
@@ -196,6 +198,7 @@ export const EN: Dictionary = {
       },
       {
         id: 'ragevals',
+        short: 'ragevals',
         type: 'Open source / Evaluation',
         title: 'ragevals — measure whether your RAG (or agent) actually works',
         problem:
@@ -226,6 +229,7 @@ export const EN: Dictionary = {
       },
       {
         id: 'servibot',
+        short: 'Servibot',
         type: 'AI / Agents · Thesis',
         title: 'Servibot — autonomous multimodal agent (master’s capstone)',
         problem:

@@ -170,6 +170,40 @@ test.describe('experiencia: verificación de presupuestos visuales', () => {
     expect(ratio).toBeGreaterThanOrEqual(7);
   });
 
+  test('la constelación: marcador DOM y vértice del hilo a < 4 px', async ({ page }) => {
+    for (const size of SIZES) {
+      await page.setViewportSize(size);
+      await page.goto('/');
+      await page.waitForTimeout(4000);
+      await page.evaluate(() => {
+        const el = document.getElementById('scene-1');
+        const r = el.getBoundingClientRect();
+        window.scrollTo({ top: r.top + window.scrollY + r.height / 2 - window.innerHeight / 2, behavior: 'instant' });
+      });
+      await page.waitForTimeout(1200); // el reveal termina su entrada
+      const distances = await page.evaluate(() => {
+        const band = document.querySelector('.const-band');
+        if (band === null) return [-1];
+        const vertices = JSON.parse(band.getAttribute('data-vertices') ?? '[]') as number[][];
+        const bandRect = band.getBoundingClientRect();
+        const rings = Array.from(document.querySelectorAll('.const-node .node-ring'));
+        return rings.map((ring, i) => {
+          const r = ring.getBoundingClientRect();
+          const cx = r.left + r.width / 2;
+          const cy = r.top + r.height / 2;
+          const vx = bandRect.left + (vertices[i]?.[0] ?? 0) / 100 * bandRect.width;
+          const vy = bandRect.top + (vertices[i]?.[1] ?? 0) / 100 * bandRect.height;
+          return Math.round(Math.hypot(cx - vx, cy - vy) * 10) / 10;
+        });
+      });
+      expect(distances.length, `nodos en ${size.width}x${size.height}`).toBe(4);
+      expect(
+        distances.filter((d) => d >= 4),
+        `desalineación en ${size.width}x${size.height} (px)`,
+      ).toEqual([]);
+    }
+  });
+
   test('axe-core: sin violaciones críticas ni serias', async ({ page }) => {
     await page.setViewportSize({ width: 1440, height: 900 });
     await page.goto('/');
