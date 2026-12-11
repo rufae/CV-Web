@@ -7,13 +7,25 @@ import * as THREE from 'three';
  * mismo vector y no pueden desalinearse (origen único de coordenadas).
  */
 
-/** Ajuste del grafo en pantallas estrechas (misma fórmula para todos). */
+/** Ajuste del grafo en pantallas estrechas (misma fórmula para todos).
+ *  En móvil se comprime un 15 % más para que las etiquetas respeten
+ *  márgenes laterales ≥ 16 px. */
 export function layoutFit(width: number, height: number): number {
-  return Math.min(1, Math.max(0.3, width / height / 1.6));
+  const base = Math.min(1, Math.max(0.3, width / height / 1.6));
+  return base * (width < 640 ? 0.85 : 1);
 }
 
 // ---------- Escena 2 · pipeline ----------
-export const PIPELINE_GROUP: [number, number, number] = [0, -1.4, -10.3];
+export const PIPELINE_Z = -10.3;
+const PIPELINE_Y_DESKTOP = -1.4;
+/** En móvil el grafo baja para que ninguna etiqueta pise la línea de dataset
+ *  (medido: las etiquetas de fila 1 quedaban en 478 px y el texto en 488). */
+const PIPELINE_Y_NARROW = -2.0;
+
+export function pipelineGroupY(width: number): number {
+  return width < 640 ? PIPELINE_Y_NARROW : PIPELINE_Y_DESKTOP;
+}
+
 export const STAGE_X = [-4.2, -1.4, 1.4, 4.2];
 export const ROUTER_X = STAGE_X[2];
 export const GPU_OFFSET: [number, number] = [0.4, -1.4];
@@ -22,16 +34,16 @@ export const DELL_OFFSET: [number, number] = [2.4, -1.4];
 export const PIPELINE_WINDOW: [number, number] = [0.27, 0.53];
 
 /** Posición MUNDO de un nodo del pipeline (aplica el ajuste de pantalla). */
-export function stageWorld(x: number, fit: number): [number, number, number] {
-  return [PIPELINE_GROUP[0] + x * fit, PIPELINE_GROUP[1], PIPELINE_GROUP[2]];
+export function stageWorld(x: number, fit: number, groupY: number): [number, number, number] {
+  return [x * fit, groupY, PIPELINE_Z];
 }
 
-export function gpuWorld(fit: number): [number, number, number] {
-  return [PIPELINE_GROUP[0] + GPU_OFFSET[0] * fit, PIPELINE_GROUP[1] + GPU_OFFSET[1], PIPELINE_GROUP[2]];
+export function gpuWorld(fit: number, groupY: number): [number, number, number] {
+  return [GPU_OFFSET[0] * fit, groupY + GPU_OFFSET[1], PIPELINE_Z];
 }
 
-export function dellWorld(fit: number): [number, number, number] {
-  return [PIPELINE_GROUP[0] + DELL_OFFSET[0] * fit, PIPELINE_GROUP[1] + DELL_OFFSET[1], PIPELINE_GROUP[2]];
+export function dellWorld(fit: number, groupY: number): [number, number, number] {
+  return [DELL_OFFSET[0] * fit, groupY + DELL_OFFSET[1], PIPELINE_Z];
 }
 
 // ---------- Escena 3 · trayectoria ----------
@@ -65,8 +77,8 @@ export interface QueryKeyframe {
  * los grafos; `branch` decide la bifurcación en el router según qué nodo
  * atendió la última petición (`/api/status`).
  */
-export function queryPath(fit: number, branch: 'gpu' | 'cpu'): QueryKeyframe[] {
-  const branchPos = branch === 'gpu' ? gpuWorld(fit) : dellWorld(fit);
+export function queryPath(fit: number, groupY: number, branch: 'gpu' | 'cpu'): QueryKeyframe[] {
+  const branchPos = branch === 'gpu' ? gpuWorld(fit, groupY) : dellWorld(fit, groupY);
   return [
     // Escena 0: nace junto al CTA y respira (lejos de la cámara: sutil).
     { at: 0.0, p: [1.25, -0.78, 9] },
@@ -75,9 +87,9 @@ export function queryPath(fit: number, branch: 'gpu' | 'cpu'): QueryKeyframe[] {
     { at: 0.2, p: [-1.7, 0.55, -1.0] },
     { at: 0.3, p: [1.7, -0.55, -1.8] },
     // Escena 2: recorre los cuatro nodos y se bifurca en el router.
-    { at: 0.34, p: stageWorld(STAGE_X[0], fit) },
-    { at: 0.38, p: stageWorld(STAGE_X[1], fit) },
-    { at: 0.42, p: stageWorld(ROUTER_X, fit) },
+    { at: 0.34, p: stageWorld(STAGE_X[0], fit, groupY) },
+    { at: 0.38, p: stageWorld(STAGE_X[1], fit, groupY) },
+    { at: 0.42, p: stageWorld(ROUTER_X, fit, groupY) },
     { at: 0.47, p: branchPos },
     // Escena 3: sigue el hilo de trayectoria.
     { at: 0.55, p: trajectoryWorld(0, fit) },

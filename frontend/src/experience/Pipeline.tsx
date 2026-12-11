@@ -9,13 +9,15 @@ import { useWindowFade } from './fade';
 import {
   DELL_OFFSET,
   GPU_OFFSET,
-  PIPELINE_GROUP,
   PIPELINE_WINDOW,
+  PIPELINE_Z,
   ROUTER_X,
   STAGE_X,
   layoutFit,
+  pipelineGroupY,
 } from './layout';
 import { query } from './query-state';
+import { nodeCoreTexture, nodeHaloTexture } from './sprites';
 import { WorldLabels, type WorldLabelSpec } from './WorldLabels';
 
 const CYAN = new THREE.Color('#38bdf8');
@@ -51,16 +53,18 @@ function useLitFromQuery(ref: React.RefObject<THREE.Object3D | null>, active: bo
 
     obj.traverse((child) => {
       if (child === obj) return;
-      const material = (child as THREE.Mesh).material as THREE.Material | undefined;
+      const material = (child as THREE.Sprite).material as THREE.Material | undefined;
       if (material === undefined || !('opacity' in material)) return;
-      const mat = material as THREE.MeshBasicMaterial;
+      const mat = material as THREE.SpriteMaterial;
       if (mat.userData['baseOpacity'] === undefined) {
         mat.userData['baseOpacity'] = mat.opacity;
       }
       mat.color.lerpColors(DIM, CYAN, level);
       mat.opacity = (mat.userData['baseOpacity'] as number) + level * 0.3;
-      // El halo (y el núcleo) crecen ligeramente con el paso de la consulta.
-      child.scale.setScalar(1 + lit.current * 0.3);
+      // Los sprites escalan desde su tamaño base (no desde 1).
+      const base = (child.userData['baseScale'] as number | undefined) ?? 1;
+      const s = base * (1 + lit.current * 0.3);
+      child.scale.set(s, s, 1);
     });
   });
 
@@ -70,7 +74,8 @@ function useLitFromQuery(ref: React.RefObject<THREE.Object3D | null>, active: bo
 /**
  * Nodo del pipeline. Además del estado de tier, se ENCIENDE cuando la consulta
  * pasa por él (`query.pos` en el propio frame) y se atenúa después: el grafo
- * cuenta el recorrido.
+ * cuenta el recorrido. Los nodos son SPRITES (quads a cámara): círculos
+ * perfectos en cualquier off-axis (medido: la esfera se aplastaba 36×31).
  */
 function Node({
   position,
@@ -83,27 +88,33 @@ function Node({
 }) {
   const group = useRef<THREE.Group>(null);
   useLitFromQuery(group, active === true);
+  const core = nodeCoreTexture();
+  const halo = nodeHaloTexture();
+  const coreScale = size * 2;
+  const haloScale = size * 5;
 
   return (
     <group ref={group} position={position}>
-      <mesh>
-        <sphereGeometry args={[size, 16, 16]} />
-        <meshBasicMaterial
+      <sprite scale={[coreScale, coreScale, 1]}>
+        <spriteMaterial
+          map={core}
           color={active === true ? CYAN : DIM}
           transparent
           opacity={active === true ? 0.95 : 0.6}
-          userData={{ baseOpacity: active === true ? 0.95 : 0.6 }}
+          depthWrite={false}
+          userData={{ baseOpacity: active === true ? 0.95 : 0.6, baseScale: coreScale }}
         />
-      </mesh>
-      <mesh>
-        <sphereGeometry args={[size * 2.4, 16, 16]} />
-        <meshBasicMaterial
+      </sprite>
+      <sprite scale={[haloScale, haloScale, 1]}>
+        <spriteMaterial
+          map={halo}
           color={active === true ? CYAN : DIM}
           transparent
           opacity={active === true ? 0.16 : 0.06}
-          userData={{ baseOpacity: active === true ? 0.16 : 0.06 }}
+          depthWrite={false}
+          userData={{ baseOpacity: active === true ? 0.16 : 0.06, baseScale: haloScale }}
         />
-      </mesh>
+      </sprite>
     </group>
   );
 }
@@ -158,6 +169,7 @@ export function Pipeline({ labels }: { labels: PipelineLabels }) {
   const { size } = useThree();
 
   const fit = layoutFit(size.width, size.height);
+  const groupY = pipelineGroupY(size.width);
 
   // Fade del grafo propagado a la capa de etiquetas (una escritura por frame).
   useWindowFade(groupRef, PIPELINE_WINDOW, (fade) => {
@@ -175,10 +187,10 @@ export function Pipeline({ labels }: { labels: PipelineLabels }) {
 
   const specs = useMemo<WorldLabelSpec[]>(() => {
     const stageLabels = [labels.retrieval, labels.guards, labels.router, labels.response];
-    // En pantallas estrechas las etiquetas se escalonan en dos filas: con el
-    // grafo reducido, cuatro nombres de 12 px en fila se pisan. El desfase va
-    // en unidades LOCALES (el grupo se encoge con `fit`). Las etiquetas de
-    // GPU/Dell se omiten ahí: la línea de estado del router ya las nombra.
+    // En pantallas estrechas las etiquetas de etapa se escalonan en dos filas:
+    // con el grafo reducido, cuatro nombres de 12 px en fila se pisan. El
+    // desfase va en unidades LOCALES (el grupo se encoge con `fit`). Las
+    // etiquetas de GPU/Dell también se escalonan y quedan por debajo.
     const narrow = size.width < 640;
     const stagger = narrow ? 1.6 : 0;
     return [
@@ -187,27 +199,23 @@ export function Pipeline({ labels }: { labels: PipelineLabels }) {
         text: stageLabels[i],
         active: i === 2 ? stageActive : true,
       })),
-      ...(narrow
-        ? []
-        : [
-            {
-              position: [GPU_OFFSET[0], GPU_OFFSET[1] - 0.3, 0] as [number, number, number],
-              text: labels.gpu,
-              active: gpuActive,
-            },
-            {
-              position: [DELL_OFFSET[0], DELL_OFFSET[1] - 0.3, 0] as [number, number, number],
-              text: labels.dell,
-              active: dellActive,
-            },
-          ]),
+      {
+        position: [GPU_OFFSET[0], GPU_OFFSET[1] - 0.3 - (narrow ? stagger : 0), 0] as [number, number, number],
+        text: labels.gpu,
+        active: gpuActive,
+      },
+      {
+        position: [DELL_OFFSET[0], DELL_OFFSET[1] - 0.3 - (narrow ? stagger : 0), 0] as [number, number, number],
+        text: labels.dell,
+        active: dellActive,
+      },
     ];
   }, [labels, stageActive, gpuActive, dellActive, size.width]);
 
   const router: [number, number, number] = [ROUTER_X, 0, 0];
 
   return (
-    <group ref={groupRef} position={PIPELINE_GROUP} scale={fit}>
+    <group ref={groupRef} position={[0, groupY, PIPELINE_Z]} scale={fit}>
       <WorldLabels specs={specs} parent={groupRef} />
 
       {/* Nodos de etapa */}

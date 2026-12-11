@@ -6,17 +6,21 @@ import * as THREE from 'three';
 import { useWindowFade } from './fade';
 import { TRAJECTORY_NODES, TRAJECTORY_WINDOW, layoutFit } from './layout';
 import { query } from './query-state';
+import { nodeCoreTexture, nodeHaloTexture } from './sprites';
 
 const CYAN_HEX = '#38bdf8';
 const LIT_HEX = '#e2f4ff';
 
-/** Nodo del hilo de trayectoria: se enciende al paso de la consulta. */
+/** Nodo del hilo de trayectoria: se enciende al paso de la consulta.
+ *  Sprites (no esferas): círculos perfectos también off-axis. */
 function TrajectoryNode({ position }: { position: [number, number, number] }) {
   const group = useRef<THREE.Group>(null);
   const lit = useRef(0);
   const world = useMemo(() => new THREE.Vector3(), []);
   const base = useMemo(() => new THREE.Color(CYAN_HEX), []);
   const litColor = useMemo(() => new THREE.Color(LIT_HEX), []);
+  const core = nodeCoreTexture();
+  const halo = nodeHaloTexture();
 
   useFrame((_, delta) => {
     const obj = group.current;
@@ -26,7 +30,7 @@ function TrajectoryNode({ position }: { position: [number, number, number] }) {
     lit.current += (near - lit.current) * Math.min(1, delta * (near ? 8 : 1.4));
     obj.traverse((child) => {
       if (child === obj) return;
-      const mat = (child as THREE.Mesh).material as THREE.MeshBasicMaterial | undefined;
+      const mat = (child as THREE.Sprite).material as THREE.SpriteMaterial | undefined;
       if (mat === undefined) return;
       if (mat.userData['baseOpacity'] === undefined) {
         mat.userData['baseOpacity'] = mat.opacity;
@@ -39,14 +43,26 @@ function TrajectoryNode({ position }: { position: [number, number, number] }) {
 
   return (
     <group ref={group} position={position}>
-      <mesh>
-        <sphereGeometry args={[0.09, 16, 16]} />
-        <meshBasicMaterial color={CYAN_HEX} transparent opacity={0.9} userData={{ baseOpacity: 0.9 }} />
-      </mesh>
-      <mesh>
-        <sphereGeometry args={[0.2, 16, 16]} />
-        <meshBasicMaterial color={CYAN_HEX} transparent opacity={0.12} userData={{ baseOpacity: 0.12 }} />
-      </mesh>
+      <sprite scale={[0.18, 0.18, 1]}>
+        <spriteMaterial
+          map={core}
+          color={CYAN_HEX}
+          transparent
+          opacity={0.9}
+          depthWrite={false}
+          userData={{ baseOpacity: 0.9 }}
+        />
+      </sprite>
+      <sprite scale={[0.45, 0.45, 1]}>
+        <spriteMaterial
+          map={halo}
+          color={CYAN_HEX}
+          transparent
+          opacity={0.12}
+          depthWrite={false}
+          userData={{ baseOpacity: 0.12 }}
+        />
+      </sprite>
     </group>
   );
 }

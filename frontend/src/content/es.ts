@@ -336,6 +336,7 @@ export const ES: Dictionary = {
       '¿Cuál es la capital de Francia?',
     ],
     detail: 'Ver ingeniería completa',
+    showThresholds: 'ver umbrales',
   },
   experience: {
     eyebrow: 'EXPERIENCIA',

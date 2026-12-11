@@ -334,6 +334,7 @@ export const EN: Dictionary = {
       'What is the capital of France?',
     ],
     detail: 'View full engineering',
+    showThresholds: 'show thresholds',
   },
   experience: {
     eyebrow: 'EXPERIENCE',

@@ -201,6 +201,8 @@ export interface Dictionary {
     challengeText: string;
     challengePrompts: [string, string, string];
     detail: string;
+    /** Enlace 'ver umbrales' bajo las cifras (los umbrales viven en el panel). */
+    showThresholds: string;
   };
   experience: {
     eyebrow: string;

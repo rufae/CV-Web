@@ -58,7 +58,6 @@ export function AiLabScene() {
   const [detail, setDetail] = useState(false);
 
   const metrics = report.metrics ?? {};
-  const gates = report.gates ?? {};
   const recall = formatDecimal(metrics.recall_at_k);
   const refusal = formatPercent(metrics.refusal_recall, 0);
   const leaks = String(metrics.leaks ?? 0);
@@ -87,7 +86,7 @@ export function AiLabScene() {
   const nodes = t.aiLab.pipelineNodes;
 
   return (
-    <SceneSection id="scene-2">
+    <SceneSection id="scene-2" className="flex min-h-[110vh] items-start pt-24 md:items-center md:pt-0">
       <div className="w-full px-6 md:px-12">
         <div className="mx-auto max-w-[1200px]">
           {/* FRANJA 1 · titular + cifras + fuentes */}
@@ -114,11 +113,17 @@ export function AiLabScene() {
               ))}
             </div>
 
-            {/* Fuente de las cifras: UNA línea bajo el conjunto (n, fecha y umbral). */}
+            {/* Fuente de las cifras: UNA línea corta (n y fecha). Los
+                umbrales viven en el panel de detalle ("ver umbrales"). */}
             <p className="mt-6 font-mono text-xs leading-relaxed text-muted-foreground">
-              {t.metrics.dataset} n={report.cases ?? '—'} · {report.date ?? '—'} · {t.metrics.thresholds}:{' '}
-              {t.metrics.recall} ≥ {formatDecimal(gates.recall_at_k, 2)} · {t.metrics.refusal} ≥{' '}
-              {formatPercent(gates.refusal_recall, 0)} · {t.metrics.leaks} ≤ {String(gates.leaks ?? 0)}
+              n={report.cases ?? '—'} · {report.date ?? '—'} ·{' '}
+              <button
+                type="button"
+                onClick={() => setDetail(true)}
+                className="underline underline-offset-2 text-accent-strong transition-colors hover:text-foreground"
+              >
+                {t.aiLab.showThresholds}
+              </button>
             </p>
 
             {/* Latencia: solo si hay >= 20 muestras (evita el "p50" de 1 muestra) */}

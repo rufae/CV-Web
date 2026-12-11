@@ -4,7 +4,7 @@ import * as THREE from 'three';
 
 import { useApiStatus } from '@/features/chat/useApiStatus';
 
-import { layoutFit, queryPath, queryPositionAt } from './layout';
+import { layoutFit, pipelineGroupY, queryPath, queryPositionAt } from './layout';
 import { query } from './query-state';
 import { useExperience } from './store';
 
@@ -34,8 +34,9 @@ export function Query() {
   const prevSources = useRef(sources);
 
   const fit = layoutFit(size.width, size.height);
+  const groupY = pipelineGroupY(size.width);
   const branch = status?.tier === 'cpu' ? 'cpu' : 'gpu';
-  const path = useMemo(() => queryPath(fit, branch), [fit, branch]);
+  const path = useMemo(() => queryPath(fit, groupY, branch), [fit, groupY, branch]);
 
   // Al llegar una respuesta del chat, la consulta se enciende un instante
   // (misma integración que los chunks fuente que se iluminan en la nube).
