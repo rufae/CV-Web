@@ -22,6 +22,8 @@ interface ExperienceState {
   simpleMode: boolean;
   /** Modo estático efectivo (sin WebGL | reduced-motion | simpleMode). */
   staticMode: boolean;
+  /** Entrada de trayectoria resaltada (hover/foco/centro del scroll). */
+  trajFocus: number | null;
   setProgress: (p: number) => void;
   setScene: (s: number) => void;
   setQuality: (q: Quality) => void;
@@ -29,6 +31,7 @@ interface ExperienceState {
   setChatOpen: (open: boolean) => void;
   setSimpleMode: (simple: boolean) => void;
   setStaticMode: (isStatic: boolean) => void;
+  setTrajFocus: (index: number | null) => void;
 }
 
 /** Tier inicial: en móvil/táctil se empieza en 'low' (5k puntos, sin
@@ -48,6 +51,7 @@ export const useExperience = create<ExperienceState>((set) => ({
   chatOpen: false,
   simpleMode: false,
   staticMode: false,
+  trajFocus: null,
   setProgress: (p) => set({ progress: p }),
   setScene: (s) => set({ scene: s }),
   setQuality: (q) => set({ quality: q }),
@@ -55,6 +59,7 @@ export const useExperience = create<ExperienceState>((set) => ({
   setChatOpen: (chatOpen) => set({ chatOpen }),
   setSimpleMode: (simpleMode) => set({ simpleMode }),
   setStaticMode: (staticMode) => set({ staticMode }),
+  setTrajFocus: (trajFocus) => set({ trajFocus }),
 }));
 
 /** Índice de escena según el progreso (0..1). */

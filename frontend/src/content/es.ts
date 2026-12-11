@@ -492,7 +492,7 @@ export const ES: Dictionary = {
       },
     ],
     cfgsTitle: 'CFGS Técnico Superior en Desarrollo de Aplicaciones Multiplataforma (DAM)',
-    cfgsCenter: 'SAFA Ntra. Sra. de los Reyes, Sevilla · 2023/2025',
+    cfgsCenter: 'SAFA Ntra. Sra. de los Reyes, Sevilla',
     cfgsText: 'Obtenido con matrícula de honor 9,2 Nota Media.',
     certificationsTitle: 'Certificaciones',
     certifications: [

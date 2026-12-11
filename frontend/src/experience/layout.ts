@@ -47,11 +47,20 @@ export function dellWorld(fit: number, groupY: number): [number, number, number]
 }
 
 // ---------- Escena 3 · trayectoria ----------
+/** Hilo de luz de la trayectoria: DAM → prácticas → Full Stack → Máster.
+ *
+ * Los nodos se reparten a lo largo del eje Z (el viaje de la cámara) y se
+ * mantienen en la mitad DERECHA del encuadre: el hilo DOM con el detalle vive
+ * a la izquierda y no deben cruzarse. Las posiciones verticales están
+ * CALCULADAS para que cada nodo caiga a la altura de su entrada DOM
+ * (medido: antes desfasados +110/+48/+40/+13 px). Solo se ve en la escena 3
+ * (fade). Las posiciones salen de `layout.ts` (origen único de coordenadas).
+ * Las fechas de las entradas salen de facts.json (vault). */
 export const TRAJECTORY_NODES: [number, number, number][] = [
-  [1.18, 0.52, -12.89],
-  [1.93, -0.06, -13.96],
-  [2.74, -1.0, -15.06],
-  [3.54, -2.25, -16.2],
+  [1.18, 0.05, -12.89],
+  [1.93, -0.33, -13.96],
+  [2.74, -1.28, -15.06],
+  [3.54, -2.26, -16.2],
 ];
 export const TRAJECTORY_WINDOW: [number, number] = [0.53, 0.82];
 

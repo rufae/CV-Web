@@ -487,7 +487,7 @@ export const EN: Dictionary = {
       },
     ],
     cfgsTitle: 'Higher Vocational Degree in Multiplatform Application Development (DAM)',
-    cfgsCenter: 'SAFA Ntra. Sra. de los Reyes, Seville (Spain) · 2023/2025',
+    cfgsCenter: 'SAFA Ntra. Sra. de los Reyes, Seville (Spain)',
     cfgsText: 'Graduated with excellent grades.',
     certificationsTitle: 'Certifications',
     certifications: [

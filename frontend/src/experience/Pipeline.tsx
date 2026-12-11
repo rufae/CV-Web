@@ -22,7 +22,6 @@ import { WorldLabels, type WorldLabelSpec } from './WorldLabels';
 
 const CYAN = new THREE.Color('#38bdf8');
 const DIM = new THREE.Color('#334155');
-const LIT = new THREE.Color('#7dd3fc');
 
 export interface PipelineLabels {
   retrieval: string;
@@ -33,43 +32,6 @@ export interface PipelineLabels {
   dell: string;
 }
 
-/**
- * Encendido al paso de la consulta: el nivel sube rápido cuando la partícula
- * está cerca y se atenúa después (nada de bucles decorativos). La opacidad
- * base vive en `userData.baseOpacity` (la fija el declarativo) y el nivel se
- * suma encima, así el tier `active` y el paso de la consulta no se pisan.
- */
-function useLitFromQuery(ref: React.RefObject<THREE.Object3D | null>, active: boolean): React.RefObject<number> {
-  const lit = useRef(0);
-  const world = useMemo(() => new THREE.Vector3(), []);
-
-  useFrame((_, delta) => {
-    const obj = ref.current;
-    if (obj === null) return;
-    obj.getWorldPosition(world);
-    const near = world.distanceTo(query.pos) < 1.6 ? 1 : 0;
-    lit.current += (near - lit.current) * Math.min(1, delta * (near ? 8 : 1.4));
-    const level = Math.max(active ? 1 : 0, lit.current);
-
-    obj.traverse((child) => {
-      if (child === obj) return;
-      const material = (child as THREE.Sprite).material as THREE.Material | undefined;
-      if (material === undefined || !('opacity' in material)) return;
-      const mat = material as THREE.SpriteMaterial;
-      if (mat.userData['baseOpacity'] === undefined) {
-        mat.userData['baseOpacity'] = mat.opacity;
-      }
-      mat.color.lerpColors(DIM, CYAN, level);
-      mat.opacity = (mat.userData['baseOpacity'] as number) + level * 0.3;
-      // Los sprites escalan desde su tamaño base (no desde 1).
-      const base = (child.userData['baseScale'] as number | undefined) ?? 1;
-      const s = base * (1 + lit.current * 0.3);
-      child.scale.set(s, s, 1);
-    });
-  });
-
-  return lit;
-}
 
 /**
  * Nodo del pipeline. Además del estado de tier, se ENCIENDE cuando la consulta
@@ -87,33 +49,47 @@ function Node({
   size?: number;
 }) {
   const group = useRef<THREE.Group>(null);
-  useLitFromQuery(group, active === true);
+  const coreRef = useRef<THREE.Sprite>(null);
+  const haloRef = useRef<THREE.Sprite>(null);
+  const lit = useRef(0);
+  const world = useMemo(() => new THREE.Vector3(), []);
   const core = nodeCoreTexture();
   const halo = nodeHaloTexture();
   const coreScale = size * 2;
   const haloScale = size * 5;
 
+  useFrame((_, delta) => {
+    const obj = group.current;
+    if (obj === null) return;
+    obj.getWorldPosition(world);
+    const near = world.distanceTo(query.pos) < 1.6 ? 1 : 0;
+    lit.current += (near - lit.current) * Math.min(1, delta * (near ? 8 : 1.4));
+    const level = Math.max(active === true ? 1 : 0, lit.current);
+    // El fade de la ventana lo aporta el padre (userData.fade): un solo
+    // escritor de opacidad por material.
+    const fade = (obj.parent?.userData['fade'] as number | undefined) ?? 1;
+
+    const coreMat = coreRef.current?.material as THREE.SpriteMaterial | undefined;
+    if (coreMat !== undefined) {
+      coreMat.color.lerpColors(DIM, CYAN, level);
+      coreMat.opacity = (0.6 + 0.35 * level) * fade;
+    }
+    const haloMat = haloRef.current?.material as THREE.SpriteMaterial | undefined;
+    if (haloMat !== undefined) {
+      haloMat.color.lerpColors(DIM, CYAN, level);
+      haloMat.opacity = (0.06 + 0.24 * level) * fade;
+    }
+    const s = 1 + lit.current * 0.3;
+    obj.scale.set(s, s, 1);
+  });
+
   return (
     <group ref={group} position={position}>
-      <sprite scale={[coreScale, coreScale, 1]}>
-        <spriteMaterial
-          map={core}
-          color={active === true ? CYAN : DIM}
-          transparent
-          opacity={active === true ? 0.95 : 0.6}
-          depthWrite={false}
-          userData={{ baseOpacity: active === true ? 0.95 : 0.6, baseScale: coreScale }}
-        />
+      <sprite ref={coreRef} scale={[coreScale, coreScale, 1]}>
+        <spriteMaterial map={core} color={active === true ? CYAN : DIM} transparent opacity={active === true ? 0.95 : 0.6} depthWrite={false} />
       </sprite>
-      <sprite scale={[haloScale, haloScale, 1]}>
-        <spriteMaterial
-          map={halo}
-          color={active === true ? CYAN : DIM}
-          transparent
-          opacity={active === true ? 0.16 : 0.06}
-          depthWrite={false}
-          userData={{ baseOpacity: active === true ? 0.16 : 0.06, baseScale: haloScale }}
-        />
+      <sprite ref={haloRef} scale={[haloScale, haloScale, 1]}>
+        <spriteMaterial map={halo} color={active === true ? CYAN : DIM} transparent opacity={active === true ? 0.16 : 0.06} depthWrite={false} />
       </sprite>
     </group>
   );
@@ -132,6 +108,8 @@ function BranchBeam({
   const group = useRef<THREE.Group>(null);
   const lit = useRef(0);
   const world = useMemo(() => new THREE.Vector3(), []);
+  const baseColor = useMemo(() => new THREE.Color(active ? '#38bdf8' : '#334155'), [active]);
+  const litColor = useMemo(() => new THREE.Color('#7dd3fc'), []);
 
   useFrame((_, delta) => {
     const obj = group.current;
@@ -143,20 +121,15 @@ function BranchBeam({
       if (child === obj) return;
       const mat = (child as THREE.Mesh).material as THREE.LineBasicMaterial | undefined;
       if (mat === undefined || !mat.isLineBasicMaterial) return;
-      mat.opacity = (active ? 0.6 : 0.2) + lit.current * 0.35;
-      mat.color.lerpColors(active ? CYAN : DIM, LIT, lit.current);
+      const fade = (obj.parent?.userData['fade'] as number | undefined) ?? 1;
+      mat.opacity = ((active ? 0.6 : 0.2) + lit.current * 0.35) * fade;
+      mat.color.lerpColors(baseColor, litColor, lit.current);
     });
   });
 
   return (
     <group ref={group}>
-      <Line
-        points={[from, to]}
-        color={active ? CYAN : DIM}
-        lineWidth={1.4}
-        transparent
-        opacity={active ? 0.6 : 0.2}
-      />
+      <Line points={[from, to]} color={active ? '#38bdf8' : '#334155'} lineWidth={1.4} transparent opacity={active ? 0.6 : 0.2} />
     </group>
   );
 }
@@ -172,10 +145,16 @@ export function Pipeline({ labels }: { labels: PipelineLabels }) {
   const groupY = pipelineGroupY(size.width);
 
   // Fade del grafo propagado a la capa de etiquetas (una escritura por frame).
-  useWindowFade(groupRef, PIPELINE_WINDOW, (fade) => {
-    layerRef.current ??= document.querySelector<HTMLElement>('.world-labels');
-    if (layerRef.current !== null) layerRef.current.style.opacity = String(fade);
-  });
+  useWindowFade(
+    groupRef,
+    PIPELINE_WINDOW,
+    (fade) => {
+      layerRef.current ??= document.querySelector<HTMLElement>('.world-labels');
+      if (layerRef.current !== null) layerRef.current.style.opacity = String(fade);
+    },
+    2.5,
+    false,
+  );
 
   const tier = status?.tier;
   const providers = status?.providers ?? [];
