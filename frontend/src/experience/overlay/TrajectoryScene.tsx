@@ -18,8 +18,8 @@ interface Node {
  * Escena 3 · Trayectoria: hilo con nodos (año + título); detalle en panel.
  *
  * Las FECHAS salen de `facts.json` (única fuente, generada desde el vault):
- * CFGS DAM "sept 2022 - jun 2025", prácticas y Full Stack en AePTIC tal cual
- * figuran y Máster IIA "hasta feb 2026". Cada entrada DOM resalta SU nodo 3D
+ * el periodo del CFGS, los de AePTIC tal cual figuran y el fin del Máster IIA.
+ * Cada entrada DOM resalta SU nodo 3D
  * (hover, foco o entrada en el centro del scroll) y atenúa los demás; las
  * posiciones verticales de los nodos están calculadas para caer a la altura
  * de su entrada.

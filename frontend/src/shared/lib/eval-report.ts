@@ -1,5 +1,7 @@
 import { useEffect, useState } from 'react';
 
+import { FACTS } from '@/content/facts';
+
 export interface EvalReport {
   date?: string;
   embed_model?: string;
@@ -77,6 +79,9 @@ export function formatDecimal(value: number | undefined, digits = 3): string {
 export function fillReportPlaceholders(text: string, report: EvalReport): string {
   return text.replace(/\{\{(\w+)\}\}/g, (_match, key: string) => {
     const metrics = (report.metrics ?? {}) as Record<string, number | undefined>;
+    if (key === 'capstone') {
+      return FACTS.education?.find((entry) => entry.id === 'master-iia')?.capstone ?? '—';
+    }
     if (key === 'cases') {
       return report.cases === undefined ? '—' : String(report.cases);
     }

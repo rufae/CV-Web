@@ -204,6 +204,77 @@ test.describe('experiencia: verificación de presupuestos visuales', () => {
     }
   });
 
+  test('móvil: ningún titular queda bajo la cabecera en las 6 escenas', async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto('/');
+    await page.waitForTimeout(4500);
+    const headerBottom = await page.evaluate(() =>
+      Math.round(document.querySelector('header')?.getBoundingClientRect().bottom ?? 0),
+    );
+    for (let i = 0; i < 6; i++) {
+      // Posición en la que la escena ACABA de activarse (data-scene = i).
+      const target = await page.evaluate((idx) => {
+        const ids = ['scene-0', 'scene-1', 'scene-2', 'scene-3', 'scene-4', 'scene-5'];
+        const centers = ids.map((id) => {
+          const el = document.getElementById(id);
+          const r = el.getBoundingClientRect();
+          return r.top + window.scrollY + r.height / 2;
+        });
+        const y = idx === 0 ? 0 : (centers[idx - 1] + centers[idx]) / 2;
+        return Math.max(0, y - window.innerHeight / 2);
+      }, i);
+      await page.evaluate((y) => window.scrollTo({ top: y, behavior: 'instant' }), target);
+      await page.waitForTimeout(600);
+      const titleTop = await page.evaluate((idx) => {
+        const title = document.getElementById(`scene-${idx}`)?.querySelector('h1, h2');
+        return title ? Math.round(title.getBoundingClientRect().top) : -1;
+      }, i);
+      expect(titleTop, `scene-${i}: título en y=${titleTop} (cabecera ${headerBottom})`).toBeGreaterThan(headerBottom);
+    }
+  });
+
+  test('la escena de stack no pone chips: todo vive en el panel', async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.goto('/');
+    await page.waitForTimeout(4000);
+    await page.evaluate(() => {
+      const el = document.getElementById('scene-4');
+      const r = el.getBoundingClientRect();
+      window.scrollTo({ top: r.top + window.scrollY + r.height / 2 - window.innerHeight / 2, behavior: 'instant' });
+    });
+    await page.waitForTimeout(900);
+    const chips = await page.evaluate(
+      () => document.querySelectorAll('#scene-4 li.rounded-full').length,
+    );
+    expect(chips, 'chips visibles en la escena (el detalle va al panel)').toBe(0);
+    // Y el panel sí los tiene
+    await page.getByRole('button', { name: /stack completo|all technologies/i }).click();
+    await page.waitForTimeout(700);
+    const panelChips = await page.evaluate(
+      () => document.querySelectorAll('aside[role=dialog] li.rounded-full').length,
+    );
+    expect(panelChips).toBeGreaterThan(30);
+  });
+
+  test('el formulario muestra el aviso de privacidad y abre su panel', async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.goto('/');
+    await page.waitForTimeout(4000);
+    await page.evaluate(() => {
+      const el = document.getElementById('scene-5');
+      const r = el.getBoundingClientRect();
+      window.scrollTo({ top: r.top + window.scrollY + r.height / 2 - window.innerHeight / 2, behavior: 'instant' });
+    });
+    await page.waitForTimeout(900);
+    await expect(page.getByText(/uso tus datos solo para responderte|only use your data/i)).toBeVisible();
+    await page.getByRole('button', { name: /más información|learn more/i }).click();
+    await page.waitForTimeout(700);
+    const panel = page.locator('aside[role=dialog]');
+    await expect(panel).toBeVisible();
+    await expect(panel.getByText(/derechos|rights/i).first()).toBeVisible();
+    await expect(panel.getByText(/cookies/i).first()).toBeVisible();
+  });
+
   test('axe-core: sin violaciones críticas ni serias', async ({ page }) => {
     await page.setViewportSize({ width: 1440, height: 900 });
     await page.goto('/');

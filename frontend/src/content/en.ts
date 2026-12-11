@@ -243,7 +243,7 @@ export const EN: Dictionary = {
         ],
         results: [
           { value: '14', label: 'tests with CI' },
-          { value: 'Dec 2025 – Jan 2026', label: 'master’s capstone delivery' },
+          { value: '{{capstone}}', label: 'master’s capstone delivery' },
           { value: 'Plan→Execute→Evaluate', label: 'agent loop' },
         ],
         decisions: [
@@ -344,7 +344,6 @@ export const EN: Dictionary = {
     roles: [
       {
         title: 'Full Stack Developer',
-        period: 'Jun 2025 – present',
         tag: 'Full-time',
         summary: 'Web, Android and iOS applications with RESTful APIs in agile teams.',
         bullets: [
@@ -368,7 +367,6 @@ export const EN: Dictionary = {
       },
       {
         title: 'Mobile App Developer',
-        period: 'Mar 2025 – Jun 2025',
         tag: 'Internship (CFGS DAM)',
         summary: 'Android app and Node.js/Express backend, testing, debugging and documentation.',
         bullets: [
@@ -387,7 +385,6 @@ export const EN: Dictionary = {
     masterTag: 'Master',
     masterTitle: '10x AI Developer',
     masterCenter: 'IIA — Institute of Artificial Intelligence',
-    masterPeriod: 'Intensive · 3 months · remote',
     subjectsTitle: 'Subjects',
     subjects: [
       {

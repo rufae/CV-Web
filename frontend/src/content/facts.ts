@@ -24,6 +24,8 @@ export interface EducationFact {
   center: string;
   /** Periodo en texto (la única fuente de fechas de la trayectoria). */
   period: string;
+  /** Fecha de entrega del capstone (si aplica). */
+  capstone?: string;
 }
 
 export interface ProjectFact {

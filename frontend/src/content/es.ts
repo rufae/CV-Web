@@ -245,7 +245,7 @@ export const ES: Dictionary = {
         ],
         results: [
           { value: '14', label: 'tests con CI' },
-          { value: 'dic 2025 – ene 2026', label: 'entrega del máster (capstone)' },
+          { value: '{{capstone}}', label: 'entrega del máster (capstone)' },
           { value: 'Plan→Ejecuta→Evalúa', label: 'bucle del agente' },
         ],
         decisions: [
@@ -346,7 +346,6 @@ export const ES: Dictionary = {
     roles: [
       {
         title: 'Full Stack Developer',
-        period: 'jun 2025 – actualidad',
         tag: 'Jornada completa',
         summary:
           'Desarrollo de aplicaciones web, Android e iOS con APIs RESTful en equipos ágiles.',
@@ -371,7 +370,6 @@ export const ES: Dictionary = {
       },
       {
         title: 'Mobile App Developer',
-        period: 'mar 2025 – jun 2025',
         tag: 'Prácticas (CFGS DAM)',
         summary:
           'App Android y backend con Node.js/Express, pruebas, depuración y documentación técnica.',
@@ -391,7 +389,6 @@ export const ES: Dictionary = {
     masterTag: 'Máster',
     masterTitle: 'Desarrollador 10x con IA',
     masterCenter: 'IIA — Instituto Inteligencia Artificial',
-    masterPeriod: 'Intensivo · 3 meses · remoto',
     subjectsTitle: 'Asignaturas',
     subjects: [
       {

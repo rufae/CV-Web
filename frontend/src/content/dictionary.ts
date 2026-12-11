@@ -69,7 +69,6 @@ export interface SubjectRow {
 
 export interface ExperienceRole {
   title: string;
-  period: string;
   tag: string;
   summary: string;
   bullets: string[];
@@ -218,7 +217,6 @@ export interface Dictionary {
     masterTag: string;
     masterTitle: string;
     masterCenter: string;
-    masterPeriod: string;
     subjectsTitle: string;
     subjects: SubjectRow[];
     tfmTitle: string;

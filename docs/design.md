@@ -14,6 +14,17 @@ router GPU/Dell → respuesta. No es un CV con secciones: es una demo
 recorrible. La web **es** la prueba del trabajo (Rafita funciona en directo,
 sus métricas son reales y se pueden retar).
 
+**La consulta es visible**: una partícula luminosa (núcleo blanco + halo
+cian) es el hilo conductor de TODA la experiencia (`Query.tsx`). Su posición
+es el playhead del scroll: nace junto al CTA (escena 0, respirando),
+atraviesa la constelación (escena 1), recorre los cuatro nodos del pipeline y
+se bifurca en el router hacia el nodo que atendió la última petición
+(`/api/status`), sigue el hilo de trayectoria (escena 3) y converge en la
+señal de contacto (escena 5). Los nodos por los que pasa se encienden y se
+atenúan después. Sin bucles decorativos: todo lo mueve el scroll. En modo
+simple/reduced-motion la consulta queda fija en un fotograma del póster y el
+pipeline se muestra completo (SVG estático).
+
 Principios derivados:
 
 - El scroll manda: una única escena 3D persistente detrás de DOM semántico.
@@ -29,12 +40,12 @@ con la sección centrada; el nav y el titular siguen la misma escena activa.
 
 | # | id | Escena | Intensidad | Contenido (DOM) | Composición |
 |---|----|--------|------------|-----------------|-------------|
-| 0 | `scene-0` | Arranque | 1 | Nombre, rol, CTA "Hablar con Rafita" | Nube de puntos tenue, casi negra |
-| 1 | `scene-1` | Proyectos | 2 | Titular + línea; detalle en panel | Constelación de 4 nodos unidos por un hilo; el nombre aparece al acercarse (hover/foco) |
-| 2 | `scene-2` | AI Lab | 3 | Cifras vivas + fuentes + estado del router | Franja de cifras arriba; grafo etiquetado (Recuperación → Guardarraíles → Router → Respuesta) abajo |
-| 3 | `scene-3` | Trayectoria | 2 | Titular + línea; hitos en panel | Hilo DOM con nodos (izquierda) + hilo de luz 3D (derecha), sin cruzarse |
-| 4 | `scene-4` | Stack | 2 | Titular + línea; chips por evidencia | Órbitas: distancia al núcleo = nivel de evidencia |
-| 5 | `scene-5` | Contacto | 1 | Formulario + enlaces, escena casi vacía | Respiración visual: señal pequeña y nube tensa (Converge) |
+| 0 | `scene-0` | Arranque | 1 | Nombre, rol, CTA "Hablar con Rafita" | Nube con clústeres legibles (densidad + profundidad) y la consulta junto al CTA |
+| 1 | `scene-1` | Proyectos | 2 | Titular + línea; detalle en panel | Constelación de 4 nodos: anillo de 44 px EN el vértice del hilo, nombre SIEMPRE visible + tipo debajo (origen único `VERTICES`) |
+| 2 | `scene-2` | AI Lab | 3 | Cifras + fuente (n, fecha, umbrales en panel) + estado del router | Franja de cifras arriba; grafo etiquetado (4 nodos + GPU/Dell) abajo; nodos = sprites (círculos perfectos) |
+| 3 | `scene-3` | Trayectoria | 2 | Titular + línea; hitos en panel | Hilo DOM a la izquierda + hilo de luz 3D a la derecha; los nodos 3D caen a la altura de SU entrada (desfase ≤ 7 px) y se resaltan con hover/foco/centro |
+| 4 | `scene-4` | Stack | 2 | Titular + línea + botón al panel | LA ÓRBITA ES EL CONTENIDO: ≤12 nodos etiquetados, distancia = evidencia; el resto (46 chips) vive en el panel "Stack completo" |
+| 5 | `scene-5` | Contacto | 1 | Formulario + enlaces + aviso de privacidad | Respiración visual: señal pequeña con halo, campos claros, nota que abre el panel de privacidad |
 
 Intensidad 0 = silencio, 3 = densa. La escena 2 es la única densa: concentra
 cifras, fuentes y grafo. La 5 respira (mucho aire, tres bloques tranquilos).
@@ -60,6 +71,19 @@ Reglas por escena:
 - **Progreso**: barra de 2 px en el borde superior (solo `scaleX`) y
   marcadores de escena clicables en desktop (enlaces reales, `aria-current`,
   foco visible, target 44 px).
+
+### Reglas de etiquetas
+
+- Etiqueta visible = **nombre corto** (proyecto, tecnología, nodo); el título
+  largo vive en `aria-label` y en el panel. Nunca solo hover/foco: el nombre
+  está siempre en pantalla y el foco lo reforzaba antes.
+- Los nodos de la constelación usan un **único origen de coordenadas**
+  (`VERTICES`): el hilo SVG y los marcadores se derivan del mismo vector; el
+  anillo de 44 px se centra en el vértice (test e2e < 4px en 4 tamaños).
+- Etiquetas del grafo 3D: DOM propio (`WorldLabels`), 12 px, escalonadas en
+  dos filas en móvil; sin etiquetas redundantes si el estado ya las nombra.
+- Fechas y cifras: de `facts.json` / `eval-reports` / `/api/status`. El
+  contenido no duplica fechas (test que lo vigila junto a las cifras).
 
 ## 3. Tokens de color
 
@@ -200,6 +224,15 @@ latencias solo se muestran con ≥ 20 muestras (un p50 de 1 muestra no es un p50
 | v1 Figma (CV en secciones) y v2 (portfolio en secciones) | Sustituidas por la experiencia guiada por scroll; ver `docs/archive/` |
 | Cuatro librerías de terceros (analítica) | Conflicto con "cero terceros" y privacidad |
 | Acento azul único de v1 | Revisado en v2; hoy el acento es cian y único |
+| `drei/Html` para etiquetas 3D | Perdía los hijos de la primera instancia (createRoot externo); ahora hay `WorldLabels` propio (DOM + proyección) |
+| Nodos como esferas | En proyección se aplastan off-axis (medido 36×31); ahora son sprites (círculos perfectos) |
+| Opacidad de nodos vía `userData` | Dos escritores pisaban el valor (fade vs. nodos); ahora hay UN escritor por material y el fade se multiplica |
+| Chips de stack en la escena | ~40 chips rompían "1 titular + 1 línea"; la órbita (≤12) es el contenido y el resto vive en el panel |
+| Nav en mono mayúsculas con 0,08em | Cansaba la lectura: sin uppercase (solo eyebrows) y tracking 0,02em |
+| ES/EN como bloque cian de 44 px | Competía con el titular: control segmentado discreto + enlace secundario para la versión simple |
+| Fechas en `content/` | Segunda fuente divergente (decía otros años); ahora solo `facts.json` (vault → build_facts.py) |
+| Línea de umbrales larga bajo las cifras | Ocupaba 3 líneas en móvil: ahora "n · fecha · ver umbrales" y los umbrales en el panel |
+| Email en texto plano en el HTML | Se ensambla tras montar (0 apariciones en `dist/index.html`) + botón "Copiar" |
 
 ## 9. Accesibilidad e i18n
 
