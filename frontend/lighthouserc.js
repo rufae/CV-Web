@@ -5,7 +5,7 @@
 // GPU. Los PRESUPUESTOS reales (Lighthouse ≥ 90 desktop y ≥ 85 móvil, TBT,
 // LCP, CLS) se miden y se documentan en docs/design.md §6 con Chrome + GPU;
 // aquí se fija el suelo que el runner sí puede vigilar sin falsos negativos.
-module.exports = {
+export default {
   ci: {
     collect: {
       staticDistDir: './dist',
