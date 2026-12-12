@@ -127,6 +127,7 @@ export function TrajectoryScene() {
                   />
                   <button
                     type="button"
+                    data-traj-index={i}
                     onClick={() => setActive(node)}
                     onFocus={() => setHover(i)}
                     onBlur={() => setHover(null)}

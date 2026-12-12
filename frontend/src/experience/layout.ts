@@ -51,11 +51,10 @@ export function dellWorld(fit: number, groupY: number): [number, number, number]
  *
  * Los nodos se reparten a lo largo del eje Z (el viaje de la cámara) y se
  * mantienen en la mitad DERECHA del encuadre: el hilo DOM con el detalle vive
- * a la izquierda y no deben cruzarse. Las posiciones verticales están
- * CALCULADAS para que cada nodo caiga a la altura de su entrada DOM
- * (medido: antes desfasados +110/+48/+40/+13 px). Solo se ve en la escena 3
- * (fade). Las posiciones salen de `layout.ts` (origen único de coordenadas).
- * Las fechas de las entradas salen de facts.json (vault). */
+ * a la izquierda y no deben cruzarse. La Y de estos vectores es solo el punto
+ * de partida: cada frame el nodo 3D se reproyecta contra el rect REAL de su
+ * entrada DOM (desviación < 6 px en los 4 tamaños). Solo se ve en la escena 3
+ * (fade). Las fechas de las entradas salen de facts.json (vault). */
 export const TRAJECTORY_NODES: [number, number, number][] = [
   [1.18, 0.05, -12.89],
   [1.93, -0.33, -13.96],

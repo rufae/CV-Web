@@ -206,6 +206,41 @@ test.describe('experiencia: verificación de presupuestos visuales', () => {
     }
   });
 
+  test('trayectoria: nodos 3D a < 6 px de su entrada DOM y dentro del viewport', async ({
+    page,
+  }) => {
+    for (const size of SIZES) {
+      await page.setViewportSize(size);
+      await page.goto('/');
+      await page.waitForTimeout(4500);
+      await scrollToScene(page, 3);
+      await page.waitForTimeout(1800);
+      const data = await page.evaluate(() => {
+        const entries = Array.from(document.querySelectorAll('[data-traj-index]')).map((el) => {
+          const r = el.getBoundingClientRect();
+          return { cy: r.top + r.height / 2, text: (el.textContent ?? '').trim().slice(0, 18) };
+        });
+        const probe = window.__trajectoryProbe ?? [];
+        return { entries, probe };
+      });
+      expect(data.entries.length, `entradas DOM en ${size.width}x${size.height}`).toBe(4);
+      data.entries.forEach((entry, i) => {
+        const node = data.probe[i];
+        expect(node, `nodo ${i} sin sonda en ${size.width}x${size.height}`).toBeDefined();
+        // Desviación vertical DOM ↔ 3D.
+        expect(
+          Math.abs(node!.y - entry.cy),
+          `nodo ${i} ("${entry.text}") en ${size.width}x${size.height}: 3D y=${node!.y} DOM y=${Math.round(entry.cy)}`,
+        ).toBeLessThan(6);
+        // Hilo completo dentro del viewport con margen ≥ 24 px.
+        expect(node!.x).toBeGreaterThanOrEqual(24);
+        expect(node!.x).toBeLessThanOrEqual(size.width - 24);
+        expect(node!.y).toBeGreaterThanOrEqual(24);
+        expect(node!.y).toBeLessThanOrEqual(size.height - 24);
+      });
+    }
+  });
+
   test('móvil: ningún titular queda bajo la cabecera en las 6 escenas', async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 844 });
     await page.goto('/');
