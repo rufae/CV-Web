@@ -17,6 +17,7 @@ import {
   clampPx,
   spriteScaleForPx,
 } from './query-overlap';
+import { queryPulse } from './query-pulse';
 import { query } from './query-state';
 import { queryCoreTexture, queryHaloTexture } from './sprites';
 import { useExperience } from './store';
@@ -99,6 +100,12 @@ export function Query() {
     breath.current += delta * (inScene0 ? 1.6 : 0);
     const pulse = inScene0 ? 1 + Math.sin(breath.current) * 0.1 : 1;
 
+    // Pulso de "Respuesta" pedido por la escena de contacto (sin arrastrar
+    // three al bundle inicial: se lee de un módulo sin dependencias).
+    if (queryPulse.value > 0) {
+      query.boost = Math.max(query.boost, queryPulse.value * 2);
+      queryPulse.value = 0;
+    }
     // Destello al recibir fuentes: sube rápido y se apaga solo.
     query.boost = Math.max(0, query.boost - delta * 1.6);
     const glow = 1 + query.boost * 0.4;

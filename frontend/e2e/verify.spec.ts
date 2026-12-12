@@ -401,6 +401,30 @@ test.describe('experiencia: verificación de presupuestos visuales', () => {
     await expect(page.locator('[data-sonner-toast]').first()).toBeVisible();
   });
 
+  test('abrir y cerrar paneles conserva el scroll y no salta la cámara', async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.goto('/');
+    await page.waitForTimeout(4500);
+    await scrollToScene(page, 3);
+    // El puntero también mueve la cámara (paralaje): se fija en el mismo sitio
+    // antes de las dos medidas para no atribuirle un "salto" al panel.
+    await page.mouse.move(720, 450);
+    await page.waitForTimeout(1500);
+    const before = await page.evaluate(() => ({ y: window.scrollY, probe: window.__queryProbe?.y ?? -1 }));
+
+    // Panel de la trayectoria (primera entrada).
+    await page.locator('[data-traj-index="0"]').click();
+    await page.waitForTimeout(600);
+    await page.keyboard.press('Escape');
+    await page.mouse.move(720, 450);
+    await page.waitForTimeout(1200);
+
+    const after = await page.evaluate(() => ({ y: window.scrollY, probe: window.__queryProbe?.y ?? -1 }));
+    expect(after.y, 'el scroll no se mueve al abrir/cerrar el panel').toBe(before.y);
+    // La cámara no da un salto: la sonda (proyectada con la cámara) apenas cambia.
+    expect(Math.abs(after.probe - before.probe), 'la cámara no salta').toBeLessThan(8);
+  });
+
   test('el email se ensambla en cliente: no viaja en el HTML servido', async ({ page }) => {
     await page.goto('/');
     await page.waitForTimeout(4000);

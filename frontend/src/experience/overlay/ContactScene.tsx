@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { ArrowUpRight, Copy, Send } from 'lucide-react';
 import { toast } from 'sonner';
 
-import { pulseQuery } from '@/experience/query-state';
+import { pulseQuery } from '@/experience/query-pulse';
 import { sendContactForm, ApiError } from '@/shared/api/client';
 import { useI18n } from '@/shared/lib/i18n';
 
