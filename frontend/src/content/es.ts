@@ -503,8 +503,10 @@ export const ES: Dictionary = {
   stack: {
     eyebrow: 'STACK',
     title: 'Tecnologías y nivel de evidencia',
-    lead: 'Sin porcentajes: cada nivel indica cuánto lo he usado y dónde puedes verlo.',
+    lead: 'Cerca: lo uso a diario. Lejos: lo estoy aprendiendo.',
     levels: ['Uso diario', 'En proyectos'],
+    ringLabels: ['a diario', 'en proyectos', 'aprendiendo'],
+    core: 'yo',
     full: 'Stack completo',
     evidence: 'Ver evidencia',
     empty: '—',
@@ -555,6 +557,9 @@ export const ES: Dictionary = {
           'n8n (automation-kit)',
           'k6 (carga)',
           'Playwright / Testcontainers',
+          // AWS estaba en «aprendiendo», pero facts.json lo lista como skill
+          // real y hay proyectos de IA desplegados en AWS: va a proyectos.
+          'AWS',
         ],
       },
       {
@@ -585,7 +590,6 @@ export const ES: Dictionary = {
         'MCP',
         'LangSmith / RAGAS',
         'React Native',
-        'AWS',
         'Kubernetes',
         'Airflow / PySpark / Metabase',
         'Keras / TensorFlow / Hugging Face',

@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useLayoutEffect, useRef, useState } from 'react';
 
 import { useI18n } from '@/shared/lib/i18n';
 
@@ -46,9 +46,69 @@ function shortNames(items: string[], count: number): string[] {
  * completo", agrupadas por evidencia. El texto lleva scrim: las partículas
  * de la nube nunca se dibujan sobre él (van detrás, en el canvas z-0).
  */
+/** Ángulo (grados) de un anillo para que su etiqueta no pise ninguna etiqueta
+ *  de nodo ni a las otras píldoras, prefiriendo la zona inferior. Se mide el
+ *  DOM real: los anchos cambian con el idioma y el viewport. */
+interface Rect {
+  left: number;
+  right: number;
+  top: number;
+  bottom: number;
+}
+
+function ringAngles(container: HTMLElement): number[] {
+  const box = container.getBoundingClientRect();
+  // Todo en coordenadas relativas al contenedor.
+  const rel = (r: DOMRect): Rect => ({
+    left: r.left - box.left,
+    right: r.right - box.left,
+    top: r.top - box.top,
+    bottom: r.bottom - box.top,
+  });
+  const nodeRects = Array.from(container.querySelectorAll('.orbit-label')).map((el) =>
+    rel(el.getBoundingClientRect()),
+  );
+  const pills = Array.from(container.querySelectorAll('.orbit-ring-label')).map((el) =>
+    el.getBoundingClientRect(),
+  );
+  const intersects = (a: Rect, b: Rect) =>
+    a.left < b.right && a.right > b.left && a.top < b.bottom && a.bottom > b.top;
+
+  const chosen: number[] = [];
+  const placed: Rect[] = [];
+  RINGS.forEach((ring, i) => {
+    const w = pills[i]?.width ?? 90;
+    const h = pills[i]?.height ?? 22;
+    const rectAt = (deg: number): Rect => {
+      const a = (deg * Math.PI) / 180;
+      const cx = box.width / 2 + Math.cos(a) * (ring.r / 520) * box.width;
+      const cy = box.height / 2 + Math.sin(a) * (ring.r / 520) * box.height;
+      return { left: cx - w / 2, right: cx + w / 2, top: cy - h / 2, bottom: cy + h / 2 };
+    };
+    let best = 90;
+    let bestScore = Number.POSITIVE_INFINITY;
+    for (let deg = 0; deg < 360; deg += 5) {
+      const rect = rectAt(deg);
+      // Fuera del contenedor (la píldora no puede salirse).
+      if (rect.left < 0 || rect.right > box.width) continue;
+      let score = Math.abs(deg - 90) * 0.1; // preferencia: abajo
+      for (const other of [...nodeRects, ...placed]) if (intersects(rect, other)) score += 100;
+      if (score < bestScore) {
+        bestScore = score;
+        best = deg;
+      }
+    }
+    chosen.push(best);
+    placed.push(rectAt(best));
+  });
+  return chosen;
+}
+
 export function StackScene() {
   const { t } = useI18n();
   const [full, setFull] = useState(false);
+  const orbitRef = useRef<HTMLDivElement>(null);
+  const [angles, setAngles] = useState<number[]>([90, 90, 90]);
 
   const daily = t.stack.groups.flatMap((group) => group.daily);
   const projects = t.stack.groups.flatMap((group) => group.projects);
@@ -59,6 +119,18 @@ export function StackScene() {
     ...place(shortNames(projects, 4), RINGS[1], 1),
     ...place(shortNames(learning, 3), RINGS[2], 2),
   ];
+
+  // Recoloca las píldoras de anillo cuando cambian tamaño/idioma.
+  useLayoutEffect(() => {
+    const container = orbitRef.current;
+    if (container === null) return undefined;
+    const update = () => setAngles(ringAngles(container));
+    update();
+    if (typeof ResizeObserver === 'undefined') return undefined;
+    const observer = new ResizeObserver(update);
+    observer.observe(container);
+    return () => observer.disconnect();
+  }, [t]);
 
   return (
     <SceneSection id="scene-4" className="flex min-h-[110vh] items-start pb-28 pt-32 md:items-center md:pb-0 md:pt-0">
@@ -73,7 +145,7 @@ export function StackScene() {
           <Reveal order={1} className="mt-10 grid grid-cols-1 items-center gap-10 lg:grid-cols-2">
             {/* Órbita con los nodos etiquetados (la evidencia es la distancia) */}
             <div className="text-scrim">
-              <div className="relative mx-auto w-full max-w-[520px]">
+              <div ref={orbitRef} className="relative mx-auto w-full max-w-[520px]">
                 <svg viewBox="0 0 520 520" className="h-auto w-full" aria-hidden="true">
                   {RINGS.map((ring) => (
                     <circle
@@ -88,9 +160,6 @@ export function StackScene() {
                     />
                   ))}
                   <circle cx={260} cy={260} r={CORE} fill="hsl(var(--accent) / 0.12)" stroke="hsl(var(--accent) / 0.5)" />
-                  <text x={260} y={264} textAnchor="middle" className="fill-foreground svg-core-label">
-                    {t.header.role}
-                  </text>
                   {nodes.map((node) => (
                     <circle
                       key={node.name}
@@ -102,6 +171,27 @@ export function StackScene() {
                     />
                   ))}
                 </svg>
+                {/* Qué significa cada anillo, SOBRE la propia órbita (DOM: 12 px
+                    reales; el texto dentro del SVG escalaría con el viewBox). */}
+                {RINGS.map((ring, i) => (
+                  <span
+                    key={ring.key}
+                    className="orbit-ring-label mono-label rounded-full border border-border bg-background/85 px-2 py-0.5 text-muted-foreground"
+                    style={{
+                      left: `${((260 + Math.cos((angles[i] * Math.PI) / 180) * ring.r) / 520) * 100}%`,
+                      top: `${((260 + Math.sin((angles[i] * Math.PI) / 180) * ring.r) / 520) * 100}%`,
+                    }}
+                  >
+                    {t.stack.ringLabels[i]}
+                  </span>
+                ))}
+                {/* Núcleo: etiqueta corta que cabe en el círculo */}
+                <span
+                  className="orbit-core-label text-sm font-semibold text-foreground"
+                  style={{ left: '50%', top: '50%' }}
+                >
+                  {t.stack.core}
+                </span>
                 {/* Etiquetas SIEMPRE visibles (DOM, 14 px fijos) */}
                 {nodes.map((node) => (
                   <span

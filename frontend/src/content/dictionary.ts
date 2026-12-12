@@ -240,6 +240,10 @@ export interface Dictionary {
     title: string;
     lead: string;
     levels: [string, string];
+    /** Etiquetas de los tres anillos, sobre la propia órbita. */
+    ringLabels: [string, string, string];
+    /** Etiqueta corta del núcleo (cabe en el círculo). */
+    core: string;
     /** Botón que abre el panel con el stack completo. */
     full: string;
     evidence: string;

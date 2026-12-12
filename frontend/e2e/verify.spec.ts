@@ -289,6 +289,21 @@ test.describe('experiencia: verificación de presupuestos visuales', () => {
       () => document.querySelectorAll('#scene-4 li.rounded-full').length,
     );
     expect(chips, 'chips visibles en la escena (el detalle va al panel)').toBe(0);
+    // Los anillos se explican SOBRE la órbita y el núcleo no desborda.
+    const orbit = await page.evaluate(() => {
+      const rings = Array.from(document.querySelectorAll('.orbit-ring-label')).map(
+        (el) => el.textContent,
+      );
+      const core = document.querySelector('.orbit-core-label');
+      const r = core?.getBoundingClientRect();
+      return { rings, core: core?.textContent ?? '', w: Math.round(r?.width ?? 0) };
+    });
+    expect(orbit.rings).toEqual(['a diario', 'en proyectos', 'aprendiendo']);
+    expect(orbit.core).toBe('yo');
+    expect(orbit.w, 'la etiqueta del núcleo cabe en el círculo').toBeLessThanOrEqual(52);
+    // Copy de usuario, sin meta-comentario del diseño.
+    await expect(page.getByText(/Cerca: lo uso a diario/)).toBeVisible();
+    await expect(page.getByText(/Sin porcentajes/)).toHaveCount(0);
     // Y el panel sí los tiene
     await page.getByRole('button', { name: /stack completo|all technologies/i }).click();
     await page.waitForTimeout(700);
