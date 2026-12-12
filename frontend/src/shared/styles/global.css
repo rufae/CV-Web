@@ -142,7 +142,8 @@ body {
 
 .const-node {
   position: absolute;
-  transform: translate(-50%, -22px);
+  /* Radio del anillo (48 px / 2): el punto queda centrado en el vértice. */
+  transform: translate(-50%, -24px);
   display: flex;
   flex-direction: column;
   align-items: center;

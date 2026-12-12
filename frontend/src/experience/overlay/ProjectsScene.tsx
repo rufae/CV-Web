@@ -15,10 +15,10 @@ import { Reveal, SceneSection } from './SceneSection';
  * de desfase). El test e2e lo verifica a 4 tamaños (< 4 px).
  */
 const VERTICES: Array<{ x: number; y: number }> = [
-  { x: 14, y: 62 },
-  { x: 38, y: 24 },
-  { x: 63, y: 60 },
-  { x: 84, y: 28 },
+  { x: 18, y: 70 },
+  { x: 37, y: 22 },
+  { x: 63, y: 66 },
+  { x: 82, y: 26 },
 ];
 
 const EDGES: Array<[number, number]> = [
@@ -37,9 +37,9 @@ export function ProjectsScene() {
   const items = t.projects.items;
 
   return (
-    <SceneSection id="scene-1" className="flex min-h-[110vh] flex-col justify-start pb-28 pt-24 md:justify-center md:pb-0 md:pt-0">
+    <SceneSection id="scene-1" className="flex min-h-[110vh] flex-col justify-start pb-28 pt-32 md:justify-center md:pb-0 md:pt-0">
       <div className="w-full px-6 md:px-12">
-        <div className="mx-auto flex min-h-[74vh] max-w-[1200px] flex-col">
+        <div className="mx-auto flex min-h-[78vh] max-w-[1200px] flex-col">
           <Reveal className="text-scrim">
             <p className="eyebrow mb-4">01</p>
             <h2 className="t-h2 font-bold text-foreground">{t.journey.scene1.title}</h2>
@@ -82,17 +82,17 @@ export function ProjectsScene() {
                     type="button"
                     onClick={() => setActive(item)}
                     aria-label={`${item.title} — ${item.type}`}
-                    className={`const-node const-node-${i} group w-28 sm:w-36`}
+                    className={`const-node const-node-${i} group w-36 sm:w-44`}
                     style={{ left: `${vertex.x}%`, top: `${vertex.y}%` }}
                   >
-                    {/* Anillo de 44 px: target táctil y tamaño de nodo ✓ */}
+                    {/* Anillo de 48 px: target táctil y tamaño de nodo ✓ */}
                     <span
                       aria-hidden="true"
-                      className="node-ring flex h-11 w-11 items-center justify-center rounded-full border border-accent/50 bg-accent/10 transition-transform duration-150 group-hover:scale-110 group-focus-visible:scale-110"
+                      className="node-ring flex h-12 w-12 items-center justify-center rounded-full border border-accent/50 bg-accent/10 transition-transform duration-150 group-hover:scale-110 group-focus-visible:scale-110"
                     >
-                      <span className="h-2.5 w-2.5 rounded-full bg-accent-strong" />
+                      <span className="h-3 w-3 rounded-full bg-accent-strong" />
                     </span>
-                    <span className="mt-2 text-center text-base font-semibold leading-snug text-foreground">
+                    <span className="mt-2 text-center text-lg font-semibold leading-snug text-foreground">
                       {item.short}
                     </span>
                     <span className="mono-label mt-0.5 text-center text-muted-foreground">{item.type}</span>

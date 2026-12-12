@@ -198,9 +198,9 @@ export const EN: Dictionary = {
       },
       {
         id: 'ragevals',
-        short: 'ragevals',
+        short: 'Rag-Evals',
         type: 'Open source / Evaluation',
-        title: 'ragevals — measure whether your RAG (or agent) actually works',
+        title: 'Rag-Evals — measure whether your RAG (or agent) actually works',
         problem:
           'AI quality is not proven with adjectives: it must be measured on every change and stopped before production.',
         built: [

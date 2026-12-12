@@ -227,11 +227,16 @@ test.describe('experiencia: verificación de presupuestos visuales', () => {
       }, i);
       await page.evaluate((y) => window.scrollTo({ top: y, behavior: 'instant' }), target);
       await page.waitForTimeout(600);
-      const titleTop = await page.evaluate((idx) => {
-        const title = document.getElementById(`scene-${idx}`)?.querySelector('h1, h2');
-        return title ? Math.round(title.getBoundingClientRect().top) : -1;
+      // El eyebrow es el primer texto de la escena: también debe quedar libre.
+      const textTop = await page.evaluate((idx) => {
+        const section = document.getElementById(`scene-${idx}`);
+        if (section === null) return -1;
+        const tops = Array.from(section.querySelectorAll('.eyebrow, h1, h2'))
+          .filter((el) => el.getClientRects().length > 0)
+          .map((el) => Math.round(el.getBoundingClientRect().top));
+        return tops.length > 0 ? Math.min(...tops) : -1;
       }, i);
-      expect(titleTop, `scene-${i}: título en y=${titleTop} (cabecera ${headerBottom})`).toBeGreaterThan(headerBottom);
+      expect(textTop, `scene-${i}: primer texto en y=${textTop} (cabecera ${headerBottom})`).toBeGreaterThan(headerBottom);
     }
   });
 
