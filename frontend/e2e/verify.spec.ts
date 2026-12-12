@@ -332,6 +332,84 @@ test.describe('experiencia: verificación de presupuestos visuales', () => {
     await expect(panel.getByText(/cookies/i).first()).toBeVisible();
   });
 
+  test('contacto: errores inline, límite de tasa, éxito con pulso y bordes ≥3:1', async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.goto('/');
+    await page.waitForTimeout(4500);
+    await scrollToScene(page, 5);
+    await page.waitForTimeout(900);
+
+    // Bordes de campo contra su fondo (compuestos) ≥ 3:1.
+    const borderRatio = await page.evaluate(() => {
+      const el = document.querySelector<HTMLElement>('#c-name')!;
+      const cs = getComputedStyle(el);
+      const parse = (c: string) => (c.match(/[\d.]+/g) ?? []).map(Number);
+      const bg = parse(cs.backgroundColor);
+      const [br, bgc, bb, ba = 1] = parse(cs.borderTopColor);
+      const mix = (i: number, fg: number) => fg * ba + bg[i] * (1 - ba);
+      const border = [mix(0, br), mix(1, bgc), mix(2, bb)];
+      const lin = (v: number) => {
+        const s = v / 255;
+        return s <= 0.03928 ? s / 12.92 : ((s + 0.055) / 1.055) ** 2.4;
+      };
+      const lum = (c: number[]) => 0.2126 * lin(c[0]) + 0.7152 * lin(c[1]) + 0.0722 * lin(c[2]);
+      const a = lum(border);
+      const b = lum(bg.slice(0, 3));
+      return (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05);
+    });
+    expect(borderRatio).toBeGreaterThanOrEqual(3);
+
+    const submit = page.getByRole('button', { name: /enviar|send/i });
+    // 1) Vacío → 3 errores inline accesibles (aria-invalid + role=alert).
+    await submit.click();
+    await page.waitForTimeout(300);
+    expect(await page.locator('#scene-5 [aria-invalid=true]').count()).toBe(3);
+    await expect(page.locator('#scene-5 [role=alert]').first()).toBeVisible();
+
+    // 2) Límite de tasa (mock 429): el estado muestra los segundos.
+    await page.route('**/api/contact', (route) =>
+      route.fulfill({
+        status: 429,
+        contentType: 'application/json',
+        body: JSON.stringify({ code: 'rate_limited', retry_after_s: 42 }),
+      }),
+    );
+    await page.fill('#c-name', 'Ana');
+    await page.fill('#c-email', 'ana@example.com');
+    await page.fill('#c-msg', 'Hola');
+    await submit.click();
+    await expect(page.locator('#scene-5 [role=status]')).toContainText('42');
+
+    // 3) Éxito → toast + pulso de "Respuesta" de la consulta.
+    await page.unroute('**/api/contact');
+    await page.route('**/api/contact', (route) =>
+      route.fulfill({
+        status: 200,
+        contentType: 'application/json',
+        body: JSON.stringify({ status: 'sent' }),
+      }),
+    );
+    await page.fill('#c-name', 'Ana');
+    await page.fill('#c-email', 'ana@example.com');
+    await page.fill('#c-msg', 'Hola');
+    await submit.click();
+    await page.waitForTimeout(400);
+    const boost = await page.evaluate(() => window.__queryProbe?.boost ?? 0);
+    expect(boost, 'la consulta pulsa al enviar').toBeGreaterThan(0);
+    await expect(page.locator('[data-sonner-toast]').first()).toBeVisible();
+  });
+
+  test('el email se ensambla en cliente: no viaja en el HTML servido', async ({ page }) => {
+    await page.goto('/');
+    await page.waitForTimeout(4000);
+    const email = (await page.locator('[data-contact-email]').textContent())?.trim() ?? '';
+    expect(email).toContain('@');
+    const html = await (await page.request.get('/')).text();
+    expect(html).not.toContain(email);
+  });
+
   test('la consulta: tamaño acotado y nunca sobre texto sin atenuar', async ({ page }) => {
     // 4 tamaños × 6 escenas con asentamiento de reveal y cámara.
     test.setTimeout(240_000);

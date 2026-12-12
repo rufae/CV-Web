@@ -52,6 +52,8 @@ export interface QueryProbe {
   haloPx: number;
   overlap: boolean;
   opacity: number;
+  /** Destello actual (pulso de respuesta / fuentes del chat). */
+  boost: number;
 }
 
 declare global {

@@ -141,10 +141,11 @@ export function Query() {
     attenuation.current += (target - attenuation.current) * Math.min(1, delta * 12);
     if (Math.abs(target - attenuation.current) < 0.01) attenuation.current = target;
     const alpha = attenuation.current * birth;
+    // El pulso también enciende la opacidad (el tamaño está clampeado).
     const coreMat = coreRef.current?.material as THREE.SpriteMaterial | undefined;
-    if (coreMat !== undefined) coreMat.opacity = 0.95 * alpha;
+    if (coreMat !== undefined) coreMat.opacity = Math.min(1, 0.95 + query.boost * 0.05) * alpha;
     const haloMat = haloRef.current?.material as THREE.SpriteMaterial | undefined;
-    if (haloMat !== undefined) haloMat.opacity = 0.5 * alpha;
+    if (haloMat !== undefined) haloMat.opacity = Math.min(1, 0.5 + query.boost * 0.25) * alpha;
 
     // Sonda de diagnóstico para los tests e2e (no se renderiza nada).
     const probe = (window.__queryProbe ??= {
@@ -155,6 +156,7 @@ export function Query() {
       haloPx: 0,
       overlap: false,
       opacity: 1,
+      boost: 0,
     });
     probe.x = Math.round(sx);
     probe.y = Math.round(sy);
@@ -162,6 +164,7 @@ export function Query() {
     probe.haloPx = Math.round(haloPx * 10) / 10;
     probe.overlap = overlap.current;
     probe.opacity = Math.round(alpha * 100) / 100;
+    probe.boost = Math.round(query.boost * 100) / 100;
   });
 
   return (
