@@ -134,6 +134,8 @@ test.describe('experiencia: verificación de presupuestos visuales', () => {
     await page.setViewportSize({ width: 1440, height: 900 });
     await page.goto('/');
     await page.waitForTimeout(5500);
+    // La intro (≤2,5 s) ya terminó: se mide el estado en reposo.
+    await page.waitForFunction(() => document.documentElement.dataset.intro !== 'running');
     const shot = await page.screenshot();
     const ratio = await page.evaluate(
       (b64) =>
@@ -342,6 +344,42 @@ test.describe('experiencia: verificación de presupuestos visuales', () => {
     }
   });
 
+  test('el teaser del chat espera a cambiar de escena y se descarta', async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.goto('/');
+    await page.waitForTimeout(3000); // antes del umbral de 12 s
+    const teaser = page.locator('[data-chat-teaser]');
+    await expect(teaser).toHaveCount(0);
+    // Cambiar de escena (ya vio la portada) lo habilita.
+    await scrollToScene(page, 1);
+    await page.waitForTimeout(800);
+    await expect(teaser).toBeVisible();
+    // Descartable: la X lo quita y no vuelve en la sesión.
+    await teaser.getByRole('button').click();
+    await expect(teaser).toHaveCount(0);
+  });
+
+  test('la intro: ≤ 2,5 s, saltable y una vez por sesión', async ({ page }) => {
+    await page.goto('/');
+    // El canvas monta tras el primer idle: espera a que la intro exista.
+    await page.waitForFunction(() => document.documentElement.dataset.intro !== undefined, null, {
+      timeout: 15000,
+    });
+    if ((await page.evaluate(() => document.documentElement.dataset.intro)) === 'running') {
+      // Cualquier rueda la cancela (no espera a los 2,2 s).
+      await page.evaluate(() => window.dispatchEvent(new WheelEvent('wheel', { deltaY: 300 })));
+    }
+    await page.waitForFunction(() => document.documentElement.dataset.intro === 'done', null, {
+      timeout: 8000,
+    });
+    const ms = Number(await page.evaluate(() => document.documentElement.dataset.introMs));
+    expect(ms).toBeLessThanOrEqual(2500);
+    // Una vez por sesión: recargar no la vuelve a ejecutar.
+    await page.goto('/');
+    await page.waitForTimeout(2500);
+    expect(await page.evaluate(() => document.documentElement.dataset.intro)).toBeUndefined();
+  });
+
   test('reduced-motion: la consulta es un fotograma estático, sin canvas', async ({ page }) => {
     await page.emulateMedia({ reducedMotion: 'reduce' });
     await page.goto('/');
@@ -379,6 +417,7 @@ test.describe('experiencia: verificación de presupuestos visuales', () => {
     await page.setViewportSize({ width: 1440, height: 900 });
     await page.goto('/');
     await page.waitForTimeout(5500);
+    await page.waitForFunction(() => document.documentElement.dataset.intro !== 'running');
     const luminance = await sampleScreenshot(
       page,
       { x: 0, y: 0, width: 1440, height: 900 },

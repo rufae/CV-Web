@@ -16,21 +16,27 @@ const TEASER_KEY = 'cvweb.chat.teaser';
 export function ChatLauncher({ open, onToggle }: ChatLauncherProps) {
   const { t } = useI18n();
   const scene = useExperience((state) => state.scene);
-  const [teaser, setTeaser] = useState(false);
+  const [armed, setArmed] = useState(false);
+  const [leftHero, setLeftHero] = useState(false);
+  const [dismissed, setDismissed] = useState(
+    () => typeof window !== 'undefined' && window.sessionStorage.getItem(TEASER_KEY) !== null,
+  );
+
+  // El teaser NO compite con el CTA desde el primer segundo: aparece cuando
+  // el usuario cambia de escena (ya vio la portada) o a los 12 s, lo que
+  // llegue antes. Una vez por sesión y descartable.
+  useEffect(() => {
+    if (scene !== 0) setLeftHero(true);
+  }, [scene]);
 
   useEffect(() => {
-    if (open || typeof window === 'undefined') {
-      return;
-    }
-    if (window.sessionStorage.getItem(TEASER_KEY) !== null) {
-      return;
-    }
-    const timer = window.setTimeout(() => setTeaser(true), 8000);
+    if (open || dismissed || typeof window === 'undefined') return undefined;
+    const timer = window.setTimeout(() => setArmed(true), 12000);
     return () => window.clearTimeout(timer);
-  }, [open]);
+  }, [open, dismissed]);
 
   const dismissTeaser = () => {
-    setTeaser(false);
+    setDismissed(true);
     try {
       window.sessionStorage.setItem(TEASER_KEY, '1');
     } catch {
@@ -38,14 +44,15 @@ export function ChatLauncher({ open, onToggle }: ChatLauncherProps) {
     }
   };
 
-  // El teaser solo se muestra al llegar (escena 0) para no tapar contenido de
-  // las escenas con botones a la derecha; se descarta con la X o al hablar.
-  const showTeaser = teaser && !open && scene === 0;
+  const showTeaser = (armed || leftHero) && !open && !dismissed;
 
   return (
     <div className="fixed bottom-[max(1.5rem,env(safe-area-inset-bottom))] right-6 z-50 flex flex-col items-end gap-3">
       {showTeaser && (
-        <div className="flex max-w-[240px] items-start gap-2 rounded-xl border border-border bg-surface p-3 t-body-sm shadow-elevated">
+        <div
+          data-chat-teaser=""
+          className="flex max-w-[240px] items-start gap-2 rounded-xl border border-border bg-surface p-3 t-body-sm shadow-elevated"
+        >
           <p className="text-foreground">{t.chat.teaser}</p>
           <button
             type="button"

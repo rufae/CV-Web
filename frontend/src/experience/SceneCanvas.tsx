@@ -6,6 +6,7 @@ import { EffectComposer, Bloom, Vignette } from '@react-three/postprocessing';
 import { useI18n } from '@/shared/lib/i18n';
 
 import { CameraRig } from './CameraRig';
+import { startIntro } from './intro';
 import { Converge } from './Converge';
 import { ParticleField } from './ParticleField';
 import { Pipeline } from './Pipeline';
@@ -53,6 +54,8 @@ export default function SceneCanvas() {
     document.addEventListener('visibilitychange', onVisibility);
     return () => document.removeEventListener('visibilitychange', onVisibility);
   }, []);
+  // Intro de apertura: una vez por sesión, saltable (≤ 2,5 s).
+  useEffect(() => startIntro(), []);
 
   const labels = {
     retrieval: t.aiLab.pipelineNodes.retrieval,

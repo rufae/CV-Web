@@ -4,6 +4,7 @@ import * as THREE from 'three';
 
 import { useApiStatus } from '@/features/chat/useApiStatus';
 
+import { introProgress } from './intro';
 import { layoutFit, pipelineGroupY, queryPath, queryPositionAt } from './layout';
 import {
   QUERY_ATTENUATED,
@@ -111,9 +112,12 @@ export function Query() {
       query.pos.z,
     );
 
+    // Intro: la consulta "nace" (crece y aparece) junto al CTA; después, 1.
+    const birth = introProgress(performance.now());
+
     // Tamaño CONSTANTE en píxeles CSS, con clamp duro.
-    const corePx = clampPx(QUERY_CORE_PX * pulse * glow, QUERY_MAX_CORE_PX);
-    const haloPx = clampPx(QUERY_HALO_PX * pulse * glow, QUERY_MAX_HALO_PX);
+    const corePx = clampPx(QUERY_CORE_PX * pulse * glow * (0.35 + 0.65 * birth), QUERY_MAX_CORE_PX);
+    const haloPx = clampPx(QUERY_HALO_PX * pulse * glow * (0.35 + 0.65 * birth), QUERY_MAX_HALO_PX);
     const coreScale = spriteScaleForPx(corePx, fov, size.height);
     const haloScale = spriteScaleForPx(haloPx, fov, size.height);
     if (coreRef.current !== null) coreRef.current.scale.set(coreScale, coreScale, 1);
@@ -136,7 +140,7 @@ export function Query() {
     const target = overlap.current ? QUERY_ATTENUATED : 1;
     attenuation.current += (target - attenuation.current) * Math.min(1, delta * 12);
     if (Math.abs(target - attenuation.current) < 0.01) attenuation.current = target;
-    const alpha = attenuation.current;
+    const alpha = attenuation.current * birth;
     const coreMat = coreRef.current?.material as THREE.SpriteMaterial | undefined;
     if (coreMat !== undefined) coreMat.opacity = 0.95 * alpha;
     const haloMat = haloRef.current?.material as THREE.SpriteMaterial | undefined;
