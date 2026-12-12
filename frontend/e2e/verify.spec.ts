@@ -275,6 +275,89 @@ test.describe('experiencia: verificación de presupuestos visuales', () => {
     await expect(panel.getByText(/cookies/i).first()).toBeVisible();
   });
 
+  test('la consulta: tamaño acotado y nunca sobre texto sin atenuar', async ({ page }) => {
+    // 4 tamaños × 6 escenas con asentamiento de reveal y cámara.
+    test.setTimeout(240_000);
+    // Misma lista que la producción (query-overlap.ts): no se importa aquí
+    // porque e2e compila aparte del alias @/.
+    const TEXT_SELECTOR =
+      'h1,h2,h3,h4,p,a,button,label,input,textarea,select,li,blockquote,time,span,code,strong,em,small,text';
+    interface Probe {
+      x: number;
+      y: number;
+      radius: number;
+      corePx: number;
+      haloPx: number;
+      overlap: boolean;
+      opacity: number;
+    }
+    for (const size of SIZES) {
+      await page.setViewportSize(size);
+      await page.goto('/');
+      await page.waitForTimeout(4500);
+      for (let i = 0; i < 6; i++) {
+        await scrollToScene(page, i);
+        await page.waitForTimeout(1800); // reveal (0,74 s) + atenuación (~0,3 s)
+        const probe = await page.evaluate(
+          () => (window as unknown as { __queryProbe?: Probe }).__queryProbe ?? null,
+        );
+        expect(probe, `sonda de la consulta en ${size.width}x${size.height} scene-${i}`).not.toBeNull();
+        // Clamp duro del diseño (a DPR 1): núcleo ≤ 14 px y halo ≤ 64 px.
+        expect(probe!.corePx, `núcleo en scene-${i} ${size.width}x${size.height}`).toBeLessThanOrEqual(14);
+        expect(probe!.haloPx, `halo en scene-${i} ${size.width}x${size.height}`).toBeLessThanOrEqual(64);
+        if (probe!.x < 0 || probe!.x > size.width || probe!.y < 0 || probe!.y > size.height) continue;
+
+        // Verificación INDEPENDIENTE del solape: rects reales de texto visibles
+        // contra el círculo proyectado (no se fía de la sonda).
+        const hits = await page.evaluate(
+          ({ x, y, r, selector }) => {
+            const items = Array.from(document.querySelectorAll(selector))
+              .filter((el) => {
+                if (el.getClientRects().length === 0) return false;
+                if (el.matches('span,li,text') && (el.textContent ?? '').trim() === '') return false;
+                return true;
+              })
+              .map((el) => ({ el, rect: el.getBoundingClientRect() }))
+              .filter(({ rect }) => rect.width > 1 && rect.height > 1);
+            return items
+              .filter(({ rect }) => {
+                const nx = Math.max(rect.left, Math.min(x, rect.right));
+                const ny = Math.max(rect.top, Math.min(y, rect.bottom));
+                return Math.hypot(nx - x, ny - y) <= r;
+              })
+              .map(
+                ({ el, rect }) =>
+                  `${el.tagName} "${(el.textContent ?? '').trim().slice(0, 20)}" [${Math.round(rect.x)},${Math.round(rect.y)} ${Math.round(rect.width)}x${Math.round(rect.height)}]`,
+              );
+          },
+          { x: probe!.x, y: probe!.y, r: probe!.radius, selector: TEXT_SELECTOR },
+        );
+        if (hits.length > 0) {
+          expect(
+            probe!.opacity,
+            `consulta (${probe!.x},${probe!.y} r=${probe!.radius} op=${probe!.opacity} overlap=${probe!.overlap}) sobre texto en ${size.width}x${size.height} scene-${i}: ${hits.join(' | ')}`,
+          ).toBeLessThanOrEqual(0.3);
+        }
+      }
+    }
+  });
+
+  test('reduced-motion: la consulta es un fotograma estático, sin canvas', async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await page.goto('/');
+    await page.waitForTimeout(2500);
+    expect(await page.evaluate(() => document.documentElement.dataset.mode)).toBe('static');
+    expect(await page.locator('canvas').count()).toBe(0);
+    const box = await page.evaluate(() => {
+      const el = document.querySelector<HTMLElement>('[data-static-query]');
+      if (el === null) return null;
+      const r = el.getBoundingClientRect();
+      return { w: Math.round(r.width), h: Math.round(r.height) };
+    });
+    // Mismo aspecto que en 3D: halo de 64 px y núcleo de 14 px, fijos.
+    expect(box).toEqual({ w: 64, h: 64 });
+  });
+
   test('axe-core: sin violaciones críticas ni serias', async ({ page }) => {
     await page.setViewportSize({ width: 1440, height: 900 });
     await page.goto('/');

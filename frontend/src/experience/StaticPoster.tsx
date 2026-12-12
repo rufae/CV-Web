@@ -64,12 +64,28 @@ export function StaticPoster() {
             opacity={node.hot ? 0.9 : 0.6}
           />
         ))}
-        {/* La consulta, fija en un fotograma estático (modo simple/reduced-motion). */}
-        <g aria-hidden="true">
-          <circle cx={50} cy={88} r={4.6} fill="hsl(var(--accent) / 0.18)" />
-          <circle cx={50} cy={88} r={1.6} fill="#ffffff" />
-        </g>
       </svg>
+      {/* La consulta, fija en un fotograma estático (modo simple/reduced-motion):
+          mismo aspecto que en 3D (degradados radiales, halo cian aditivo) y
+          tamaño en px, no en unidades del viewBox. Sin animación. */}
+      <div
+        aria-hidden="true"
+        data-static-query=""
+        className="absolute left-1/2 top-[88%] h-16 w-16 -translate-x-1/2 -translate-y-1/2"
+        style={{
+          background:
+            'radial-gradient(circle, rgba(56,189,248,0.45) 0%, rgba(56,189,248,0.21) 22%, rgba(56,189,248,0.06) 50%, rgba(56,189,248,0) 100%)',
+          mixBlendMode: 'screen',
+        }}
+      >
+        <div
+          className="absolute left-1/2 top-1/2 h-3.5 w-3.5 -translate-x-1/2 -translate-y-1/2 rounded-full"
+          style={{
+            background:
+              'radial-gradient(circle, #ffffff 0%, #ffffff 32%, rgba(255,255,255,0.82) 50%, rgba(214,240,255,0.38) 68%, rgba(140,212,255,0) 100%)',
+          }}
+        />
+      </div>
     </div>
   );
 }
