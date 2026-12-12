@@ -18,6 +18,16 @@ export interface ExperienceFact {
   technologies: string[];
 }
 
+export interface EducationFact {
+  id: string;
+  title: string;
+  center: string;
+  /** Periodo en texto (la única fuente de fechas de la trayectoria). */
+  period: string;
+  /** Fecha de entrega del capstone (si aplica). */
+  capstone?: string;
+}
+
 export interface ProjectFact {
   name: string;
   description: string;
@@ -40,6 +50,7 @@ export interface Facts {
   generated_at: string;
   profile: ProfileFact;
   experience: ExperienceFact[];
+  education: EducationFact[];
   projects: ProjectFact[];
   skills: SkillCategoryFact[];
   certifications: string[];

@@ -27,6 +27,13 @@ const PATTERNS: Array<[RegExp, string]> = [
     /['"][^'"\n]*\b(reclaim|recall|rechazo|fugas|refusal|leaks|latencia|p50|p95)[^'"\n]*\b\d+[.,]\d+[^'"\n]*['"]/i,
     'nombre de métrica y valor en el mismo string',
   ],
+  // Fechas: la trayectoria se sirve desde facts.json, no de literales.
+  [/\b20\d{2}-\d{2}-\d{2}\b/, 'fecha ISO escrita a mano'],
+  [/\b20\d{2}\s*[/-]\s*20\d{2}\b/, 'rango de años escrito a mano'],
+  [
+    /\b(?:sept|ene|feb|mar|abr|may|jun|jul|ago|sep|oct|nov|dic)[a-záéíóú]*\s+20\d{2}\b/i,
+    'mes + año escrito a mano (la fuente es facts.json)',
+  ],
 ];
 
 function sourceFiles(dir: string): string[] {

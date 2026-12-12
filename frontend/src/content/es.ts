@@ -121,6 +121,7 @@ export const ES: Dictionary = {
     items: [
       {
         id: 'rafita',
+        short: 'Rafita',
         type: 'IA / RAG',
         title: 'Rafita — asistente personal local y privado',
         problem:
@@ -164,6 +165,7 @@ export const ES: Dictionary = {
       },
       {
         id: 'twin',
+        short: 'Gemelo digital',
         type: 'IA / RAG',
         title: 'Gemelo digital de este sitio — Rafita con capas de privacidad',
         problem:
@@ -198,6 +200,7 @@ export const ES: Dictionary = {
       },
       {
         id: 'ragevals',
+        short: 'ragevals',
         type: 'Open source / Evaluación',
         title: 'ragevals — mide si tu RAG (o tu agente) funciona de verdad',
         problem:
@@ -228,6 +231,7 @@ export const ES: Dictionary = {
       },
       {
         id: 'servibot',
+        short: 'Servibot',
         type: 'IA / Agentes · TFM',
         title: 'Servibot — agente autónomo multimodal (TFM del máster)',
         problem:
@@ -241,7 +245,7 @@ export const ES: Dictionary = {
         ],
         results: [
           { value: '14', label: 'tests con CI' },
-          { value: 'dic 2025 – ene 2026', label: 'entrega del máster (capstone)' },
+          { value: '{{capstone}}', label: 'entrega del máster (capstone)' },
           { value: 'Plan→Ejecuta→Evalúa', label: 'bucle del agente' },
         ],
         decisions: [
@@ -332,6 +336,7 @@ export const ES: Dictionary = {
       '¿Cuál es la capital de Francia?',
     ],
     detail: 'Ver ingeniería completa',
+    showThresholds: 'ver umbrales',
   },
   experience: {
     eyebrow: 'EXPERIENCIA',
@@ -341,7 +346,6 @@ export const ES: Dictionary = {
     roles: [
       {
         title: 'Full Stack Developer',
-        period: 'jun 2025 – actualidad',
         tag: 'Jornada completa',
         summary:
           'Desarrollo de aplicaciones web, Android e iOS con APIs RESTful en equipos ágiles.',
@@ -366,7 +370,6 @@ export const ES: Dictionary = {
       },
       {
         title: 'Mobile App Developer',
-        period: 'mar 2025 – jun 2025',
         tag: 'Prácticas (CFGS DAM)',
         summary:
           'App Android y backend con Node.js/Express, pruebas, depuración y documentación técnica.',
@@ -386,7 +389,6 @@ export const ES: Dictionary = {
     masterTag: 'Máster',
     masterTitle: 'Desarrollador 10x con IA',
     masterCenter: 'IIA — Instituto Inteligencia Artificial',
-    masterPeriod: 'Intensivo · 3 meses · remoto',
     subjectsTitle: 'Asignaturas',
     subjects: [
       {
@@ -487,7 +489,7 @@ export const ES: Dictionary = {
       },
     ],
     cfgsTitle: 'CFGS Técnico Superior en Desarrollo de Aplicaciones Multiplataforma (DAM)',
-    cfgsCenter: 'SAFA Ntra. Sra. de los Reyes, Sevilla · 2023/2025',
+    cfgsCenter: 'SAFA Ntra. Sra. de los Reyes, Sevilla',
     cfgsText: 'Obtenido con matrícula de honor 9,2 Nota Media.',
     certificationsTitle: 'Certificaciones',
     certifications: [
@@ -503,6 +505,7 @@ export const ES: Dictionary = {
     title: 'Tecnologías y nivel de evidencia',
     lead: 'Sin porcentajes: cada nivel indica cuánto lo he usado y dónde puedes verlo.',
     levels: ['Uso diario', 'En proyectos'],
+    full: 'Stack completo',
     evidence: 'Ver evidencia',
     empty: '—',
     groups: [
@@ -618,6 +621,10 @@ export const ES: Dictionary = {
     availabilityText: 'Abierto a puestos de IA aplicada, colaboraciones y proyectos de IA local.',
     linksTitle: 'Enlaces',
     copyEmail: 'Copiar email',
+    copied: '¡Copiado!',
+    privacyNote: 'Uso tus datos solo para responderte',
+    moreInfo: 'Más información',
+    emailAddress: 'rafaelcastanoblanca1805@gmail.com',
     sent: '¡Mensaje enviado correctamente! Te responderé pronto.',
     validationName: 'Indica tu nombre (máximo 100 caracteres).',
     validationEmail: 'El email no parece válido.',
@@ -652,7 +659,7 @@ export const ES: Dictionary = {
       'Fuentes y tipografías autoalojadas: esta página no hace peticiones a terceros.',
     rightsTitle: 'Tus derechos (RGPD)',
     rightsText:
-      'Puedes ejercer tus derechos de acceso, rectificación, supresión y oposición escribiendo a',
+      'Puedes ejercer tus derechos de acceso, rectificación, supresión y oposición escribiendo a rafaelcastanoblanca1805@gmail.com.',
   },
   footer: {
     tagline: 'Ingeniero de software especializado en IA aplicada.',
@@ -706,7 +713,7 @@ export const ES: Dictionary = {
       lead: 'El viaje de una consulta, paso a paso',
     },
     scene3: { title: 'Trayectoria', lead: 'De DAM a ingeniero de IA aplicada' },
-    scene4: { title: 'Stack', lead: 'Distancia al núcleo = nivel de evidencia' },
+    scene4: { title: 'Stack', lead: 'Lo que uso a diario, y lo que estoy aprendiendo.' },
     scene5: { title: 'Hablemos', lead: 'Escríbeme o sígueme' },
     sceneNames: ['Inicio', 'Proyectos', 'AI Lab', 'Trayectoria', 'Stack', 'Contacto'],
     scenesLabel: 'Escenas del viaje',

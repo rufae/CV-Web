@@ -6,49 +6,66 @@ import { useI18n } from '@/shared/lib/i18n';
 import { DetailPanel } from './DetailPanel';
 import { Reveal, SceneSection } from './SceneSection';
 
-/** Escena 1 · Proyectos: constelación de 4 nodos unidos por un hilo tenue.
- *  El nombre aparece AL ACERCARSE (hover/focar); el detalle, en el panel.
- *  Cada nodo es un botón con nombre accesible completo (nunca solo hover). */
+/**
+ * Vértices de la constelación en % de la banda: ÚNICA fuente de coordenadas.
+ * De aquí salen las líneas del hilo (SVG) y la posición de los marcadores
+ * (botones). El punto visible se centra EXACTAMENTE en el vértice (regla
+ * `translate(-50%, -22px)` con anillo de 44 px), así marcador y vértice nunca
+ * se desalinean (antes el botón se centraba pero el punto iba arriba: ~40 px
+ * de desfase). El test e2e lo verifica a 4 tamaños (< 4 px).
+ */
+const VERTICES: Array<{ x: number; y: number }> = [
+  { x: 14, y: 62 },
+  { x: 38, y: 24 },
+  { x: 63, y: 60 },
+  { x: 84, y: 28 },
+];
+
+const EDGES: Array<[number, number]> = [
+  [0, 1],
+  [1, 2],
+  [2, 3],
+  [0, 2],
+];
+
+/** Escena 1 · Proyectos: constelación con nombre SIEMPRE visible.
+ *  El nombre es el título del proyecto; el tipo va debajo, en mono pequeña.
+ *  Clic o Enter abre el panel con el caso de estudio. */
 export function ProjectsScene() {
   const { t } = useI18n();
   const [active, setActive] = useState<CaseStudy | null>(null);
   const items = t.projects.items;
 
   return (
-    <SceneSection id="scene-1">
+    <SceneSection id="scene-1" className="flex min-h-[110vh] flex-col justify-start pb-28 pt-24 md:justify-center md:pb-0 md:pt-0">
       <div className="w-full px-6 md:px-12">
-        <div className="mx-auto max-w-[1200px]">
+        <div className="mx-auto flex min-h-[74vh] max-w-[1200px] flex-col">
           <Reveal className="text-scrim">
             <p className="eyebrow mb-4">01</p>
-            <h2 className="t-h2 font-bold text-foreground">
-              {t.journey.scene1.title}
-            </h2>
-            <p className="mt-4 max-w-[62ch] t-body text-muted-foreground">
-              {t.journey.scene1.lead}
-            </p>
+            <h2 className="t-h2 font-bold text-foreground">{t.journey.scene1.title}</h2>
+            <p className="mt-4 max-w-[62ch] t-body text-muted-foreground">{t.journey.scene1.lead}</p>
           </Reveal>
 
-          <Reveal order={1} className="mt-10">
-            <div className="const-band">
-              {/* Hilo de la constelación (decorativo) */}
+          {/* Banda de la constelación: ocupa el espacio libre y la centra. */}
+          <Reveal order={1} className="relative mt-8 flex-1">
+            <div
+              className="const-band"
+              data-vertices={JSON.stringify(VERTICES.map((v) => [v.x, v.y]))}
+            >
+              {/* Hilo de la constelación (decorativo) desde los MISMOS vértices */}
               <svg
                 viewBox="0 0 100 100"
                 preserveAspectRatio="none"
                 aria-hidden="true"
-                className="absolute inset-0 hidden h-full w-full sm:block"
+                className="absolute inset-0 h-full w-full"
               >
-                {[
-                  ['14%', '62%', '38%', '24%'],
-                  ['38%', '24%', '63%', '60%'],
-                  ['63%', '60%', '88%', '28%'],
-                  ['14%', '62%', '63%', '60%'],
-                ].map(([x1, y1, x2, y2], i) => (
+                {EDGES.map(([a, b], i) => (
                   <line
                     key={i}
-                    x1={x1}
-                    y1={y1}
-                    x2={x2}
-                    y2={y2}
+                    x1={`${VERTICES[a].x}%`}
+                    y1={`${VERTICES[a].y}%`}
+                    x2={`${VERTICES[b].x}%`}
+                    y2={`${VERTICES[b].y}%`}
                     stroke="hsl(var(--border))"
                     strokeWidth={1}
                     vectorEffect="non-scaling-stroke"
@@ -56,24 +73,32 @@ export function ProjectsScene() {
                 ))}
               </svg>
 
-              {items.map((item, i) => (
-                <button
-                  key={item.id}
-                  type="button"
-                  onClick={() => setActive(item)}
-                  aria-label={`${item.title} — ${item.type}`}
-                  className={`const-node const-node-${i} group flex w-32 flex-col items-center text-center sm:w-36`}
-                >
-                  <span
-                    aria-hidden="true"
-                    className="h-3 w-3 rounded-full border border-accent/60 bg-accent/20 transition-transform duration-150 group-hover:scale-125 group-focus-visible:scale-125"
-                  />
-                  <span className="mono-label mt-2 text-muted-foreground">{item.type}</span>
-                  <span className="mt-1 text-sm font-semibold leading-snug text-foreground opacity-0 transition-[opacity,transform] duration-150 group-hover:translate-y-0 group-hover:opacity-100 group-focus-visible:translate-y-0 group-focus-visible:opacity-100 translate-y-1">
-                    {item.title}
-                  </span>
-                </button>
-              ))}
+              {items.map((item, i) => {
+                const vertex = VERTICES[i];
+                if (vertex === undefined) return null;
+                return (
+                  <button
+                    key={item.id}
+                    type="button"
+                    onClick={() => setActive(item)}
+                    aria-label={`${item.title} — ${item.type}`}
+                    className={`const-node const-node-${i} group w-28 sm:w-36`}
+                    style={{ left: `${vertex.x}%`, top: `${vertex.y}%` }}
+                  >
+                    {/* Anillo de 44 px: target táctil y tamaño de nodo ✓ */}
+                    <span
+                      aria-hidden="true"
+                      className="node-ring flex h-11 w-11 items-center justify-center rounded-full border border-accent/50 bg-accent/10 transition-transform duration-150 group-hover:scale-110 group-focus-visible:scale-110"
+                    >
+                      <span className="h-2.5 w-2.5 rounded-full bg-accent-strong" />
+                    </span>
+                    <span className="mt-2 text-center text-base font-semibold leading-snug text-foreground">
+                      {item.short}
+                    </span>
+                    <span className="mono-label mt-0.5 text-center text-muted-foreground">{item.type}</span>
+                  </button>
+                );
+              })}
             </div>
           </Reveal>
         </div>

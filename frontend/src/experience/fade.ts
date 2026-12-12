@@ -16,6 +16,10 @@ export function useWindowFade(
   window: [number, number],
   onFade?: (fade: number) => void,
   speed = 2.5,
+  /** `false` cuando los hijos gestionan SU opacidad (nodos del pipeline/
+   *  trayectoria): aquí solo se marca `visible` y se expone `userData.fade`
+   *  para que no haya dos escritores del mismo material en el mismo frame. */
+  manageMaterials = true,
 ): void {
   useFrame((_, delta) => {
     const group = ref.current;
@@ -28,6 +32,10 @@ export function useWindowFade(
     group.userData['fade'] = fade;
 
     group.visible = fade > 0.01;
+    if (!manageMaterials) {
+      onFade?.(fade);
+      return;
+    }
     group.traverse((obj) => {
       const material = (obj as THREE.Mesh).material as THREE.Material | undefined;
       if (material === undefined || !('opacity' in material)) return;

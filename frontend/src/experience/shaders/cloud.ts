@@ -1,11 +1,14 @@
 /**
  * Shader de la nube de embeddings: `THREE.Points` con un material propio.
- * Cada partícula tiene cluster (constelación), activo (iluminada por el RAG)
- * y semilla. Reglas anti-saturación:
+ * Cada partícula tiene cluster (constelación), densidad (núcleo vs. disperso),
+ * activo (iluminada por el RAG) y semilla. Reglas anti-saturación:
  *  - tamaño de punto CLAMPADO (1–6 px CSS); nunca explota con la atenuación.
  *  - fade a medida que el punto se acerca a la cámara (los puntos junto a la
  *    cámara en la escena 0 no pueden apilar AdditiveBlending).
  *  - alfa por punto bajo (0.15–0.4); color por debajo de 1.0 salvo destacados.
+ * Contraste de profundidad (Bloque 2): lo cercano gana tamaño y brillo; lo
+ * lejano se apaga. `aDensity` (núcleo del clúster vs. disperso) hace legible
+ * el espacio de embeddings sin añadir ruido.
  */
 
 export const cloudVertex = /* glsl */ `
@@ -16,10 +19,13 @@ export const cloudVertex = /* glsl */ `
   attribute float aCluster;
   attribute float aActive;
   attribute float aSeed;
+  attribute float aDensity;
 
   varying float vActive;
   varying float vSeed;
   varying float vNearFade;
+  varying float vDepth;
+  varying float vDensity;
 
   void main() {
     vec3 pos = position;
@@ -38,14 +44,18 @@ export const cloudVertex = /* glsl */ `
     // Los puntos pegados a la cámara se desvanecen (evita mancha blanca).
     vNearFade = smoothstep(1.2, 4.5, dist);
 
-    // Tamaño: atenuación suave + CLAMP 1..6 px CSS (x DPR para framebuffer).
-    float base = mix(1.8, 3.2, aActive) * uQuality;
-    float atten = base * (10.0 / dist);
+    // Contraste de profundidad: 1 = cerca, 0 = lejano.
+    vDepth = smoothstep(26.0, 5.0, dist);
+
+    // Tamaño: atenuación suave + ganancia de cercanía + CLAMP 1..6 px CSS.
+    float base = mix(2.2, 3.6, aActive) * uQuality;
+    float atten = base * (10.0 / dist) * (0.7 + 0.6 * vDepth);
     float css = clamp(atten, 1.0, 6.0);
     gl_PointSize = css * uPixelRatio;
 
     vActive = aActive;
     vSeed = aSeed;
+    vDensity = aDensity;
   }
 `;
 
@@ -56,6 +66,8 @@ export const cloudFragment = /* glsl */ `
   varying float vActive;
   varying float vSeed;
   varying float vNearFade;
+  varying float vDepth;
+  varying float vDensity;
 
   void main() {
     if (vNearFade < 0.02) discard;
@@ -74,8 +86,11 @@ export const cloudFragment = /* glsl */ `
 
     vec3 col = mix(uColorDim, uColorActive, lit);
     col *= 0.82 + 0.18 * fract(vSeed * 13.733);
+    // Profundidad: lo cercano más brillante, lo lejano se apaga.
+    col *= 0.65 + 0.7 * vDepth;
 
-    float alpha = circle * mix(0.16, 0.5, lit) * vNearFade;
+    // Núcleo de clúster (densidad 1) visible; disperso (0.45) tenue.
+    float alpha = circle * mix(0.18, 0.55, lit) * (0.5 + 0.9 * vDepth) * mix(0.45, 1.0, vDensity) * vNearFade;
 
     gl_FragColor = vec4(col, alpha);
   }

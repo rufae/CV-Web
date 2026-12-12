@@ -17,6 +17,8 @@ export interface CaseStudy {
   id: string;
   type: string;
   title: string;
+  /** Nombre corto visible en la constelación (el título largo va al panel). */
+  short: string;
   problem: string;
   built: string[];
   results: CaseResult[];
@@ -67,7 +69,6 @@ export interface SubjectRow {
 
 export interface ExperienceRole {
   title: string;
-  period: string;
   tag: string;
   summary: string;
   bullets: string[];
@@ -199,6 +200,8 @@ export interface Dictionary {
     challengeText: string;
     challengePrompts: [string, string, string];
     detail: string;
+    /** Enlace 'ver umbrales' bajo las cifras (los umbrales viven en el panel). */
+    showThresholds: string;
   };
   experience: {
     eyebrow: string;
@@ -214,7 +217,6 @@ export interface Dictionary {
     masterTag: string;
     masterTitle: string;
     masterCenter: string;
-    masterPeriod: string;
     subjectsTitle: string;
     subjects: SubjectRow[];
     tfmTitle: string;
@@ -238,6 +240,8 @@ export interface Dictionary {
     title: string;
     lead: string;
     levels: [string, string];
+    /** Botón que abre el panel con el stack completo. */
+    full: string;
     evidence: string;
     empty: string;
     groups: StackGroup[];
@@ -268,6 +272,14 @@ export interface Dictionary {
     availabilityText: string;
     linksTitle: string;
     copyEmail: string;
+    /** Confirmación de copia al portapapeles. */
+    copied: string;
+    /** Nota breve de privacidad bajo el botón de enviar. */
+    privacyNote: string;
+    /** Enlace que abre el panel de privacidad. */
+    moreInfo: string;
+    /** Dirección de contacto (se ensambla en cliente: nunca en el HTML). */
+    emailAddress: string;
     sent: string;
     validationName: string;
     validationEmail: string;

@@ -121,6 +121,7 @@ export const EN: Dictionary = {
     items: [
       {
         id: 'rafita',
+        short: 'Rafita',
         type: 'AI / RAG',
         title: 'Rafita — local, private personal assistant',
         problem:
@@ -164,6 +165,7 @@ export const EN: Dictionary = {
       },
       {
         id: 'twin',
+        short: 'Digital twin',
         type: 'AI / RAG',
         title: 'Digital twin of this site — Rafita with privacy layers',
         problem:
@@ -196,6 +198,7 @@ export const EN: Dictionary = {
       },
       {
         id: 'ragevals',
+        short: 'ragevals',
         type: 'Open source / Evaluation',
         title: 'ragevals — measure whether your RAG (or agent) actually works',
         problem:
@@ -226,6 +229,7 @@ export const EN: Dictionary = {
       },
       {
         id: 'servibot',
+        short: 'Servibot',
         type: 'AI / Agents · Thesis',
         title: 'Servibot — autonomous multimodal agent (master’s capstone)',
         problem:
@@ -239,7 +243,7 @@ export const EN: Dictionary = {
         ],
         results: [
           { value: '14', label: 'tests with CI' },
-          { value: 'Dec 2025 – Jan 2026', label: 'master’s capstone delivery' },
+          { value: '{{capstone}}', label: 'master’s capstone delivery' },
           { value: 'Plan→Execute→Evaluate', label: 'agent loop' },
         ],
         decisions: [
@@ -330,6 +334,7 @@ export const EN: Dictionary = {
       'What is the capital of France?',
     ],
     detail: 'View full engineering',
+    showThresholds: 'show thresholds',
   },
   experience: {
     eyebrow: 'EXPERIENCE',
@@ -339,7 +344,6 @@ export const EN: Dictionary = {
     roles: [
       {
         title: 'Full Stack Developer',
-        period: 'Jun 2025 – present',
         tag: 'Full-time',
         summary: 'Web, Android and iOS applications with RESTful APIs in agile teams.',
         bullets: [
@@ -363,7 +367,6 @@ export const EN: Dictionary = {
       },
       {
         title: 'Mobile App Developer',
-        period: 'Mar 2025 – Jun 2025',
         tag: 'Internship (CFGS DAM)',
         summary: 'Android app and Node.js/Express backend, testing, debugging and documentation.',
         bullets: [
@@ -382,7 +385,6 @@ export const EN: Dictionary = {
     masterTag: 'Master',
     masterTitle: '10x AI Developer',
     masterCenter: 'IIA — Institute of Artificial Intelligence',
-    masterPeriod: 'Intensive · 3 months · remote',
     subjectsTitle: 'Subjects',
     subjects: [
       {
@@ -482,7 +484,7 @@ export const EN: Dictionary = {
       },
     ],
     cfgsTitle: 'Higher Vocational Degree in Multiplatform Application Development (DAM)',
-    cfgsCenter: 'SAFA Ntra. Sra. de los Reyes, Seville (Spain) · 2023/2025',
+    cfgsCenter: 'SAFA Ntra. Sra. de los Reyes, Seville (Spain)',
     cfgsText: 'Graduated with excellent grades.',
     certificationsTitle: 'Certifications',
     certifications: [
@@ -498,6 +500,7 @@ export const EN: Dictionary = {
     title: 'Technologies and level of evidence',
     lead: 'No percentages: each level says how much I have used it and where you can see it.',
     levels: ['Daily use', 'In projects'],
+    full: 'All technologies',
     evidence: 'View evidence',
     empty: '—',
     groups: [
@@ -613,6 +616,10 @@ export const EN: Dictionary = {
     availabilityText: 'Open to applied-AI roles, collaborations and local-AI projects.',
     linksTitle: 'Links',
     copyEmail: 'Copy email',
+    copied: 'Copied!',
+    privacyNote: 'I only use your data to reply to you',
+    moreInfo: 'Learn more',
+    emailAddress: 'rafaelcastanoblanca1805@gmail.com',
     sent: 'Message sent successfully! I will get back to you soon.',
     validationName: 'Please enter your name (max 100 characters).',
     validationEmail: 'That email does not look valid.',
@@ -646,7 +653,7 @@ export const EN: Dictionary = {
     noThirdParties: 'Self-hosted fonts and assets: this page makes no third-party requests.',
     rightsTitle: 'Your rights (GDPR)',
     rightsText:
-      'You can exercise your rights of access, rectification, erasure and objection by writing to',
+      'You can exercise your rights of access, rectification, erasure and objection by writing to rafaelcastanoblanca1805@gmail.com.',
   },
   footer: {
     tagline: 'Software engineer specialised in applied AI.',
@@ -700,7 +707,7 @@ export const EN: Dictionary = {
       lead: "One query's journey, step by step",
     },
     scene3: { title: 'Path', lead: 'From DAM to applied-AI engineer' },
-    scene4: { title: 'Stack', lead: 'Distance from the core = level of evidence' },
+    scene4: { title: 'Stack', lead: 'What I use daily, and what I am learning.' },
     scene5: { title: 'Contact', lead: 'Write me or follow me' },
     sceneNames: ['Home', 'Projects', 'AI Lab', 'Path', 'Stack', 'Contact'],
     scenesLabel: 'Journey scenes',

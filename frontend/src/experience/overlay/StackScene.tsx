@@ -1,126 +1,136 @@
+import { useState } from 'react';
+
 import { useI18n } from '@/shared/lib/i18n';
 
 import { Reveal, SceneSection } from './SceneSection';
+import { StackPanel } from './StackPanel';
 
 const CORE = 46;
 const RINGS = [
   { r: 108, key: 'daily' },
   { r: 172, key: 'projects' },
   { r: 236, key: 'learning' },
-];
+] as const;
 
-/** Escena 4 · Stack: constelación orbital (distancia = evidencia) + la lista
- *  jerarquizada por tamaño (diario grande → aprendiendo pequeño, ≥12px). */
+interface OrbitNode {
+  name: string;
+  x: number;
+  y: number;
+}
+
+/** Coloca los nombres de un anillo en el círculo (unidades del viewBox 520).
+ *  Cada anillo arranca en un ángulo distinto: si todos empiezan arriba, los
+ *  primeros nodos se apilan en vertical. */
+function place(items: string[], ring: (typeof RINGS)[number], ringIndex: number): OrbitNode[] {
+  const start = -Math.PI / 2 + ringIndex * 0.9;
+  return items.map((name, i) => {
+    const angle = (i / Math.max(1, items.length)) * Math.PI * 2 + start;
+    const round = (v: number) => Math.round(v * 100) / 100;
+    return {
+      name,
+      x: round(260 + Math.cos(angle) * ring.r),
+      y: round(260 + Math.sin(angle) * ring.r),
+    };
+  });
+}
+
+/** Nombres cortos para la órbita (los largos viven en el panel). */
+function shortNames(items: string[], count: number): string[] {
+  return items.filter((name) => name.length <= 16).slice(0, count);
+}
+
+/**
+ * Escena 4 · Stack: LA ÓRBITA ES EL CONTENIDO. Máximo 12 nodos etiquetados
+ * (5 de uso diario, 4 de proyectos, 3 aprendiendo) con distancia al núcleo =
+ * nivel de evidencia. El resto de tecnologías vive en el panel "Stack
+ * completo", agrupadas por evidencia. El texto lleva scrim: las partículas
+ * de la nube nunca se dibujan sobre él (van detrás, en el canvas z-0).
+ */
 export function StackScene() {
   const { t } = useI18n();
+  const [full, setFull] = useState(false);
 
-  const daily = t.stack.groups.flatMap((g) => g.daily);
-  const projects = t.stack.groups.flatMap((g) => g.projects);
+  const daily = t.stack.groups.flatMap((group) => group.daily);
+  const projects = t.stack.groups.flatMap((group) => group.projects);
   const learning = t.stack.now.learning;
 
-  const place = (items: string[], ring: (typeof RINGS)[number]) =>
-    items.map((name, i) => {
-      const angle = (i / Math.max(1, items.length)) * Math.PI * 2 - Math.PI / 2;
-      // Redondeo a 2 decimales: el SSR y el cliente minificado calculan
-      // decimales distintos y React abortaba la hidratación por el atributo.
-      const round = (v: number) => Math.round(v * 100) / 100;
-      return {
-        name,
-        x: round(260 + Math.cos(angle) * ring.r),
-        y: round(260 + Math.sin(angle) * ring.r),
-        ring: ring.key,
-      };
-    });
-
-  const dots = [
-    ...place(daily, RINGS[0]),
-    ...place(projects, RINGS[1]),
-    ...place(learning, RINGS[2]),
-  ];
-
-  const tiers = [
-    { label: t.stack.levels[0], items: daily, chip: 'border-accent/50 bg-accent/5 text-foreground text-base font-semibold' },
-    { label: t.stack.levels[1], items: projects, chip: 'border-border text-foreground text-sm' },
-    { label: t.stack.now.learningTitle, items: learning, chip: "border-border text-muted-foreground font-mono text-xs" },
+  const nodes = [
+    ...place(shortNames(daily, 5), RINGS[0], 0),
+    ...place(shortNames(projects, 4), RINGS[1], 1),
+    ...place(shortNames(learning, 3), RINGS[2], 2),
   ];
 
   return (
-    <SceneSection id="scene-4">
+    <SceneSection id="scene-4" className="flex min-h-[110vh] items-start pb-28 pt-24 md:items-center md:pb-0 md:pt-0">
       <div className="w-full px-6 md:px-12">
         <div className="mx-auto max-w-[1200px]">
           <Reveal className="text-scrim">
             <p className="eyebrow mb-4">04</p>
-            <h2 className="t-h2 font-bold text-foreground">
-              {t.journey.scene4.title}
-            </h2>
-            <p className="mt-4 max-w-[62ch] t-body text-muted-foreground">
-              {t.journey.scene4.lead}
-            </p>
+            <h2 className="t-h2 font-bold text-foreground">{t.journey.scene4.title}</h2>
+            <p className="mt-4 max-w-[62ch] t-body text-muted-foreground">{t.journey.scene4.lead}</p>
           </Reveal>
 
-          <Reveal order={1}>
-            <div className="mt-10 grid grid-cols-1 items-center gap-10 lg:grid-cols-2">
-            {/* Constelación orbital (SVG) */}
-            <div className="relative mx-auto w-full max-w-[520px]">
-              <svg viewBox="0 0 520 520" className="w-full" role="img" aria-label={t.journey.scene4.lead}>
-                {RINGS.map((ring) => (
-                  <circle
-                    key={ring.key}
-                    cx={260}
-                    cy={260}
-                    r={ring.r}
-                    fill="none"
-                    stroke="hsl(var(--border))"
-                    strokeDasharray="2 6"
-                    opacity={0.6}
-                  />
-                ))}
-                <circle cx={260} cy={260} r={CORE} fill="hsl(var(--accent) / 0.12)" stroke="hsl(var(--accent) / 0.5)" />
-                <text
-                  x={260}
-                  y={264}
-                  textAnchor="middle"
-                  className="fill-foreground svg-core-label"
-                >
-                  {t.header.role}
-                </text>
-                {dots.map((dot) => (
-                  <g key={dot.name}>
+          <Reveal order={1} className="mt-10 grid grid-cols-1 items-center gap-10 lg:grid-cols-2">
+            {/* Órbita con los nodos etiquetados (la evidencia es la distancia) */}
+            <div className="text-scrim">
+              <div className="relative mx-auto w-full max-w-[520px]">
+                <svg viewBox="0 0 520 520" className="h-auto w-full" aria-hidden="true">
+                  {RINGS.map((ring) => (
                     <circle
-                      cx={dot.x}
-                      cy={dot.y}
-                      r={dot.ring === 'daily' ? 5 : dot.ring === 'projects' ? 3.5 : 2.5}
-                      className="fill-accent-strong"
-                      opacity={dot.ring === 'daily' ? 1 : dot.ring === 'projects' ? 0.7 : 0.45}
+                      key={ring.key}
+                      cx={260}
+                      cy={260}
+                      r={ring.r}
+                      fill="none"
+                      stroke="hsl(var(--border))"
+                      strokeDasharray="2 6"
+                      opacity={0.6}
                     />
-                    <title>{dot.name}</title>
-                  </g>
+                  ))}
+                  <circle cx={260} cy={260} r={CORE} fill="hsl(var(--accent) / 0.12)" stroke="hsl(var(--accent) / 0.5)" />
+                  <text x={260} y={264} textAnchor="middle" className="fill-foreground svg-core-label">
+                    {t.header.role}
+                  </text>
+                  {nodes.map((node) => (
+                    <circle
+                      key={node.name}
+                      cx={node.x}
+                      cy={node.y}
+                      r={5}
+                      className="fill-accent-strong"
+                      opacity={0.9}
+                    />
+                  ))}
+                </svg>
+                {/* Etiquetas SIEMPRE visibles (DOM, 14 px fijos) */}
+                {nodes.map((node) => (
+                  <span
+                    key={node.name}
+                    className="orbit-label text-foreground"
+                    style={{ left: `${node.x / 5.2}%`, top: `${node.y / 5.2}%` }}
+                  >
+                    {node.name}
+                  </span>
                 ))}
-              </svg>
+              </div>
             </div>
 
-            {/* Lista jerarquizada: tamaño = evidencia (siempre visible) */}
-            <div className="space-y-7">
-              {tiers.map((tier) => (
-                <div key={tier.label}>
-                  <p className="eyebrow mb-3">{tier.label}</p>
-                  <ul className="flex flex-wrap gap-2">
-                    {tier.items.map((item) => (
-                      <li
-                        key={item}
-                        className={`rounded-full border px-3 py-1.5 font-medium leading-none transition-colors hover:border-accent/60 hover:text-accent-strong ${tier.chip}`}
-                      >
-                        {item}
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-              ))}
+            {/* Acceso al stack completo */}
+            <div className="text-scrim space-y-6">
+              <p className="max-w-[46ch] t-body text-muted-foreground">{t.stack.lead}</p>
+              <button
+                type="button"
+                onClick={() => setFull(true)}
+                className="inline-flex h-11 items-center gap-2 rounded-full border border-accent/40 bg-accent/10 px-5 font-mono text-sm text-accent-strong transition-colors hover:bg-accent/20"
+              >
+                {t.stack.full} →
+              </button>
             </div>
-          </div>
           </Reveal>
         </div>
       </div>
+
+      <StackPanel open={full} onClose={() => setFull(false)} />
     </SceneSection>
   );
 }

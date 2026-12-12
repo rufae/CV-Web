@@ -1,16 +1,18 @@
-import { useEffect, useMemo } from 'react';
+import { useEffect, useMemo, useRef } from 'react';
 import { useFrame, useThree } from '@react-three/fiber';
 import * as THREE from 'three';
 
+import { pointer } from './pointer';
 import { TIERS } from './quality';
 import { cloudVertex, cloudFragment } from './shaders/cloud';
 import { useExperience } from './store';
 
 const CLUSTER_COUNT = 7;
 
-/** Centros de las constelaciones, a lo largo del recorrido de la cámara. */
+/** Centros de las constelaciones, a lo largo del recorrido de la cámara.
+ *  El clúster 0 vive junto a la consulta de la escena 0 (nace en él). */
 const CENTERS: Array<[number, number, number]> = [
-  [0, 0, 6],
+  [1.0, -0.6, 8.5],
   [-4.5, 1.2, -0.5],
   [4.5, -0.6, -2.5],
   [-3.5, -1.6, -7.5],
@@ -24,6 +26,7 @@ function buildCloud(count: number) {
   const aCluster = new Float32Array(count);
   const aActive = new Float32Array(count);
   const aSeed = new Float32Array(count);
+  const aDensity = new Float32Array(count);
 
   const tmp = new THREE.Vector3();
   const rnd = Math.random;
@@ -51,9 +54,11 @@ function buildCloud(count: number) {
     aCluster[i] = cluster;
     aActive[i] = 0;
     aSeed[i] = rnd();
+    // Núcleo del clúster = denso y visible; disperso = fondo tenue.
+    aDensity[i] = inCluster ? 1 : 0;
   }
 
-  return { positions, aCluster, aActive, aSeed };
+  return { positions, aCluster, aActive, aSeed, aDensity };
 }
 
 /** Nube de embeddings: `THREE.Points` con material propio (shader).
@@ -65,14 +70,16 @@ export function ParticleField() {
   const quality = useExperience((state) => state.quality);
   const sources = useExperience((state) => state.sources);
   const dpr = useThree((state) => state.viewport.dpr);
+  const pointsRef = useRef<THREE.Points>(null);
 
   const geometry = useMemo(() => {
-    const { positions, aCluster, aActive, aSeed } = buildCloud(TIERS.high.points);
+    const { positions, aCluster, aActive, aSeed, aDensity } = buildCloud(TIERS.high.points);
     const geo = new THREE.BufferGeometry();
     geo.setAttribute('position', new THREE.BufferAttribute(positions, 3));
     geo.setAttribute('aCluster', new THREE.BufferAttribute(aCluster, 1));
     geo.setAttribute('aActive', new THREE.BufferAttribute(aActive, 1));
     geo.setAttribute('aSeed', new THREE.BufferAttribute(aSeed, 1));
+    geo.setAttribute('aDensity', new THREE.BufferAttribute(aDensity, 1));
     return geo;
   }, []);
 
@@ -111,6 +118,12 @@ export function ParticleField() {
 
   useFrame((state) => {
     material.uniforms.uTime.value = state.clock.elapsedTime;
+    // Paralaje sutil con el puntero: la nube reacciona a la mirada (elemento
+    // ambiental; no compite con el titular porque es traslación mínima).
+    if (pointsRef.current !== null) {
+      pointsRef.current.position.x = pointer.x * 0.35;
+      pointsRef.current.position.y = pointer.y * 0.25;
+    }
   });
 
   // Ilumina los puntos de las fuentes del último turno (M4): hash estable
@@ -132,5 +145,5 @@ export function ParticleField() {
     attr.needsUpdate = true;
   }, [sources, geometry]);
 
-  return <points geometry={geometry} material={material} frustumCulled={false} />;
+  return <points ref={pointsRef} geometry={geometry} material={material} frustumCulled={false} />;
 }

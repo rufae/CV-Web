@@ -6,8 +6,44 @@ import { useEvalReport, formatDecimal, formatPercent } from '@/shared/lib/eval-r
 import { formatLatency } from '@/shared/lib/format-latency';
 
 import { routerView } from '../router-state';
+import { useExperience } from '../store';
 import { AiLabPanel } from './AiLabPanel';
 import { Reveal, SceneSection } from './SceneSection';
+
+/** Diagrama estático del pipeline para modo simple / reduced-motion: el
+ *  grafo completo, sin WebGL (la consulta queda fija en el póster). */
+function StaticPipeline() {
+  const { t } = useI18n();
+  const nodes = [t.aiLab.pipelineNodes.retrieval, t.aiLab.pipelineNodes.guards, t.aiLab.pipelineNodes.router, t.aiLab.pipelineNodes.response];
+  const xs = [60, 233, 406, 580];
+  return (
+    <svg viewBox="0 0 640 150" className="w-full max-w-[640px]" aria-hidden="true">
+      <line x1={xs[0]} y1={50} x2={xs[3]} y2={50} stroke="hsl(var(--accent) / 0.55)" strokeWidth={2} />
+      {/* Bifurcación del router hacia los dos nodos de inferencia */}
+      <line x1={xs[2]} y1={50} x2={330} y2={112} stroke="hsl(var(--border))" strokeWidth={1.5} />
+      <line x1={xs[2]} y1={50} x2={482} y2={112} stroke="hsl(var(--border))" strokeWidth={1.5} />
+      {xs.map((x, i) => (
+        <g key={i}>
+          <circle cx={x} cy={50} r={9} fill="hsl(var(--accent))" opacity={0.9} />
+          <text x={x} y={78} textAnchor="middle" fontSize={12} className="fill-muted-foreground" fontFamily="monospace">
+            {nodes[i]}
+          </text>
+        </g>
+      ))}
+      {[
+        { x: 330, label: t.aiLab.nodeNames.tower },
+        { x: 482, label: t.aiLab.nodeNames.dell },
+      ].map((sub) => (
+        <g key={sub.x}>
+          <circle cx={sub.x} cy={112} r={6} fill="hsl(var(--muted-foreground) / 0.7)" />
+          <text x={sub.x} y={134} textAnchor="middle" fontSize={12} className="fill-muted-foreground" fontFamily="monospace">
+            {sub.label}
+          </text>
+        </g>
+      ))}
+    </svg>
+  );
+}
 
 /** Escena 2 · AI Lab.
  *
@@ -18,10 +54,10 @@ export function AiLabScene() {
   const { t } = useI18n();
   const report = useEvalReport();
   const status = useApiStatus(true);
+  const staticMode = useExperience((state) => state.staticMode);
   const [detail, setDetail] = useState(false);
 
   const metrics = report.metrics ?? {};
-  const gates = report.gates ?? {};
   const recall = formatDecimal(metrics.recall_at_k);
   const refusal = formatPercent(metrics.refusal_recall, 0);
   const leaks = String(metrics.leaks ?? 0);
@@ -50,7 +86,7 @@ export function AiLabScene() {
   const nodes = t.aiLab.pipelineNodes;
 
   return (
-    <SceneSection id="scene-2">
+    <SceneSection id="scene-2" className="flex min-h-[110vh] items-start pb-28 pt-24 md:items-center md:pb-0 md:pt-0">
       <div className="w-full px-6 md:px-12">
         <div className="mx-auto max-w-[1200px]">
           {/* FRANJA 1 · titular + cifras + fuentes */}
@@ -66,7 +102,7 @@ export function AiLabScene() {
             </Reveal>
 
             <Reveal order={1}>
-            <div className="mt-10 grid grid-cols-1 gap-8 sm:grid-cols-3">
+            <div className="mt-6 grid grid-cols-1 gap-4 sm:mt-10 sm:grid-cols-3 sm:gap-8">
               {figures.map((fig) => (
                 <div key={fig.label}>
                   <div className="t-figure text-accent-strong">
@@ -77,11 +113,17 @@ export function AiLabScene() {
               ))}
             </div>
 
-            {/* Fuente de las cifras: UNA línea bajo el conjunto (n, fecha y umbral). */}
-            <p className="mt-6 font-mono text-xs leading-relaxed text-muted-foreground">
-              {t.metrics.dataset} n={report.cases ?? '—'} · {report.date ?? '—'} · {t.metrics.thresholds}:{' '}
-              {t.metrics.recall} ≥ {formatDecimal(gates.recall_at_k, 2)} · {t.metrics.refusal} ≥{' '}
-              {formatPercent(gates.refusal_recall, 0)} · {t.metrics.leaks} ≤ {String(gates.leaks ?? 0)}
+            {/* Fuente de las cifras: UNA línea corta (n y fecha). Los
+                umbrales viven en el panel de detalle ("ver umbrales"). */}
+            <p className="mt-4 font-mono text-xs leading-relaxed text-muted-foreground sm:mt-6">
+              n={report.cases ?? '—'} · {report.date ?? '—'} ·{' '}
+              <button
+                type="button"
+                onClick={() => setDetail(true)}
+                className="inline-flex min-h-11 items-center align-middle underline underline-offset-2 text-accent-strong transition-colors hover:text-foreground"
+              >
+                {t.aiLab.showThresholds}
+              </button>
             </p>
 
             {/* Latencia: solo si hay >= 20 muestras (evita el "p50" de 1 muestra) */}
@@ -94,7 +136,13 @@ export function AiLabScene() {
           </div>
 
           {/* FRANJA 2 · grafo del pipeline (el 3D se ve a través; sin texto) */}
-          <div className="graph-band mt-6 min-h-[32vh]">
+          <div className="graph-band mt-5 min-h-[26vh] md:min-h-[32vh]">
+            {/* Modo simple / reduced-motion: el pipeline completo, estático. */}
+            {staticMode && (
+              <div className="flex justify-center">
+                <StaticPipeline />
+              </div>
+            )}
             {/* Equivalente accesible del grafo (el canvas es aria-hidden). */}
             <ol className="sr-only">
               <li>{nodes.retrieval}</li>

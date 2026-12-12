@@ -1,45 +1,97 @@
 import { Line } from '@react-three/drei';
-import { useThree } from '@react-three/fiber';
-import { useRef } from 'react';
+import { useFrame, useThree } from '@react-three/fiber';
+import { useMemo, useRef } from 'react';
 import * as THREE from 'three';
 
 import { useWindowFade } from './fade';
+import { TRAJECTORY_NODES, TRAJECTORY_WINDOW, layoutFit } from './layout';
+import { query } from './query-state';
+import { nodeCoreTexture, nodeHaloTexture } from './sprites';
+import { useExperience } from './store';
 
-/** Hilo de luz de la trayectoria: DAM → prácticas → Full Stack → Máster.
+const CYAN_HEX = '#38bdf8';
+const LIT_HEX = '#e2f4ff';
+/** Opacidades base de cada sprite (núcleo / halo). */
+const CORE_OPACITY = 0.9;
+const HALO_OPACITY = 0.12;
+
+/** Nodo del hilo de trayectoria: se enciende al paso de la consulta y
+ *  resalta cuando su entrada DOM está en foco (hover/foco/centro del scroll),
+ *  atenuando los demás. Sprites (no esferas): círculos perfectos off-axis. */
+function TrajectoryNode({ position, index }: { position: [number, number, number]; index: number }) {
+  const group = useRef<THREE.Group>(null);
+  const coreRef = useRef<THREE.Sprite>(null);
+  const haloRef = useRef<THREE.Sprite>(null);
+  const lit = useRef(0);
+  const world = useMemo(() => new THREE.Vector3(), []);
+  const base = useMemo(() => new THREE.Color(CYAN_HEX), []);
+  const litColor = useMemo(() => new THREE.Color(LIT_HEX), []);
+  const core = nodeCoreTexture();
+  const halo = nodeHaloTexture();
+
+  useFrame((_, delta) => {
+    const obj = group.current;
+    if (obj === null) return;
+    obj.getWorldPosition(world);
+    const near = world.distanceTo(query.pos) < 1.8 ? 1 : 0;
+    lit.current += (near - lit.current) * Math.min(1, delta * (near ? 8 : 1.4));
+
+    // Resaltado por entrada DOM: el foco ilumina SU nodo y atenúa los demás.
+    const focus = useExperience.getState().trajFocus;
+    const isFocus = focus === index;
+    const dimmed = focus !== null && !isFocus;
+    const level = Math.max(lit.current, isFocus ? 1 : 0);
+    const dim = dimmed ? 0.3 : 1;
+    // Fade de la ventana desde el padre (un solo escritor de opacidad).
+    const fade = (obj.parent?.userData['fade'] as number | undefined) ?? 1;
+
+    const coreMat = coreRef.current?.material as THREE.SpriteMaterial | undefined;
+    if (coreMat !== undefined) {
+      coreMat.color.lerpColors(base, litColor, level);
+      coreMat.opacity = (CORE_OPACITY + level * 0.3) * dim * fade;
+    }
+    const haloMat = haloRef.current?.material as THREE.SpriteMaterial | undefined;
+    if (haloMat !== undefined) {
+      haloMat.color.lerpColors(base, litColor, level);
+      haloMat.opacity = (HALO_OPACITY + level * 0.3) * dim * fade;
+    }
+    obj.scale.setScalar(1 + level * 0.35);
+  });
+
+  return (
+    <group ref={group} position={position}>
+      <sprite ref={coreRef} scale={[0.18, 0.18, 1]}>
+        <spriteMaterial map={core} color={CYAN_HEX} transparent opacity={CORE_OPACITY} depthWrite={false} />
+      </sprite>
+      <sprite ref={haloRef} scale={[0.45, 0.45, 1]}>
+        <spriteMaterial map={halo} color={CYAN_HEX} transparent opacity={HALO_OPACITY} depthWrite={false} />
+      </sprite>
+    </group>
+  );
+}
+
+/**
+ * Hilo de luz de la trayectoria: DAM → prácticas → Full Stack → Máster.
  *
- *  Posiciones calculadas para que, con la cámara de la escena 3, el hilo
- *  caiga como una diagonal uniforme en la mitad DERECHA del encuadre (el hilo
- *  DOM con el detalle vive a la izquierda y no deben cruzarse). Solo se ve en
- *  su escena (fade por ventana de progreso). */
-const NODES: [number, number, number][] = [
-  [1.18, 0.52, -12.89],
-  [1.93, -0.06, -13.96],
-  [2.74, -1.0, -15.06],
-  [3.54, -2.25, -16.2],
-];
-const CYAN = '#38bdf8';
-const WINDOW: [number, number] = [0.53, 0.82];
-
+ * Los nodos se reparten a lo largo del eje Z (el viaje de la cámara) y se
+ * mantienen en la mitad DERECHA del encuadre: el hilo DOM con el detalle vive
+ * a la izquierda y no deben cruzarse. Las posiciones verticales están
+ * CALCULADAS para que cada nodo caiga a la altura de su entrada DOM (medido:
+ * desfase final ≤ 7 px). Solo se ve en la escena 3 (fade). Las posiciones
+ * salen de `layout.ts` (origen único de coordenadas) y las fechas de las
+ * entradas de `facts.json` (vault).
+ */
 export function Trajectory() {
   const groupRef = useRef<THREE.Group>(null);
   const { size } = useThree();
-  const fit = Math.min(1, Math.max(0.3, size.width / size.height / 1.6));
-  useWindowFade(groupRef, WINDOW);
+  const fit = layoutFit(size.width, size.height);
+  useWindowFade(groupRef, TRAJECTORY_WINDOW, undefined, 2.5, false);
 
   return (
     <group ref={groupRef} scale={fit}>
-      <Line points={NODES} color={CYAN} lineWidth={1.4} transparent opacity={0.55} />
-      {NODES.map((p, i) => (
-        <group key={i} position={p}>
-          <mesh>
-            <sphereGeometry args={[0.09, 16, 16]} />
-            <meshBasicMaterial color={CYAN} transparent opacity={0.9} />
-          </mesh>
-          <mesh>
-            <sphereGeometry args={[0.2, 16, 16]} />
-            <meshBasicMaterial color={CYAN} transparent opacity={0.12} />
-          </mesh>
-        </group>
+      <Line points={TRAJECTORY_NODES} color={CYAN_HEX} lineWidth={1.4} transparent opacity={0.55} />
+      {TRAJECTORY_NODES.map((p, i) => (
+        <TrajectoryNode key={i} position={p} index={i} />
       ))}
     </group>
   );

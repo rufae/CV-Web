@@ -3,6 +3,7 @@ import { useFrame } from '@react-three/fiber';
 import * as THREE from 'three';
 
 import { useWindowFade } from './fade';
+import { nodeHaloTexture } from './sprites';
 import { useExperience } from './store';
 
 const COUNT = 90;
@@ -61,7 +62,17 @@ export function Converge() {
 
   return (
     <points ref={pointsRef} geometry={geometry} position={[1.4, 0.5, -26]}>
-      <pointsMaterial size={0.06} color={CYAN} transparent opacity={0.7} sizeAttenuation depthWrite={false} />
+      {/* Mismo halo circular que la nube: sin el mapa, los points salen
+          cuadrados (píxeles). */}
+      <pointsMaterial
+        size={0.06}
+        color={CYAN}
+        map={nodeHaloTexture()}
+        transparent
+        opacity={0.7}
+        sizeAttenuation
+        depthWrite={false}
+      />
       {/* Señal central: punto pequeño con halo, no una bola sólida. */}
       <mesh>
         <sphereGeometry args={[0.07, 16, 16]} />

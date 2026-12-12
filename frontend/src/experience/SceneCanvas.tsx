@@ -9,6 +9,7 @@ import { CameraRig } from './CameraRig';
 import { Converge } from './Converge';
 import { ParticleField } from './ParticleField';
 import { Pipeline } from './Pipeline';
+import { Query } from './Query';
 import { TIERS, nextTierDown } from './quality';
 import { useExperience } from './store';
 import { Trajectory } from './Trajectory';
@@ -102,6 +103,7 @@ export default function SceneCanvas() {
         }}
       >
         <CameraRig />
+        <Query />
         {showPoints && <ParticleField />}
         <Pipeline labels={labels} />
         <Trajectory />
