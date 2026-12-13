@@ -35,6 +35,16 @@ export function pickLang(stored: string | null, navigatorLang: string): Lang {
   return navigatorLang.toLowerCase().startsWith('en') ? 'en' : 'es';
 }
 
+/**
+ * Idioma que exige la RUTA (`/en` → en): es el contrato de hreflang. En el
+ * servidor no hay `window`, así que vuelve a 'es' y el prerender lo pasa a
+ * mano; en el cliente se deriva de la URL para hidratar igual que el HTML.
+ */
+export function pathLang(): Lang {
+  if (typeof window === 'undefined') return 'es';
+  return window.location.pathname.startsWith('/en') ? 'en' : 'es';
+}
+
 export function detectLang(): Lang {
   if (typeof window === 'undefined') {
     return 'es';

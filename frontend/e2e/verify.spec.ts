@@ -708,6 +708,131 @@ test.describe('experiencia: verificación de presupuestos visuales', () => {
     expect(await page.evaluate(() => document.documentElement.dataset.intro)).toBeUndefined();
   });
 
+  test('el build prerenderiza /en y las seis escenas están en el HTML sin JavaScript', async ({
+    page,
+  }) => {
+    // page.request NO ejecuta JavaScript: es el equivalente a un `curl`.
+    const es = await page.request.get('/');
+    expect(es.status()).toBe(200);
+    const esHtml = await es.text();
+    for (const id of ['scene-0', 'scene-1', 'scene-2', 'scene-3', 'scene-4', 'scene-5']) {
+      expect(esHtml, `escena ${id} en el HTML ES`).toContain(`id="${id}"`);
+    }
+    expect(esHtml).toContain('<h1');
+    expect(esHtml).toContain('hreflang="en"');
+    expect(esHtml).toContain('rel="canonical" href="https://cv.tudominio.example/"');
+    expect(esHtml).toContain('id="root">'); // contenido ya dentro del root
+
+    const en = await page.request.get('/en');
+    expect(en.status()).toBe(200);
+    const enHtml = await en.text();
+    expect(enHtml).toContain('<html lang="en"');
+    expect(enHtml).not.toContain('<html lang="es"');
+    // Titulares en inglés (Proyectos→Projects, Trayectoria→Path, Hablemos→Contact)
+    expect(enHtml).toContain('>Projects<');
+    expect(enHtml).toContain('>Path<');
+    expect(enHtml).toContain('>Contact<');
+    expect(enHtml).toContain('rel="canonical" href="https://cv.tudominio.example/en"');
+    expect(enHtml).toContain('hreflang="es"');
+    for (const id of ['scene-0', 'scene-1', 'scene-2', 'scene-3', 'scene-4', 'scene-5']) {
+      expect(enHtml, `escena ${id} en el HTML EN`).toContain(`id="${id}"`);
+    }
+  });
+
+  test('el foco de teclado recorre las seis escenas y los paneles', async ({ page }) => {
+    test.setTimeout(150_000);
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.goto('/');
+    await page.waitForFunction(() => document.documentElement.dataset.intro !== 'running', null, {
+      timeout: 15000,
+    });
+
+    /** Foco actual: clave identificativa + si se ve + si lleva indicador. */
+    const probe = () =>
+      page.evaluate(() => {
+        const el = document.activeElement as HTMLElement | null;
+        if (el === null || el === document.body) return null;
+        const rect = el.getBoundingClientRect();
+        const style = getComputedStyle(el);
+        return {
+          key: [
+            el.tagName,
+            el.getAttribute('aria-label') ?? '',
+            el.id ?? '',
+            el.hasAttribute('data-traj-index') ? 'data-traj-index' : '',
+            (el.textContent ?? '').trim().slice(0, 24),
+          ].join('|'),
+          visible:
+            rect.width > 0 &&
+            rect.height > 0 &&
+            style.visibility !== 'hidden' &&
+            rect.bottom > 0 &&
+            rect.top < window.innerHeight,
+          outline: style.outlineStyle !== 'none' || style.boxShadow !== 'none',
+        };
+      });
+
+    // Recorrido de TAB por toda la página: el navegador desplaza el foco a la
+    // vista de forma ASÍNCRONA (y Lenis suaviza el scroll), así que se espera
+    // a que asiente antes de medir.
+    const visited = new Set<string>();
+    const noIndicator = new Set<string>();
+    const offscreen = new Set<string>();
+    let invisible = 0;
+    for (let i = 0; i < 170; i++) {
+      await page.keyboard.press('Tab');
+      let info: Awaited<ReturnType<typeof probe>> = null;
+      for (let attempt = 0; attempt < 15; attempt++) {
+        info = await probe();
+        if (info === null || info.visible) break;
+        await page.waitForTimeout(80);
+      }
+      if (info === null) continue;
+      const first = !visited.has(info.key);
+      visited.add(info.key);
+      // Solo se valora la PRIMERA visita de cada foco: en las repeticiones el
+      // scroll de vuelta (Lenis) puede aún no haber asentado.
+      if (!info.visible && first) {
+        invisible += 1;
+        offscreen.add(info.key);
+      }
+      if (!info.outline) noIndicator.add(info.key);
+    }
+
+    const joined = [...visited].join('\n');
+    expect(
+      invisible,
+      `focos fuera de pantalla: ${[...offscreen].join(' · ')}`,
+    ).toBe(0);
+    expect([...noIndicator], 'todo foco tiene indicador visible').toEqual([]);
+    expect(joined, 'enlace de salto').toContain('Saltar al contenido');
+    expect(joined, 'marcadores de escena').toContain('Inicio');
+    expect(joined, 'marcadores de escena').toContain('Contacto');
+    expect(joined, 'CTA de la escena 0').toContain('Hablar con Rafita');
+    expect(joined, 'proyectos de la escena 1').toMatch(/Rag-Evals|AePTIC|Proyecto/i);
+    expect(joined, 'entradas de trayectoria').toContain('data-traj-index|');
+    expect(joined, 'formulario de contacto').toMatch(/c-name|c-email|c-msg/);
+    expect(joined, 'lanzador del chat').toMatch(/asistente|chat/i);
+
+    // Panel con teclado: Enter abre y Escape devuelve el foco al origen.
+    await page.evaluate(() => window.scrollTo(0, 0));
+    const opener = page.locator('[data-traj-index="0"]');
+    await opener.focus();
+    await page.keyboard.press('Enter');
+    await page.waitForTimeout(600);
+    const insidePanel = await page.evaluate(() => {
+      const el = document.activeElement as HTMLElement | null;
+      return el !== null && el.closest('[role="dialog"]') !== null;
+    });
+    expect(insidePanel, 'el foco entra en el panel abierto').toBe(true);
+    await page.keyboard.press('Escape');
+    await page.waitForTimeout(500);
+    const backToOpener = await page.evaluate(
+      () => document.activeElement?.getAttribute('data-traj-index') === '0',
+    );
+    expect(backToOpener, 'Escape devuelve el foco al disparador').toBe(true);
+  });
+
   test('el CTA dirige la consulta al chat y el panel abre enfocando la entrada', async ({ page }) => {
     await page.setViewportSize({ width: 1440, height: 900 });
     await page.goto('/');
