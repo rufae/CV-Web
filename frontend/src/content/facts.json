@@ -1,9 +1,4 @@
 {
-  "certifications": [
-    "Cursos de IA y machine learning (OpenWebinars, Nuclio Digital School)",
-    "React avanzado y Spring Boot (OpenWebinars)",
-    "Flutter y Docker (OpenWebinars)"
-  ],
   "education": [
     {
       "center": "SAFA Ntra. Sra. de los Reyes, Sevilla",
@@ -68,83 +63,26 @@
       "type": "Prácticas"
     }
   ],
-  "generated_at": "2026-12-11T16:48:36+00:00",
-  "languages": [
-    "Español nativo",
-    "Inglés técnico"
-  ],
-  "profile": {
-    "location": "Sevilla, España",
-    "name": "Rafael Castaño",
-    "role": "Full Stack Developer",
-    "summary": "Desarrollador Full Stack de Sevilla (España), titulado en Desarrollo de Aplicaciones Multiplataforma (DAM). Trabaja en AePTIC desarrollando aplicaciones web y móviles, y mantiene un laboratorio doméstico con modelos de IA locales."
-  },
-  "projects": [
-    {
-      "description": "Asistente personal con RAG sobre el Segundo Cerebro (Obsidian): recuperación semántica con bge-m3 y Chroma y generación con LLM local.",
-      "name": "Rafita",
-      "technologies": [
-        "Python",
-        "RAG",
-        "Chroma",
-        "Ollama",
-        "bge-m3"
-      ],
-      "type": "AI/ML",
-      "url": "https://github.com/rufae"
-    },
-    {
-      "description": "Este portfolio: SPA en React con chatbot IA y formulario de contacto sobre una API FastAPI, con despliegue self-hosted.",
-      "name": "CV Web",
-      "technologies": [
-        "React",
-        "TypeScript",
-        "FastAPI",
-        "Python",
-        "Tailwind CSS"
-      ],
-      "type": "Full Stack",
-      "url": "https://github.com/rufae/CV-Web"
-    },
-    {
-      "description": "Laboratorio doméstico: nodo HP para aplicaciones, torre GPU y nodo Dell con Ollama para inferencia, unidos por Tailscale.",
-      "name": "Infraestructura IA híbrida",
-      "technologies": [
-        "Linux",
-        "Ollama",
-        "Docker",
-        "Tailscale",
-        "Networking"
-      ],
-      "type": "Infra",
-      "url": "https://github.com/rufae"
-    }
-  ],
+  "generated_at": "2026-12-13T13:44:06+00:00",
   "skills": [
     {
       "skills": [
         {
-          "level": 90,
           "name": "React"
         },
         {
-          "level": 85,
           "name": "Angular"
         },
         {
-          "level": 95,
           "name": "HTML/CSS"
         },
         {
-          "level": 90,
           "name": "JavaScript"
         },
         {
-          "level": 85,
           "name": "TypeScript"
         },
         {
-          "level": 90,
           "name": "Tailwind CSS"
         }
       ],
@@ -153,27 +91,21 @@
     {
       "skills": [
         {
-          "level": 90,
           "name": "Java"
         },
         {
-          "level": 85,
           "name": "Spring Boot"
         },
         {
-          "level": 80,
           "name": "Node.js"
         },
         {
-          "level": 75,
           "name": "Python"
         },
         {
-          "level": 90,
           "name": "REST APIs"
         },
         {
-          "level": 80,
           "name": "MySQL"
         }
       ],
@@ -182,27 +114,21 @@
     {
       "skills": [
         {
-          "level": 90,
           "name": "Git"
         },
         {
-          "level": 70,
           "name": "Docker"
         },
         {
-          "level": 75,
           "name": "Networking"
         },
         {
-          "level": 70,
           "name": "Linux"
         },
         {
-          "level": 60,
           "name": "AWS"
         },
         {
-          "level": 75,
           "name": "Figma"
         }
       ],
@@ -211,27 +137,21 @@
     {
       "skills": [
         {
-          "level": 60,
           "name": "Artificial Intelligence"
         },
         {
-          "level": 55,
           "name": "Machine Learning"
         },
         {
-          "level": 70,
           "name": "React Native"
         },
         {
-          "level": 50,
           "name": "GraphQL"
         },
         {
-          "level": 40,
           "name": "Kubernetes"
         },
         {
-          "level": 45,
           "name": "TensorFlow"
         }
       ],

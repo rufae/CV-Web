@@ -1,12 +1,5 @@
 import raw from './facts.json';
 
-export interface ProfileFact {
-  name: string;
-  role: string;
-  location: string;
-  summary: string;
-}
-
 export interface ExperienceFact {
   company: string;
   role: string;
@@ -28,17 +21,8 @@ export interface EducationFact {
   capstone?: string;
 }
 
-export interface ProjectFact {
-  name: string;
-  description: string;
-  technologies: string[];
-  url: string;
-  type: string;
-}
-
 export interface SkillFact {
   name: string;
-  level: number;
 }
 
 export interface SkillCategoryFact {
@@ -46,15 +30,23 @@ export interface SkillCategoryFact {
   skills: SkillFact[];
 }
 
+/**
+ * Campos vivos de `facts.json` (los consume la web o sus tests).
+ *
+ * El bloque `facts` del vault canónico solo contiene lo que de verdad se lee:
+ * `experience` y `education` alimentan la escena Trayectoria y `{{capstone}}`
+ * del informe; `skills` es la fuente que vigila la clasificación de la órbita.
+ * Perfil, proyectos, certificaciones e idiomas viven en `content/es|en.ts`
+ * (y en sus notas del vault): aquí serían una segunda fuente divergente.
+ *
+ * Los porcentajes de dominio (`level`) se eliminaron: el CV no los publica y
+ * nada los renderizaba (datos inventados de la v1).
+ */
 export interface Facts {
   generated_at: string;
-  profile: ProfileFact;
   experience: ExperienceFact[];
   education: EducationFact[];
-  projects: ProjectFact[];
   skills: SkillCategoryFact[];
-  certifications: string[];
-  languages: string[];
 }
 
 /** Fuente única de verdad: generada desde el vault público (ADR-0004). */

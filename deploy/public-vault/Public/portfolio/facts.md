@@ -2,18 +2,9 @@
 title: Datos del portfolio
 cv_public: true
 tags: [portfolio, facts]
-updated: 2026-09-30
+updated: 2026-12-13
 lang: es
 facts:
-  profile:
-    name: Rafael Castaño
-    role: Full Stack Developer
-    location: Sevilla, España
-    summary: >-
-      Desarrollador Full Stack de Sevilla (España), titulado en Desarrollo de
-      Aplicaciones Multiplataforma (DAM). Trabaja en AePTIC desarrollando
-      aplicaciones web y móviles, y mantiene un laboratorio doméstico con
-      modelos de IA locales.
   experience:
     - company: AePTIC
       role: Full Stack Developer
@@ -42,70 +33,50 @@ facts:
         - Backend con Node.js y Express
         - Pruebas, depuración y documentación técnica
       technologies: [Kotlin, Android Studio, Node.js, Express, MySQL, Git]
-  projects:
-    - name: Rafita
-      description: >-
-        Asistente personal con RAG sobre el Segundo Cerebro (Obsidian):
-        recuperación semántica con bge-m3 y Chroma y generación con LLM local.
-      technologies: [Python, RAG, Chroma, Ollama, bge-m3]
-      url: https://github.com/rufae
-      type: AI/ML
-    - name: CV Web
-      description: >-
-        Este portfolio: SPA en React con chatbot IA y formulario de contacto
-        sobre una API FastAPI, con despliegue self-hosted.
-      technologies: [React, TypeScript, FastAPI, Python, Tailwind CSS]
-      url: https://github.com/rufae/CV-Web
-      type: Full Stack
-    - name: Infraestructura IA híbrida
-      description: >-
-        Laboratorio doméstico: nodo HP para aplicaciones, torre GPU y nodo Dell
-        con Ollama para inferencia, unidos por Tailscale.
-      technologies: [Linux, Ollama, Docker, Tailscale, Networking]
-      url: https://github.com/rufae
-      type: Infra
   skills:
     - title: Frontend Development
       skills:
-        - { name: React, level: 90 }
-        - { name: Angular, level: 85 }
-        - { name: HTML/CSS, level: 95 }
-        - { name: JavaScript, level: 90 }
-        - { name: TypeScript, level: 85 }
-        - { name: Tailwind CSS, level: 90 }
+        - { name: React }
+        - { name: Angular }
+        - { name: HTML/CSS }
+        - { name: JavaScript }
+        - { name: TypeScript }
+        - { name: Tailwind CSS }
     - title: Backend Development
       skills:
-        - { name: Java, level: 90 }
-        - { name: Spring Boot, level: 85 }
-        - { name: Node.js, level: 80 }
-        - { name: Python, level: 75 }
-        - { name: REST APIs, level: 90 }
-        - { name: MySQL, level: 80 }
+        - { name: Java }
+        - { name: Spring Boot }
+        - { name: Node.js }
+        - { name: Python }
+        - { name: REST APIs }
+        - { name: MySQL }
     - title: Tools & Technologies
       skills:
-        - { name: Git, level: 90 }
-        - { name: Docker, level: 70 }
-        - { name: Networking, level: 75 }
-        - { name: Linux, level: 70 }
-        - { name: AWS, level: 60 }
-        - { name: Figma, level: 75 }
+        - { name: Git }
+        - { name: Docker }
+        - { name: Networking }
+        - { name: Linux }
+        - { name: AWS }
+        - { name: Figma }
     - title: Learning & Emerging
       skills:
-        - { name: Artificial Intelligence, level: 60 }
-        - { name: Machine Learning, level: 55 }
-        - { name: React Native, level: 70 }
-        - { name: GraphQL, level: 50 }
-        - { name: Kubernetes, level: 40 }
-        - { name: TensorFlow, level: 45 }
-  certifications:
-    - Cursos de IA y machine learning (OpenWebinars, Nuclio Digital School)
-    - React avanzado y Spring Boot (OpenWebinars)
-    - Flutter y Docker (OpenWebinars)
-  languages:
-    - Español nativo
-    - Inglés técnico
+        - { name: Artificial Intelligence }
+        - { name: Machine Learning }
+        - { name: React Native }
+        - { name: GraphQL }
+        - { name: Kubernetes }
+        - { name: TensorFlow }
+  education:
+    - id: cfgs-dam
+      title: CFGS Técnico Superior en Desarrollo de Aplicaciones Multiplataforma (DAM)
+      center: SAFA Ntra. Sra. de los Reyes, Sevilla
+      period: sept 2022 - jun 2025
+    - id: master-iia
+      title: Desarrollador 10x con IA
+      center: IIA — Instituto Inteligencia Artificial
+      period: hasta feb 2026
+      capstone: dic 2025 – ene 2026
 ---
-
 # Datos del portfolio
 
 Nota canónica del contenido del portfolio: su frontmatter `facts` alimenta la web
