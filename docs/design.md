@@ -164,6 +164,42 @@ Escala de **5 roles** (implementada como clases `.t-*` en `global.css`):
   (`data-lenis-prevent` + Lenis en pausa); al cerrar se conserva la posición.
   Verificado: fondo inmutable y panel con scroll interno completo.
 
+### Ventanas de visibilidad por escena (ronda 4)
+
+La cámara recorre todo el eje Z: cada grupo 3D solo puede verse en SU escena.
+Las ventanas viven en `experience/visibility.ts` y el fade es una **función
+pura del progreso** (sin integrador en el tiempo), así que barrer 0 → 1
+reproduce exactamente el scroll real y se puede testear sin navegador:
+
+| Grupo | Escena | Ventana visible (opacidad > 0) | Núcleo (opacidad 1) |
+|---|---|---|---|
+| Nube de embeddings | ambiente | 0 → 1 | 0 → 1 |
+| Consulta | ambiente | 0 → 1 | 0 → 1 |
+| Pipeline | 2 | 0,30 → 0,50 | 0,33 → 0,47 |
+| Hilo de trayectoria | 3 | 0,50 → 0,70 | 0,53 → 0,67 |
+| Convergencia | 5 | 0,90 → 1,00 | 0,93 → 1,00 |
+
+Reglas que vigila el test (`visibility.test.ts`, barrido 0 → 1 paso 0,005):
+fuera de la ventana el grupo está a opacidad 0 y `visible = false` (incluidos
+haces, líneas y sprites), nunca hay dos grupos de escena visibles a la vez y
+el saliente no supera 0,3 en un solape ≤ 15 %. La órbita de la escena 4 es
+DOM, no 3D: no necesita ventana.
+
+### Recorrido en vivo de la consulta (chat, ronda 4)
+
+Mientras el chat responde, LA MISMA consulta abandona el playhead del scroll
+y vuela por el pipeline (`experience/chat-journey.ts`, sin dependencias):
+`enviar` → recuperación · `sources` → guardarraíles (con 600 ms de evaluación
+para que el ROUTER se vea: `meta` llega antes que `sources` y sin ese paso el
+nodo nunca se encendería) · `meta` → bifurcación gpu/dell según el tier ·
+primer `token` → respuesta · `refusal` → corte en guardarraíles con color de
+peligro · `done` → regresa al scroll (2,5 s) y las fuentes se atenúan en la
+nube (6 s; 1,5 s si se rechazó). El chat muestra el mismo recorrido como
+mini-trazador de 4 pasos (`Journey.tsx`): es lo que lo hace legible cuando el
+panel se abre desde OTRA escena — no hay que mover la cámara ni el scroll, y
+al cerrar no se pierde nada. Con reduced-motion o versión simple sirve como
+lista de pasos estática (el pulso lo anula `global.css`).
+
 ## 6. Presupuestos de rendimiento (contrato)
 
 | Métrica | Presupuesto | Medición (GPU real) |
@@ -182,6 +218,11 @@ móvil): la experiencia gana interacción real (marcadores, beats, etiquetas de
 pipeline, estados en vivo) a costa de ±50 ms de TBT en desktop; ambos
 presupuestos siguen cumplidos. La varianza móvil procede de cuándo cae la
 carga del chunk 3D dentro de la ventana de medición (idle ≤ 4 s).
+
+**Ronda 4** (misma máquina, GPU ocupada por Ollama → SwiftShader):
+Lighthouse desktop 71 / móvil 85 con a11y 100, bp 100, seo 100, CLS
+0,001–0,002 y LCP 244 ms / 901 ms; TBT desktop ~1 s lo domine la tarea de
+compilación de shaders en t=4,9 s. Pendiente de repetir con GPU libre.
 
 - El chunk 3D se carga en `requestIdleCallback` tras el primer pintado; el
   bloom está **apagado por defecto** (`?bloom=1` lo activa).
@@ -288,6 +329,14 @@ latencias solo se muestran con ≥ 20 muestras (un p50 de 1 muestra no es un p50
 | Fechas en `content/` | Segunda fuente divergente (decía otros años); ahora solo `facts.json` (vault → build_facts.py) |
 | Línea de umbrales larga bajo las cifras | Ocupaba 3 líneas en móvil: ahora "n · fecha · ver umbrales" y los umbrales en el panel |
 | Email en texto plano en el HTML | Se ensambla tras montar (0 apariciones en `dist/index.html`) + botón "Copiar" |
+| Fade de visibilidad con integrador en el tiempo | Tenía ~1 s de arrastre: la línea del pipeline cruzaba el listado de Trayectoria. Ahora es función PURA del progreso (testeable con un barrido) |
+| Caja envolvente (AABB) de los grupos para el test de cruce | Una línea diagonal proyecta una caja de 1435 px con esquinas vacías; ahora se proyectan los VÉRTICES (y nunca los cúmulos de puntos) |
+| Devolver la cámara al AI Lab al abrir el chat | Pelea con el scroll y con el amortiguador de la cámara; el mini-trazador DOM cuenta el recorrido sin tocar nada |
+| Muestrear las etapas del chat por fotograma | Con el backend de test las etapas duran milisegundos y se perdían; el módulo registra cada cambio (`window.__journeyLog`) |
+| Prerender solo de la home | `/en` devolvía el HTML en español (hreflang mentía); ahora hay dos páginas prerenderizadas y el cliente se hidrata con su diccionario |
+| `curriculum-vitae.png` como favicon y icono del manifest | Era la foto del CV; ahora hay SVG + PNG 32/180/512 generados del mismo SVG (la consulta) |
+| Router encendido solo por `meta` | `meta` llega antes que `sources`: sin dwell en guardarraíles el paso del router nunca se veía |
+| Lighthouse ≥ 90 como veredicto en esta máquina | Con SwiftShader y Ollama ocupando la GPU la varianza es de 71 a 100; el veredicto se da con GPU real (`verify-motion --gpu`) |
 
 ## 9. Accesibilidad e i18n
 
