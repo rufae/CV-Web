@@ -10,6 +10,10 @@ self-hosted en un nodo Dell. El objetivo es demostrar ingeniería de IA aplicada
 recuperación con umbrales calibrados, guardarraíles contra inyección y fuga de
 datos, evaluación reproducible y operación con failover.
 
+Presenta a Rafael Castaño como **AI Engineer & Full Stack Developer**
+(Python, LLMs, RAG y agentes de IA):≈2 años de experiencia profesional y más
+de 4 años programando, con ~2 años en AePTIC (remoto, desde marzo de 2025).
+
 ## Qué demuestra
 
 - **RAG real**: extracción con allow-list (`Public/` + `cv_public: true`),

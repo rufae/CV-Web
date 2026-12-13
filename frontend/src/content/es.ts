@@ -16,7 +16,7 @@ export const ES: Dictionary = {
     closeCase: 'Cerrar caso completo',
   },
   header: {
-    role: 'software & AI engineer',
+    role: 'AI Engineer & Full Stack Developer',
     openMenu: 'Abrir menú',
     closeMenu: 'Cerrar menú',
     menu: 'Menú',
@@ -36,10 +36,10 @@ export const ES: Dictionary = {
   hero: {
     status: 'Abierto a oportunidades en IA aplicada',
     location: 'Sevilla, España',
-    titleBefore: 'Ingeniero de software especializado en ',
-    titleAccent: 'IA aplicada.',
+    titleBefore: 'AI Engineer & ',
+    titleAccent: 'Full Stack Developer.',
     titleAfter: '',
-    lead: 'Diseño y evalúo sistemas con LLM locales y RAG, de la idea al despliegue. Mi asistente es Rafita, mi segundo cerebro. Máster en IA [IIA] · Full Stack en AePTIC · laboratorio propio de inferencia self-hosted.',
+    lead: 'Diseño y evalúo sistemas con LLM locales y RAG, de la idea al despliegue. Mi asistente es Rafita, mi segundo cerebro. Desarrollador 10X con IA (IIA, 2026) · Full Stack en AePTIC · laboratorio propio de inferencia self-hosted.',
     ctaTalk: 'Hablar con Rafita',
     ctaProjects: 'Ver proyectos',
     ctaCv: 'Descargar CV',
@@ -590,7 +590,7 @@ export const ES: Dictionary = {
     eyebrow: 'SOBRE MÍ',
     title: 'Quién hay detrás',
     paragraph1:
-      'Soy Rafael, desarrollador Full Stack de Sevilla, titulado en DAM y cursando un máster de IA. En AePTIC trabajo en aplicaciones web y móviles; fuera del horario, construyo con IA local: un laboratorio doméstico con modelos propios, RAG y herramientas que se pueden medir.',
+      'Soy Rafael, desarrollador Full Stack de Sevilla (España) con unos 2 años de experiencia profesional y más de 4 años programando. Trabajo en AePTIC como Full Stack & AI Developer: aplicaciones web y APIs con Django REST Framework, React, PostgreSQL y MongoDB, más integración de IA generativa (LLMs, RAG y agentes) en producto. Fuera del horario construyo con IA local: un laboratorio doméstico con modelos propios, RAG y herramientas que se pueden medir.',
     paragraph2:
       'Me interesa la IA que se puede explicar, evaluar y desplegar en hardware propio, con la privacidad como requisito, no como añadido.',
     finalLine: 'Fuera del código: fútbol, café y música para programar.',
@@ -654,7 +654,7 @@ export const ES: Dictionary = {
       'Puedes ejercer tus derechos de acceso, rectificación, supresión y oposición escribiendo a rafaelcastanoblanca1805@gmail.com.',
   },
   footer: {
-    tagline: 'Ingeniero de software especializado en IA aplicada.',
+    tagline: 'AI Engineer & Full Stack Developer · Python, LLMs, RAG y agentes de IA.',
     about: 'Sobre mí',
     linksTitle: 'Enlaces',
     followTitle: 'Sígueme',
@@ -697,14 +697,17 @@ export const ES: Dictionary = {
     providerCpu: 'CPU',
   },
   journey: {
-    scene0: { title: 'Rafael Castaño', lead: 'Ingeniero de software · IA aplicada' },
+    scene0: { title: 'Rafael Castaño', lead: 'AI Engineer & Full Stack Developer · Python, LLMs, RAG y agentes de IA' },
     scene0Eyebrow: 'Sevilla · Software & AI',
     scene1: { title: 'Proyectos', lead: 'Cinco sistemas de código abierto, con tests y CI' },
     scene2: {
       title: 'AI Lab',
       lead: 'El viaje de una consulta, paso a paso',
     },
-    scene3: { title: 'Trayectoria', lead: 'De DAM a ingeniero de IA aplicada' },
+    scene3: {
+      title: 'Trayectoria',
+      lead: '≈2 años de experiencia profesional · +4 años programando. De DAM a ingeniero de IA aplicada.',
+    },
     scene4: { title: 'Stack', lead: 'Lo que uso a diario, y lo que estoy aprendiendo.' },
     scene5: { title: 'Hablemos', lead: 'Escríbeme o sígueme' },
     sceneNames: ['Inicio', 'Proyectos', 'AI Lab', 'Trayectoria', 'Stack', 'Contacto'],

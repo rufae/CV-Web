@@ -41,10 +41,10 @@ con la sección centrada; el nav y el titular siguen la misma escena activa.
 | # | id | Escena | Intensidad | Contenido (DOM) | Composición |
 |---|----|--------|------------|-----------------|-------------|
 | 0 | `scene-0` | Arranque | 1 | Nombre, rol, CTA "Hablar con Rafita" | Nube con clústeres legibles (densidad + profundidad) y la consulta junto al CTA |
-| 1 | `scene-1` | Proyectos | 2 | Titular + línea; detalle en panel | Constelación de 4 nodos: anillo de 44 px EN el vértice del hilo, nombre SIEMPRE visible + tipo debajo (origen único `VERTICES`) |
+| 1 | `scene-1` | Proyectos | 2 | Titular + línea; detalle en panel | Constelación de 5 nodos: anillo de 44 px EN el vértice del hilo, nombre SIEMPRE visible + tipo debajo (origen único `VERTICES`) |
 | 2 | `scene-2` | AI Lab | 3 | Cifras + fuente (n, fecha, umbrales en panel) + estado del router | Franja de cifras arriba; grafo etiquetado (4 nodos + GPU/Dell) abajo; nodos = sprites (círculos perfectos) |
 | 3 | `scene-3` | Trayectoria | 2 | Titular + línea; hitos en panel | Hilo DOM a la izquierda + hilo de luz 3D a la derecha; los nodos 3D caen a la altura de SU entrada (desfase ≤ 7 px) y se resaltan con hover/foco/centro |
-| 4 | `scene-4` | Stack | 2 | Titular + línea + botón al panel | LA ÓRBITA ES EL CONTENIDO: ≤12 nodos etiquetados, distancia = evidencia; el resto (46 chips) vive en el panel "Stack completo" |
+| 4 | `scene-4` | Stack | 2 | Titular + línea + botón al panel | LA ÓRBITA ES EL CONTENIDO: ≤12 nodos etiquetados, distancia = evidencia; el resto (53 chips) vive en el panel "Stack completo" |
 | 5 | `scene-5` | Contacto | 1 | Formulario + enlaces + aviso de privacidad | Respiración visual: señal pequeña con halo, campos claros, nota que abre el panel de privacidad |
 
 Intensidad 0 = silencio, 3 = densa. La escena 2 es la única densa: concentra
@@ -204,7 +204,7 @@ carga del chunk 3D dentro de la ventana de medición (idle ≤ 4 s).
 
 | Fuente | Contenido | Consumidores |
 |---|---|---|
-| `frontend/src/content/facts.json` | Perfil, experiencia, proyectos, skills, certificaciones, idiomas (derivado del vault) | Contenido ES/EN |
+| `frontend/src/content/facts.json` | Experiencia, formación y skills (derivado del vault; sin perfiles ni proyectos: esos viven en `content/es\|en.ts`) | Escena Trayectoria, `{{capstone}}`, test de coherencia del stack |
 | `eval/reports/latest.json` | recall@5, rechazo, fugas, inyecciones (n y fecha) | AI Lab |
 | `/api/status` | Estado de proveedores, latencia p50 (≥ 20 muestras) | AI Lab, chat |
 

@@ -14,7 +14,7 @@ web
 
 ## Product Purpose
 
-Portfolio personal de Rafael Castaño que **demuestra** —no afirma— que es un ingeniero de software especializado en IA aplicada: diseña, evalúa y despliega sistemas con LLM locales y RAG, de la idea al despliegue, con privacidad por diseño.
+Portfolio personal de Rafael Castaño que **demuestra** —no afirma— que es un **AI Engineer & Full Stack Developer**: diseña, evalúa y despliega sistemas con LLM, RAG y agentes, de la idea al despliegue, con privacidad por diseño.
 
 ## Positioning
 
@@ -45,8 +45,8 @@ El mecanismo que ningún portfolio vecino puede copiar: **la web es la demo**. E
 ## Evidence on Hand
 
 - Métricas reales de evaluación en `eval/reports/latest.json` (recall@5, rechazo fuera de dominio, fugas, inyecciones) y gates en CI; nunca escritas a mano en la interfaz.
-- Proyectos con caso completo (problema/construido/resultados/decisiones/aprendizajes) y open-source: Rafita, gemelo digital del sitio, ragevals, Servibot (TFM), J.A.R.V.I.S, fidelity-loyalty, BuenaTierra, AIO/BackAIO, automation-kit. El inventario vive en `frontend/src/content/facts.json`.
-- Formación: DAM (matrícula de honor) + Máster "Desarrollador 10x con IA" (IIA) mapeado a proyectos; certificaciones; idiomas.
+- Proyectos con caso completo (problema/construido/resultados/decisiones/aprendizajes) y repositorio público: Rafita, gemelo digital del sitio (CV-Web), ragevals, Servibot (TFM) y Fidelity-Loyalty; J.A.R.V.I.S, AIO y automation-kit como repos secundarios. El copy vive en `frontend/src/content/es|en.ts` y los datos estructurados (experiencia, formación, skills) en `frontend/src/content/facts.json`.
+- Formación: DAM (nota media 9,2, 2022-2025) + Máster "Desarrollador 10X con IA" (IIA, 2026) mapeado a proyectos; certificaciones (AWS Introduction to Generative AI; "Crea tu propia aplicación con IA" — Nuclio); idiomas: Español (nativo) e Inglés (avanzado).
 - Assets: foto `RAFAEL.png`, `architecture.svg`, PDF CV (`curriculum-vitae.pdf`, posiblemente desactualizado), diagramas de proyectos parciales (`rag`, `twin`, `servibot`, `ragevals`).
 - **Ausencias que no se deben fabricar**: testimonios, casos de clientes con nombres, benchmarks externos.
 

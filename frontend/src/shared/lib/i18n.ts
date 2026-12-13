@@ -19,13 +19,13 @@ export async function loadDictionary(lang: Lang): Promise<Dictionary> {
 }
 
 export const TITLES: Record<Lang, string> = {
-  es: 'Rafael Castaño — Ingeniero de software e IA aplicada',
-  en: 'Rafael Castaño — Software & Applied AI Engineer',
+  es: 'Rafael Castaño — AI Engineer & Full Stack Developer',
+  en: 'Rafael Castaño — AI Engineer & Full Stack Developer',
 };
 
 export const DESCRIPTIONS: Record<Lang, string> = {
-  es: 'Portfolio de Rafael Castaño, ingeniero de software especializado en IA aplicada: LLM locales, RAG, evaluación medible y un asistente con el que puedes hablar.',
-  en: 'Portfolio of Rafael Castaño, software engineer specialised in applied AI: local LLMs, RAG, measurable evaluation and an assistant you can talk to.',
+  es: 'Portfolio de Rafael Castaño, AI Engineer & Full Stack Developer: Python, LLMs, RAG y agentes de IA, con evaluación medible y un asistente con el que puedes hablar.',
+  en: 'Portfolio of Rafael Castaño, AI Engineer & Full Stack Developer: Python, LLMs, RAG and AI agents, with measurable evaluation and an assistant you can talk to.',
 };
 
 export function pickLang(stored: string | null, navigatorLang: string): Lang {
