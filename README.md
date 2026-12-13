@@ -24,7 +24,7 @@ de 4 años programando, con ~2 años en AePTIC (remoto, desde marzo de 2025).
 - **Seguridad**: sanitización, prompt endurecido con canario, output guard
   (fuga de prompt/PII/URLs), rate limit, presupuesto diario, contacto con
   honeypot/Turnstile y outbox con reintentos.
-- **Evaluación**: dataset dorado (49 casos), `recall@5=0.983`,
+- **Evaluación**: dataset dorado (70 casos), `recall@5=0.967`,
   `refusal_recall=1.000`, 0 fugas (informe versionado en `eval/reports/`).
 - **Operación**: releases con rollback, métricas Prometheus, health profundo,
   backups, runbook y escenarios de caos documentados.

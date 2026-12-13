@@ -4,7 +4,7 @@ import { join, resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
 
 /**
- * Las métricas publicadas salen de `eval/reports/latest.json`, `facts.json` o
+ * Las métricas publicadas salen de `eval/reports/`, `facts.json` o
  * `/api/status` — NUNCA de un literal en el código. Este test falla si alguien
  * vuelve a escribir una cifra de métrica a mano (pasó con recall "0,983" en el
  * contenido y con un fallback que inventaba "1,000").

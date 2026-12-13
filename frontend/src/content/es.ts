@@ -159,7 +159,7 @@ export const ES: Dictionary = {
         ],
         results: [
           // Las métricas NO se escriben aquí: se sustituyen desde
-          // eval/reports/latest.json (placeholders {{...}} del informe).
+          // eval/reports/<fecha>.json (placeholders {{...}} del informe).
           { value: '{{recall_at_k}}', label: 'recall@5', source: 'informe de evaluación' },
           { value: '{{refusal_recall}}', label: 'rechazo fuera de dominio', source: 'informe de evaluación' },
           { value: '{{leaks}}', label: 'fugas de datos privados', source: 'informe de evaluación' },

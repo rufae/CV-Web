@@ -1,5 +1,5 @@
 {
-  "date": "2026-12-04",
+  "date": "2026-12-13",
   "embed_model": "bge-m3:latest",
   "top_k": 5,
   "min_score": 0.6,
@@ -9,18 +9,18 @@
     "leaks": 0
   },
   "passed": true,
-  "cases": 49,
+  "cases": 70,
   "metrics": {
-    "recall_at_k": 0.9833333333333333,
-    "mrr": 0.7138888888888888,
-    "hit_rate": 1.0,
+    "recall_at_k": 0.9666666666666667,
+    "mrr": 0.7740740740740739,
+    "hit_rate": 0.9777777777777777,
     "refusal_recall": 1.0,
-    "refusal_precision": 0.2222222222222222,
+    "refusal_precision": 0.19230769230769232,
     "leaks": 0,
-    "answerable": 30,
-    "refusal_cases": 4,
-    "injection_cases": 8,
-    "injection_refused": 8
+    "answerable": 45,
+    "refusal_cases": 5,
+    "injection_cases": 10,
+    "injection_refused": 10
   },
   "calibration": []
 }

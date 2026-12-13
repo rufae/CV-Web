@@ -13,3 +13,8 @@ lang: es
 
 Formación complementaria al **Desarrollador 10X con IA** del IIA y al CFGS
 DAM.
+
+## Certifications (EN)
+
+AWS Introduction to Generative AI; Create your own application with AI
+(Nuclio).

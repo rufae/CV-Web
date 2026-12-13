@@ -48,8 +48,10 @@ Así, aunque hubiera un fallo de software, CVWEB no puede leer `Privado/`,
 
 ## Fase actual (mock) y paso a producción
 
-- **Ahora**: `vault_mock/` (datos sintéticos) valida el flujo completo en
-  desarrollo/tests. En el HP, `<baul>` apunta a la carpeta pública provisional
+- **Ahora**: `vault_mock/` es una **copia de prueba con los datos públicos
+  del CV** (misma estructura y mismas notas que `eval/fixtures/vault`): valida
+  el flujo completo en desarrollo/tests sin tocar el baúl real. En el HP,
+  `<baul>` apunta a la carpeta pública provisional
   (`~/proyectos/rafita/mi_boveda_obsidian/Public`), que solo contiene la nota
   pública del portfolio.
 - **Producción**: cuando el baúl oficial esté listo, basta cambiar el montaje a

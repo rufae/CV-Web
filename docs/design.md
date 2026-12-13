@@ -205,7 +205,7 @@ carga del chunk 3D dentro de la ventana de medición (idle ≤ 4 s).
 | Fuente | Contenido | Consumidores |
 |---|---|---|
 | `frontend/src/content/facts.json` | Experiencia, formación y skills (derivado del vault; sin perfiles ni proyectos: esos viven en `content/es\|en.ts`) | Escena Trayectoria, `{{capstone}}`, test de coherencia del stack |
-| `eval/reports/latest.json` | recall@5, rechazo, fugas, inyecciones (n y fecha) | AI Lab |
+| `eval/reports/<fecha>.json` → `/eval-latest.json` | recall@5, rechazo, fugas, inyecciones (n y fecha) | AI Lab |
 | `/api/status` | Estado de proveedores, latencia p50 (≥ 20 muestras) | AI Lab, chat |
 
 Regla: ningún número publicado se escribe a mano en un componente. Las

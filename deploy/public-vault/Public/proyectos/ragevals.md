@@ -12,7 +12,7 @@ Librería open source (MIT, `pip install ragevals`) para **medir si un RAG/LLM
 funciona de verdad**: métricas de recuperación, rechazo y fugas reproducibles,
 guardrails de entrada/salida y gates que rompen el build en CI cuando la
 calidad cae. **Extraída y generalizada del framework de evaluación de este
-portfolio** (dataset dorado de 49 casos, recall@5 0,983, 0 fugas).
+portfolio** (dataset dorado versionado y gates de CI: recall@k, rechazo y 0 fugas).
 
 ## Qué mide
 

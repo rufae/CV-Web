@@ -18,7 +18,7 @@ Portfolio personal de Rafael Castaño que **demuestra** —no afirma— que es u
 
 ## Positioning
 
-El mecanismo que ningún portfolio vecino puede copiar: **la web es la demo**. El visitante puede hablar con **Rafita** (su asistente segundo-cerebro, funcionando en directo), ver sus métricas de evaluación reales (las del informe vigente `eval/reports/latest.json`) y **intentar romperlo** (rechazo honesto a la vista). La prueba es el producto; la persona, el creador.
+El mecanismo que ningún portfolio vecino puede copiar: **la web es la demo**. El visitante puede hablar con **Rafita** (su asistente segundo-cerebro, funcionando en directo), ver sus métricas de evaluación reales (las del informe más reciente de `eval/reports/`, copiado en build a `/eval-latest.json`) y **intentar romperlo** (rechazo honesto a la vista). La prueba es el producto; la persona, el creador.
 
 ## Operating Context
 
@@ -44,7 +44,7 @@ El mecanismo que ningún portfolio vecino puede copiar: **la web es la demo**. E
 
 ## Evidence on Hand
 
-- Métricas reales de evaluación en `eval/reports/latest.json` (recall@5, rechazo fuera de dominio, fugas, inyecciones) y gates en CI; nunca escritas a mano en la interfaz.
+- Métricas reales de evaluación en `eval/reports/` (el informe más reciente se sirve como `/eval-latest.json`: recall@5, rechazo fuera de dominio, fugas, inyecciones) y gates en CI; nunca escritas a mano en la interfaz.
 - Proyectos con caso completo (problema/construido/resultados/decisiones/aprendizajes) y repositorio público: Rafita, gemelo digital del sitio (CV-Web), ragevals, Servibot (TFM) y Fidelity-Loyalty; J.A.R.V.I.S, AIO y automation-kit como repos secundarios. El copy vive en `frontend/src/content/es|en.ts` y los datos estructurados (experiencia, formación, skills) en `frontend/src/content/facts.json`.
 - Formación: DAM (nota media 9,2, 2022-2025) + Máster "Desarrollador 10X con IA" (IIA, 2026) mapeado a proyectos; certificaciones (AWS Introduction to Generative AI; "Crea tu propia aplicación con IA" — Nuclio); idiomas: Español (nativo) e Inglés (avanzado).
 - Assets: foto `RAFAEL.png`, `architecture.svg`, PDF CV (`curriculum-vitae.pdf`, posiblemente desactualizado), diagramas de proyectos parciales (`rag`, `twin`, `servibot`, `ragevals`).

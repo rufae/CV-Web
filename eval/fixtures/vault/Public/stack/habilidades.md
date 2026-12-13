@@ -10,7 +10,7 @@ lang: es
 
 ## Uso diario
 
-- **IA generativa**: Python, LLMs, RAG y agentes de IA (AI Agents).
+- **IA generativa**: Python, LLMs, RAG, agentes de IA (AI Agents).
 - **Lenguajes y backend**: TypeScript, FastAPI, Django REST, APIs REST,
   PostgreSQL y MongoDB.
 - **Frontend**: React.
@@ -44,3 +44,11 @@ lang: es
 - **LLMOps y evaluación**: LangSmith y RAGAS.
 - **Datos**: Airflow, PySpark y Metabase.
 - **Modelos**: Keras, TensorFlow y Hugging Face.
+
+## Skills (EN)
+
+Daily: Python, LLMs, RAG, AI Agents, TypeScript, FastAPI, Django REST, REST
+APIs, PostgreSQL, MongoDB, React, AWS (S3, API Gateway, App Runner), Git,
+Docker, Linux. In projects: LangChain, LangGraph, MCP / tool calling,
+ChromaDB, Ollama, Next.js, Angular, GitHub Actions and Scrum. Secondary:
+Java, Kotlin and C#.

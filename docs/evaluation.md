@@ -68,4 +68,4 @@ prefijos de rol). Si CVWEB migra:
 4. Versionar el nuevo informe en `eval/reports/` para el AI Lab.
 
 Hasta entonces, bge-m3 con codificación simétrica y umbral 0,60 mantiene los
-gates (recall 0,983 · rechazo 1,000 · 0 fugas).
+gates (n=70 · recall 0,967 · rechazo 1,000 · 0 fugas).
