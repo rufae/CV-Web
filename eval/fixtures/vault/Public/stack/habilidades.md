@@ -2,26 +2,45 @@
 title: Stack y habilidades
 cv_public: true
 tags: [stack]
-updated: 2026-09-30
+updated: 2026-12-13
 lang: es
 ---
 
 # Stack y habilidades
 
-## Frontend
+## Uso diario
 
-React, Angular, HTML/CSS, JavaScript, TypeScript y Tailwind CSS.
+- **IA generativa**: Python, LLMs, RAG y agentes de IA (AI Agents).
+- **Lenguajes y backend**: TypeScript, FastAPI, Django REST, APIs REST,
+  PostgreSQL y MongoDB.
+- **Frontend**: React.
+- **Cloud y DevOps**: AWS (S3, API Gateway, App Runner), Git, Docker y Linux.
 
-## Backend
+## En proyectos
 
-Java con Spring Boot, Node.js, Python con FastAPI y Django, APIs RESTful,
-MySQL y PostgreSQL.
+- **IA**: LangChain, LangGraph, MCP / tool calling, ChromaDB, Ollama y LLM
+  locales, embeddings (bge-m3 y EmbeddingGemma-2), Whisper / STT-TTS, grafo de
+  conocimiento, y evaluación y guardrails con **ragevals** (recall@k, MRR,
+  rechazos, fugas con canario y gates en CI).
+- **Backend**: Java, Kotlin y C# (secundarios), Spring Boot, Node.js / Express
+  y JPA / Hibernate.
+- **Frontend**: Next.js, Tailwind CSS, Vite y Angular.
+- **DevOps**: GitHub Actions, n8n (automation-kit), Proxmox, Tailscale, Caddy,
+  systemd, k6 y Playwright / Testcontainers.
 
-## Herramientas
+## Aptitudes (según el CV)
 
-Git, Docker, Linux, networking básico y Figma.
+- **IA generativa**: LLMs, RAG, AI Agents / Multi-Agent, LangChain, LangGraph,
+  MCP / Tool Calling, evaluación y guardrails.
+- **Lenguajes y backend**: Python, TypeScript, JavaScript, SQL (Java, Kotlin y
+  C# como secundarios); FastAPI, Django REST, Node.js, APIs REST, PostgreSQL,
+  MongoDB.
+- **Frontend, cloud y DevOps**: React, Next.js; AWS (S3, API Gateway, App
+  Runner), Docker, Git, GitHub Actions, n8n; Scrum.
 
-## IA
+## Aprendiendo ahora
 
-RAG, embeddings, bases vectoriales como Chroma, Ollama y evaluación de
-sistemas de IA.
+- **Agentes**: CrewAI y Google ADK.
+- **LLMOps y evaluación**: LangSmith y RAGAS.
+- **Datos**: Airflow, PySpark y Metabase.
+- **Modelos**: Keras, TensorFlow y Hugging Face.

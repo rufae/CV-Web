@@ -38,96 +38,134 @@
       ]
     }
   ],
-  "generated_at": "2026-12-13T13:56:49+00:00",
+  "generated_at": "2026-12-13T14:07:56+00:00",
   "skills": [
+    {
+      "skills": [
+        {
+          "name": "LLMs"
+        },
+        {
+          "name": "RAG"
+        },
+        {
+          "name": "AI Agents"
+        },
+        {
+          "name": "LangChain"
+        },
+        {
+          "name": "LangGraph"
+        },
+        {
+          "name": "MCP"
+        },
+        {
+          "name": "Evaluación y guardrails"
+        }
+      ],
+      "title": "IA generativa"
+    },
+    {
+      "skills": [
+        {
+          "name": "Python"
+        },
+        {
+          "name": "TypeScript"
+        },
+        {
+          "name": "FastAPI"
+        },
+        {
+          "name": "Django REST"
+        },
+        {
+          "name": "PostgreSQL"
+        },
+        {
+          "name": "MongoDB"
+        },
+        {
+          "name": "Java"
+        },
+        {
+          "name": "Kotlin"
+        },
+        {
+          "name": "C#"
+        }
+      ],
+      "title": "Lenguajes y backend"
+    },
     {
       "skills": [
         {
           "name": "React"
         },
         {
+          "name": "Next.js"
+        },
+        {
           "name": "Angular"
-        },
-        {
-          "name": "HTML/CSS"
-        },
-        {
-          "name": "JavaScript"
-        },
-        {
-          "name": "TypeScript"
         },
         {
           "name": "Tailwind CSS"
         }
       ],
-      "title": "Frontend Development"
+      "title": "Frontend"
     },
     {
       "skills": [
         {
-          "name": "Java"
-        },
-        {
-          "name": "Spring Boot"
-        },
-        {
-          "name": "Node.js"
-        },
-        {
-          "name": "Python"
-        },
-        {
-          "name": "REST APIs"
-        },
-        {
-          "name": "MySQL"
-        }
-      ],
-      "title": "Backend Development"
-    },
-    {
-      "skills": [
-        {
-          "name": "Git"
+          "name": "AWS"
         },
         {
           "name": "Docker"
         },
         {
-          "name": "Networking"
+          "name": "Git"
         },
         {
-          "name": "Linux"
+          "name": "GitHub Actions"
         },
         {
-          "name": "AWS"
+          "name": "n8n"
         },
         {
-          "name": "Figma"
+          "name": "Scrum"
         }
       ],
-      "title": "Tools & Technologies"
+      "title": "Cloud y DevOps"
     },
     {
       "skills": [
         {
-          "name": "Artificial Intelligence"
+          "name": "CrewAI"
         },
         {
-          "name": "Machine Learning"
+          "name": "Google ADK"
         },
         {
-          "name": "React Native"
+          "name": "LangSmith"
         },
         {
-          "name": "GraphQL"
+          "name": "RAGAS"
         },
         {
-          "name": "Kubernetes"
+          "name": "Airflow"
+        },
+        {
+          "name": "PySpark"
+        },
+        {
+          "name": "Keras"
         },
         {
           "name": "TensorFlow"
+        },
+        {
+          "name": "Hugging Face"
         }
       ],
       "title": "Learning & Emerging"

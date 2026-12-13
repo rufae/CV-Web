@@ -2,41 +2,45 @@
 title: Stack y habilidades
 cv_public: true
 tags: [stack]
-updated: 2026-12-04
+updated: 2026-12-13
 lang: es
 ---
 
 # Stack y habilidades
 
-## Frontend
+## Uso diario
 
-React y TypeScript a diario (Tailwind CSS, Vite). En proyectos: Angular (AIO),
-Next.js (fidelity-loyalty), HTML/CSS accesible.
+- **IA generativa**: Python, LLMs, RAG y agentes de IA (AI Agents).
+- **Lenguajes y backend**: TypeScript, FastAPI, Django REST, APIs REST,
+  PostgreSQL y MongoDB.
+- **Frontend**: React.
+- **Cloud y DevOps**: AWS (S3, API Gateway, App Runner), Git, Docker y Linux.
 
-## Backend
+## En proyectos
 
-Python con FastAPI y Django a diario, APIs REST. En proyectos: Java con Spring
-Boot (BackAIO, con JWT, JPA/Hibernate y JUnit), C# / .NET 9 con Clean
-Architecture (BuenaTierra), Node.js/Express, MySQL y PostgreSQL.
+- **IA**: LangChain, LangGraph, MCP / tool calling, ChromaDB, Ollama y LLM
+  locales, embeddings (bge-m3 y EmbeddingGemma-2), Whisper / STT-TTS, grafo de
+  conocimiento, y evaluación y guardrails con **ragevals** (recall@k, MRR,
+  rechazos, fugas con canario y gates en CI).
+- **Backend**: Java, Kotlin y C# (secundarios), Spring Boot, Node.js / Express
+  y JPA / Hibernate.
+- **Frontend**: Next.js, Tailwind CSS, Vite y Angular.
+- **DevOps**: GitHub Actions, n8n (automation-kit), Proxmox, Tailscale, Caddy,
+  systemd, k6 y Playwright / Testcontainers.
 
-## Infra y DevOps
+## Aptitudes (según el CV)
 
-Linux, Git y Docker a diario. En proyectos: Proxmox, Tailscale, Caddy,
-systemd, n8n con convenciones de producción (automation-kit), k6 para carga y
-Playwright / Testcontainers para pruebas.
+- **IA generativa**: LLMs, RAG, AI Agents / Multi-Agent, LangChain, LangGraph,
+  MCP / Tool Calling, evaluación y guardrails.
+- **Lenguajes y backend**: Python, TypeScript, JavaScript, SQL (Java, Kotlin y
+  C# como secundarios); FastAPI, Django REST, Node.js, APIs REST, PostgreSQL,
+  MongoDB.
+- **Frontend, cloud y DevOps**: React, Next.js; AWS (S3, API Gateway, App
+  Runner), Docker, Git, GitHub Actions, n8n; Scrum.
 
-## IA
+## Aprendiendo ahora
 
-RAG con búsqueda híbrida y citas, embeddings (bge-m3 y EmbeddingGemma-2 con
-prefijos de rol), ChromaDB, Ollama y LLM locales, Whisper / STT-TTS, grafo de
-conocimiento y evaluación de sistemas de IA con **ragevals** (recall@k, MRR,
-rechazos, fugas con canario y gates en CI).
-
-## Aprendiendo ahora (máster de IA y trabajo)
-
-- **AWS**: asistente de IA para licitaciones públicas con embeddings,
-  recuperación de texto y AWS Lambda.
-- **Agentes y orquestación**: LangChain, LangGraph, CrewAI, Google ADK y MCP.
+- **Agentes**: CrewAI y Google ADK.
 - **LLMOps y evaluación**: LangSmith y RAGAS.
 - **Datos**: Airflow, PySpark y Metabase.
-- **Modelos**: Keras y Hugging Face; redes neuronales y fine-tuning.
+- **Modelos**: Keras, TensorFlow y Hugging Face.

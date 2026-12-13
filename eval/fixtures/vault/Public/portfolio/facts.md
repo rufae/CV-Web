@@ -21,38 +21,51 @@ facts:
         - Despliegue y mantenimiento de microservicios en cloud con AWS (S3, API Gateway, App Runner) y Docker bajo metodología Scrum
       technologies: [Python, Django REST Framework, React, PostgreSQL, MongoDB, AWS, Docker, Scrum]
   skills:
-    - title: Frontend Development
+    - title: IA generativa
+      skills:
+        - { name: LLMs }
+        - { name: RAG }
+        - { name: AI Agents }
+        - { name: LangChain }
+        - { name: LangGraph }
+        - { name: MCP }
+        - { name: Evaluación y guardrails }
+    - title: Lenguajes y backend
+      skills:
+        - { name: Python }
+        - { name: TypeScript }
+        - { name: FastAPI }
+        - { name: Django REST }
+        - { name: PostgreSQL }
+        - { name: MongoDB }
+        - { name: Java }
+        - { name: Kotlin }
+        - { name: C# }
+    - title: Frontend
       skills:
         - { name: React }
+        - { name: Next.js }
         - { name: Angular }
-        - { name: HTML/CSS }
-        - { name: JavaScript }
-        - { name: TypeScript }
         - { name: Tailwind CSS }
-    - title: Backend Development
+    - title: Cloud y DevOps
       skills:
-        - { name: Java }
-        - { name: Spring Boot }
-        - { name: Node.js }
-        - { name: Python }
-        - { name: REST APIs }
-        - { name: MySQL }
-    - title: Tools & Technologies
-      skills:
-        - { name: Git }
-        - { name: Docker }
-        - { name: Networking }
-        - { name: Linux }
         - { name: AWS }
-        - { name: Figma }
+        - { name: Docker }
+        - { name: Git }
+        - { name: GitHub Actions }
+        - { name: n8n }
+        - { name: Scrum }
     - title: Learning & Emerging
       skills:
-        - { name: Artificial Intelligence }
-        - { name: Machine Learning }
-        - { name: React Native }
-        - { name: GraphQL }
-        - { name: Kubernetes }
+        - { name: CrewAI }
+        - { name: Google ADK }
+        - { name: LangSmith }
+        - { name: RAGAS }
+        - { name: Airflow }
+        - { name: PySpark }
+        - { name: Keras }
         - { name: TensorFlow }
+        - { name: Hugging Face }
   education:
     - id: cfgs-dam
       title: CFGS Técnico Superior en Desarrollo de Aplicaciones Multiplataforma (DAM)
