@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { lazy, Suspense, useEffect, useRef, useState } from 'react';
 import { Canvas } from '@react-three/fiber';
 import { PerformanceMonitor, Preload } from '@react-three/drei';
 import { EffectComposer, Bloom, Vignette } from '@react-three/postprocessing';
@@ -12,8 +12,29 @@ import { ParticleField } from './ParticleField';
 import { Pipeline } from './Pipeline';
 import { Query } from './Query';
 import { TIERS, nextTierDown } from './quality';
+import { useAdaptiveResolution } from './resolution';
 import { useExperience } from './store';
 import { Trajectory } from './Trajectory';
+
+/** HUD de rendimiento: chunk aparte, solo se pide con `?perf=1`. */
+const PerfHUD = lazy(() => import('./perf/Hud'));
+
+/**
+ * Aplica la escalera de DPR dentro del Canvas (donde vive el bucle de
+ * render). Es un componente porque `useFrame` necesita el contexto de r3f.
+ */
+function AdaptiveResolution({
+  current,
+  max,
+  onChange,
+}: {
+  current: number;
+  max: number;
+  onChange: (dpr: number) => void;
+}) {
+  useAdaptiveResolution(current, max, onChange);
+  return null;
+}
 
 /** Flags de aislamiento por URL:
  *  · `?bloom=1` activa el postprocesado (APAGADO por defecto: cuesta ~600 ms
@@ -47,6 +68,11 @@ export default function SceneCanvas() {
   const post = tier.post && param('bloom') === '1';
   const showPoints = param('points') !== '0';
   const showQuery = param('query') !== '0';
+  const showHud = param('perf') === '1';
+  // Resolución dinámica: el DPR efectivo es el del tier LIMITADO por la
+  // escalera (2 → 1,5 → 1 → 0,75) que decide el p95 del fotograma.
+  const [dynamicDpr, setDynamicDpr] = useState(2);
+  const effectiveDpr = Math.min(tier.dpr, dynamicDpr);
 
   // Render en pausa cuando la pestaña está oculta: cero GPU sin audiencia.
   const [visible, setVisible] = useState(true);
@@ -70,7 +96,7 @@ export default function SceneCanvas() {
 
   return (
     <Canvas
-      dpr={tier.dpr}
+      dpr={effectiveDpr}
       frameloop={visible ? 'always' : 'never'}
       camera={{ fov: 55, near: 0.1, far: 80, position: [0, 0, 15] }}
       gl={{ antialias: false, powerPreference: 'high-performance', alpha: false }}
@@ -107,6 +133,12 @@ export default function SceneCanvas() {
           if (down !== null) setQuality(down);
         }}
       >
+        <AdaptiveResolution current={effectiveDpr} max={tier.dpr} onChange={setDynamicDpr} />
+        {showHud && (
+          <Suspense fallback={null}>
+            <PerfHUD />
+          </Suspense>
+        )}
         <CameraRig />
         {showQuery && <Query />}
         {showPoints && <ParticleField />}

@@ -59,7 +59,9 @@ function overlapsText(sx: number, sy: number, r: number): boolean {
 }
 
 export function Query() {
-  const progress = useExperience((state) => state.progress);
+  // `progress` NO se suscribe: se lee con getState() dentro de useFrame
+  // (Bloque 2). Un selector por fotograma re-renderizaba React en cada
+  // evento de scroll; los selectores quedan solo para cambios discretos.
   const sources = useExperience((state) => state.sources);
   const status = useApiStatus(true);
   const { size, camera } = useThree();
@@ -93,6 +95,7 @@ export function Query() {
   }, [sources]);
 
   useFrame((state, delta) => {
+    const progress = useExperience.getState().progress;
     queryPositionAt(path, progress, query.pos);
 
     // Respiración en la escena 0 (la consulta "nace" junto al CTA).

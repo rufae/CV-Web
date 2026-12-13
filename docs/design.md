@@ -200,6 +200,61 @@ carga del chunk 3D dentro de la ventana de medición (idle ≤ 4 s).
   preset por defecto (throttling 4×) para móvil. El CI de GitHub (sin GPU,
   SwiftShader) vigila un suelo más laxo: ver `lighthouserc.js`.
 
+### Sin re-renders por fotograma (ronda 4)
+
+- `progress` se lee con `useExperience.getState()` **dentro de `useFrame`**
+  (`Query`, `CameraRig`, `Converge`, `fade`): el scroll ya no re-renderiza
+  React. La barra de progreso se escribe por ref con una suscripción
+  transitoria al store (`Progress.tsx`).
+- Los selectores del store quedan **solo para cambios discretos**: escena
+  activa, tier, fuentes del chat, modo estático, foco de trayectoria.
+
+### Resolución dinámica y HUD (ronda 4)
+
+- **Escalera de DPR** (`resolution.ts`): p95 > 25 ms durante 1,5 s baja un
+  escalón (2 → 1,5 → 1 → 0,75); p95 < 14 ms durante 5 s lo sube (techo = DPR
+  del tier); 3 s de margen tras cada cambio y 60 muestras mínimas → nunca
+  cicla. La decisión es una **función pura** (testeable sin navegador) y el
+  DPR efectivo es `min(tier.dpr, escalera)`.
+- **HUD `?perf=1`** (`perf/Hud.tsx`): FPS, p50/p95 del fotograma, DPR
+  efectivo, tier, draw calls y triángulos (`gl.info`), 4 veces/s escribiendo
+  el DOM por ref + `window.__perf` para los scripts de medida. Es un chunk
+  aparte (`import()`): no entra en el bundle inicial ni se ejecuta sin el
+  flag.
+- **Medición por entorno** (`scripts/verify-motion.mjs`): por defecto
+  Chromium headless + SwiftShader (referencia CI); `--gpu` usa la
+  aceleración real. El informe (`frame-timings.json`) guarda el renderer
+  WebGL (`WEBGL_debug_renderer_info`) junto a las trazas, y la salida se
+  separa en `motion-software/` y `motion-gpu/`.
+
+#### Overdraw medido (1920×1080, entorno software)
+
+| Elemento | Fragments por fotograma | A/B medido |
+|---|---|---|
+| Nube alta (25 000 pts, clamp 1–6 px) | ≤ 900 000 (43 % de 1920×1080) | `?points=0`: p95 idéntico (33,4 ms); frames >33 ms −17 % (250 → 207) |
+| Consulta (halo ≤ 64 px) | ~4 000 | `?query=0`: idéntico (250 → 250) |
+| Convergencia (90 pts a 4 px) | 1 440 | antes hasta ~900 000 (≈100 px con atenuación): −99,8 % |
+| Nodos pipeline (halo 80 px × 6) | 38 400 aditivos | solo en la escena 2 |
+| Bloom | ~600 ms de hilo principal | apagado por defecto (`?bloom=1`) |
+
+El shader de fragmentos de la nube hace 4 operaciones + 1 muestreo +
+`discard`; el coste real está en el **relleno** (blending aditivo), no en el
+cálculo. Por eso el clamp de tamaño de partícula es la palanca de overdraw.
+
+#### Trazas por entorno (ronda 4, misma máquina, mismo build salvo el bloque)
+
+| Entorno | Estado | p50 esc. 0 | p95 máx. (esc. 0–5) | frames >33 ms |
+|---|---|---|---|---|
+| SwiftShader | antes (`25f00bc`) | 33,3 ms | 50 · 50 · 33,4 · 33,4 · 33,4 · 33,4 | 395 normal / 124 rápido |
+| SwiftShader | después | **16,7 ms** | **33,4 en las 6** | **250 normal / 95 rápido** (−37 % / −23 %) |
+| SwiftShader | móvil 390 | 16,7 ms | 16,7–17,1 ms | 0–1 |
+| GPU real | pendiente (`--gpu`) | — | — | — |
+
+**Cuello de botella en software**: el rasterizado CPU de SwiftShader a
+1920×1080 — los A/B `?points=0` y `?query=0` dan el MISMO p95, así que no es
+la escena. El objetivo de p95 < 20 ms en escritorio solo puede verificarse
+con GPU real (`--gpu`, ver informe de entrega).
+
 ## 7. Fuentes de datos (números nunca a mano)
 
 | Fuente | Contenido | Consumidores |
