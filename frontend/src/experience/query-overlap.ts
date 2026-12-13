@@ -54,6 +54,8 @@ export interface QueryProbe {
   opacity: number;
   /** Destello actual (pulso de respuesta / fuentes del chat). */
   boost: number;
+  /** Etapa del recorrido en vivo del chat (diagnóstico e2e). */
+  stage?: string;
 }
 
 declare global {

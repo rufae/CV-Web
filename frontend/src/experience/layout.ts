@@ -30,8 +30,7 @@ export const STAGE_X = [-4.2, -1.4, 1.4, 4.2];
 export const ROUTER_X = STAGE_X[2];
 export const GPU_OFFSET: [number, number] = [0.4, -1.4];
 export const DELL_OFFSET: [number, number] = [2.4, -1.4];
-/** Ventana de progreso en la que el grafo es visible (fade por escena). */
-export const PIPELINE_WINDOW: [number, number] = [0.27, 0.53];
+/** Las ventanas de visibilidad viven en `visibility.ts` (origen único). */
 
 /** Posición MUNDO de un nodo del pipeline (aplica el ajuste de pantalla). */
 export function stageWorld(x: number, fit: number, groupY: number): [number, number, number] {
@@ -60,7 +59,6 @@ export const TRAJECTORY_NODES: [number, number, number][] = [
   [2.36, -1.11, -14.55],
   [3.54, -2.26, -16.2],
 ];
-export const TRAJECTORY_WINDOW: [number, number] = [0.53, 0.82];
 
 export function trajectoryWorld(index: number, fit: number): [number, number, number] {
   const node = TRAJECTORY_NODES[index];
@@ -69,7 +67,6 @@ export function trajectoryWorld(index: number, fit: number): [number, number, nu
 
 // ---------- Escena 5 · señal de convergencia ----------
 export const CONVERGE_POS: [number, number, number] = [1.4, 0.5, -26];
-export const CONVERGE_WINDOW: [number, number] = [0.72, 1.01];
 
 // ---------- La consulta (hilo conductor) ----------
 export interface QueryKeyframe {

@@ -1,3 +1,5 @@
+import { useEffect, useRef } from 'react';
+
 import { useI18n } from '@/shared/lib/i18n';
 
 import { scrollToId } from '../scroll';
@@ -19,15 +21,32 @@ const MARKERS = [
  */
 export function Progress() {
   const { t } = useI18n();
-  const progress = useExperience((state) => state.progress);
   const scene = useExperience((state) => state.scene);
+  const barRef = useRef<HTMLDivElement>(null);
+
+  // La barra es DOM puro: se actualiza con una suscripción transitoria al
+  // store, escribiendo la variable por ref. Si se suscribiera con un
+  // selector, CADA fotograma de scroll re-renderizaría este árbol (Bloque 2).
+  const lastProgress = useRef(-1);
+  useEffect(
+    () =>
+      useExperience.subscribe((state) => {
+        const el = barRef.current;
+        const value = Math.min(1, Math.max(0, state.progress));
+        if (el === null || value === lastProgress.current) return;
+        lastProgress.current = value;
+        el.style.transform = `scaleX(${value})`;
+      }),
+    [],
+  );
 
   return (
     <>
       <div aria-hidden="true" className="fixed inset-x-0 top-0 z-50 h-[2px] bg-border/30">
         <div
+          ref={barRef}
           className="h-full origin-left bg-accent-strong"
-          style={{ transform: `scaleX(${Math.min(1, Math.max(0, progress))})` }}
+          style={{ transform: 'scaleX(0)' }}
         />
       </div>
 

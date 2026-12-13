@@ -2,6 +2,8 @@ import { lazy, Suspense, useEffect, useState } from 'react';
 
 import { Experience } from '@/experience/Experience';
 import { useExperience } from '@/experience/store';
+import type { Dictionary } from '@/content/dictionary';
+import type { Lang } from '@/content/types';
 import { useI18n } from '@/shared/lib/i18n';
 import { I18nProvider } from '@/shared/lib/i18n-provider';
 
@@ -69,9 +71,15 @@ function AppContent() {
   );
 }
 
-export default function App() {
+export default function App({
+  initialLang,
+  initialDict,
+}: {
+  initialLang?: Lang;
+  initialDict?: Dictionary;
+} = {}) {
   return (
-    <I18nProvider>
+    <I18nProvider initialLang={initialLang} initialDict={initialDict}>
       <AppContent />
     </I18nProvider>
   );

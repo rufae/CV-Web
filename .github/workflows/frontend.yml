@@ -11,6 +11,12 @@ on:
       - 'frontend/**'
   workflow_dispatch:
 
+env:
+  # Los jobs de CI construyen SIN dominio definitivo (todavía no existe) y no
+  # publican nada: con esta marca apply-site-url.mjs permite el placeholder.
+  # El build de DESPLIEGUE no la lleva → falla si queda cv.tudominio.example.
+  ALLOW_PROVISIONAL_SITE_URL: '1'
+
 jobs:
   quality:
     runs-on: ubuntu-latest

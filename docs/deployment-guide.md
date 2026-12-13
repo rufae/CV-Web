@@ -203,3 +203,70 @@ curl -s http://localhost:5173/api/status   # debe devolver {"llm":"online",...}
 
 > Bug 2026-10-01: el proxy apuntaba a `127.0.0.1:8010` (puerto de Rafita, no
 > de CVWEB) y el chat nunca respondía en desarrollo.
+
+## 10. Lista de comprobación de publicación
+
+Nada de esto se ejecuta desde este documento: es la lista que se recorre
+antes de dar por publicada la web (ronda 4 · "listo para publicar").
+
+### Dominio
+
+- [ ] Build con el dominio definitivo: `SITE_URL=https://<dominio> npm run build`.
+      El build **falla** si queda `cv.tudominio.example` en `dist/index.html`,
+      `dist/en/index.html`, `robots.txt` o `sitemap.xml` (los jobs de CI de
+      test llevan `ALLOW_PROVISIONAL_SITE_URL=1` porque no publican nada).
+- [ ] Tras el build, sin dominio provisional: `grep -r "cv.tudominio.example" dist/ | wc -l` → `0`.
+- [ ] `curl -sI https://<dominio>/en` → `200` con HTML **en inglés**: el proxy
+      debe servir `dist/en/index.html` (en nginx: `try_files $uri $uri/ …`;
+      en el Caddy actual, `try_files` equivalente). Si cae en el fallback SPA
+      devuelve la home en español y hreflang miente.
+- [ ] hreflang bidireccional en ambas páginas (`/` ↔ `/en`) y `canonical`
+      apuntando a sí misma.
+- [ ] `robots.txt` y `sitemap.xml` con el dominio definitivo y `/en` incluido.
+
+### Túnel y DNS
+
+- [ ] Registro A/AAAA apuntando al nodo (o túnel `cloudflared`/Caddy si la IP
+      no es pública). La respuesta del chat es **SSE**: si hay un CDN o proxy
+      intermedio, `proxy_buffering off` (ver §3) o el streaming se corta.
+- [ ] TLS vigente y renovación automática comprobada
+      (`curl -sI https://<dominio>/ | grep -i strict-transport`).
+
+### Cabeceras de seguridad (nginx / NPM → Advanced, o `deploy/Caddyfile`)
+
+- [ ] `Content-Security-Policy` **sin terceros** (la web no pide nada a
+      nadie: ni analítica, ni fuentes, ni iframes):
+
+  ```
+  default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline';
+  img-src 'self' data:; font-src 'self'; connect-src 'self';
+  object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'
+  ```
+
+- [ ] `X-Content-Type-Options: nosniff`
+- [ ] `Referrer-Policy: strict-origin-when-cross-origin`
+- [ ] `Permissions-Policy: camera=(), microphone=(), geolocation=()`
+- [ ] `Strict-Transport-Security: max-age=31536000; includeSubDomains`
+- [ ] Cabeceras de cacha: `index.html` sin caché larga; `/assets/*` con
+      `Cache-Control: public, max-age=31536000, immutable`.
+
+### Healthcheck y functional
+
+- [ ] `curl -s http://127.0.0.1:8086/api/health` → `{"status":"ok"}`
+- [ ] `curl -s http://cv-web.home/api/status` → JSON con `llm` y `tier`
+- [ ] Chat en streaming desde el navegador (fuentes + respuesta) y con la
+      torre apagada (debe responder Dell sin errores)
+- [ ] Formulario de contacto: validación, aviso de privacidad y envío real
+- [ ] Descarga del PDF y conmutación ES/EN (recarga en `/en` → inglés)
+
+### Auditoría final (antes de dar de alta el dominio)
+
+- [ ] `npm run size` → JS inicial ≤ 140 kB gzip y chunk 3D ≤ 450 kB gzip
+- [ ] Lighthouse desktop y móvil sobre el build de producción
+      (a11y ≥ 95, SEO = 100, CLS < 0,05)
+- [ ] axe-core: 0 violaciones críticas/serias en `/` y `/en`
+- [ ] Foco por teclado en las seis escenas y en los paneles (test e2e)
+- [ ] `curl -s <url> | grep -c 'id="scene-'` → `6` (contenido sin JavaScript)
+- [ ] Iconos 200: `/favicon.svg`, `/icon-32.png`, `/icon-180.png`,
+      `/icon-512.png`; `og-image.png` mide 1200×630
+- [ ] `manifest.webmanifest` sin `curriculum-vitae.png` (iconos propios)

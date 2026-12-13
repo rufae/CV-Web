@@ -325,6 +325,10 @@ export interface Dictionary {
     retry: string;
     /** Aviso cuando el modelo tarda más de lo esperado (presupuesto 72 s). */
     slow: string;
+    /** Latencia alta: sin primer token a los 10 s. */
+    loading: string;
+    /** Etiqueta accesible del recorrido de la consulta por el pipeline. */
+    journey: string;
     limit: string;
     limitRetry: string;
     offline: string;

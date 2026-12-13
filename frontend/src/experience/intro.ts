@@ -46,6 +46,9 @@ export function startIntro(): void {
 
   const skip = () => {
     skipped = true;
+    // Diagnóstico inmediato: el corte es instantáneo aunque el canvas aún
+    // no haya montado (entonces `introProgress` no corre y 'done' tardaría).
+    document.documentElement.dataset.intro = 'skipped';
     cleanup?.();
   };
   const opts: AddEventListenerOptions = { passive: true };

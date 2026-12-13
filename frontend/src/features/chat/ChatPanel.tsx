@@ -5,9 +5,12 @@ import { Button } from '@/shared/ui/button';
 import { StatusPill } from '@/shared/ui/status-pill';
 import { cn } from '@/shared/ui/utils';
 
+import { consumeChatFocus } from '@/experience/chat-call';
+
 import type { ChatMessage, ChatState } from './chatReducer';
 import { ChatStatus } from './ChatStatus';
 import { Composer } from './Composer';
+import { Journey } from './Journey';
 import { MessageList } from './MessageList';
 import { statusView } from './statusView';
 import { useApiStatus } from './useApiStatus';
@@ -21,6 +24,8 @@ interface ChatPanelProps {
   state: ChatState;
   /** La respuesta supera los 72 s: mostrar estado claro y reintentar. */
   stalled: boolean;
+  /** Sin primer token a los 10 s: "cargando el modelo…". */
+  slow: boolean;
   onClose?: () => void;
   onSend: (text: string) => Promise<void>;
   onStop: () => void;
@@ -35,6 +40,7 @@ export function ChatPanel({
   mode,
   state,
   stalled,
+  slow,
   onClose,
   onSend,
   onStop,
@@ -48,6 +54,15 @@ export function ChatPanel({
   const [announcement, setAnnouncement] = useState('');
 
   useFocusTrap(panelRef, mode === 'floating');
+
+  // El CTA de la escena 0 pide foco en el campo de entrada (micro-momento).
+  useEffect(() => {
+    if (mode !== 'floating' || !consumeChatFocus()) return undefined;
+    const frame = requestAnimationFrame(() => {
+      panelRef.current?.querySelector<HTMLTextAreaElement>('textarea')?.focus();
+    });
+    return () => cancelAnimationFrame(frame);
+  }, [mode]);
   const apiStatus = useApiStatus(true);
   const view = statusView(state.status, state.retryAfter, apiStatus?.llm ?? null);
 
@@ -155,6 +170,13 @@ export function ChatPanel({
       </header>
 
       <ChatStatus chat={state.status} retryAfter={state.retryAfter} llm={llm} />
+      {/* Recorrido en vivo de la consulta (4 pasos). */}
+      <Journey />
+      {slow && state.status === 'retrieving' && (
+        <p className="border-b border-border/60 px-4 py-2 text-xs text-muted-foreground">
+          {t.chat.loading}
+        </p>
+      )}
       {(showRetry || stalled) && (
         <div className="px-4 pt-2">
           {stalled && <p className="mb-2 text-sm text-warning">{t.chat.slow}</p>}

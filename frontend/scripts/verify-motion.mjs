@@ -1,23 +1,38 @@
 /**
- * Verificación de FLUIDEZ de la experiencia (ronda 3, Bloque 7).
+ * Verificación de FLUIDEZ de la experiencia (ronda 4, Bloque 2).
  *
  * Graba un recorrido completo de scroll (0→100 % y vuelta) con Playwright,
  * mide los tiempos de fotograma por tramo de escena (p50, p95 y frames
- * > 33 ms), y genera una hoja de contactos (1 fotograma cada 0,5 s).
+ * > 33 ms), recoge la sonda `window.__perf` (FPS, DPR, tier, draw calls,
+ * triángulos) y genera una hoja de contactos (1 fotograma cada 0,5 s).
  *
- * Uso: node scripts/verify-motion.mjs <url> <outdir>
- *   p. ej. node scripts/verify-motion.mjs http://127.0.0.1:4173/ docs/screenshots/polish-3
+ * DOS entornos, separados en la salida:
+ *   · por defecto: Chromium headless con SwiftShader (referencia de CI)
+ *   · --gpu:       Chromium con aceleración real (ventana visible; requiere
+ *                  sesión gráfica). Usa el MISMO build y la misma URL.
+ *
+ * Uso: node scripts/verify-motion.mjs <url> <outdir> [--gpu]
+ *   software: node scripts/verify-motion.mjs http://127.0.0.1:4173/ ../docs/screenshots/polish-4/motion-software
+ *   gpu:      node scripts/verify-motion.mjs http://127.0.0.1:4173/ ../docs/screenshots/polish-4/motion-gpu --gpu
+ *
+ * Flags de la app que aprovecha: `?perf=1` (HUD + window.__perf) en las
+ * carreras de medida, `?query=0` y `?points=0` para los A/B de coste.
  */
 import { copyFileSync, mkdirSync, writeFileSync } from 'node:fs';
 
 import { chromium } from '@playwright/test';
 
-const [url, outDir] = process.argv.slice(2);
+const [url, outDir, ...flags] = process.argv.slice(2);
 if (!url || !outDir) {
-  console.error('uso: node scripts/verify-motion.mjs <url> <outdir>');
+  console.error('uso: node scripts/verify-motion.mjs <url> <outdir> [--gpu]');
   process.exit(1);
 }
+const gpu = flags.includes('--gpu');
+const ENV = gpu ? 'gpu' : 'software';
 mkdirSync(`${outDir}/video`, { recursive: true });
+
+/** Flags de Chromium para aceleración real (solo con --gpu). */
+const GPU_ARGS = ['--enable-gpu', '--ignore-gpu-blocklist', '--use-gl=angle', '--use-angle=gl'];
 
 /** Configuraciones: escritorio/móvil × rueda normal/rápida. */
 const CONFIGS = [
@@ -61,7 +76,11 @@ async function scrollRun(page, cfg) {
   await page.waitForTimeout(500);
 }
 
-async function run(browser, cfg, queryOff, withSheet) {
+/**
+ * @param variant sufijo de query (?query=0 | ?points=0 | '')
+ * @param withSheet genera la hoja de contactos (sin HUD para no ensuciarla)
+ */
+async function run(browser, cfg, { variant = '', withSheet = false } = {}) {
   const context = await browser.newContext({
     viewport: { width: cfg.width, height: cfg.height },
     isMobile: cfg.mobile,
@@ -71,8 +90,10 @@ async function run(browser, cfg, queryOff, withSheet) {
   });
   const page = await context.newPage();
   const video = page.video();
-  const suffix = queryOff ? '?query=0' : '';
-  await page.goto(`${url}${suffix}`, { waitUntil: 'load' });
+  // El HUD solo en las carreras de medida (no en la hoja de contactos).
+  const perfFlag = withSheet ? '' : 'perf=1';
+  const query = [perfFlag, variant.replace(/^\?/, '')].filter(Boolean).join('&');
+  await page.goto(`${url}${query ? `?${query}` : ''}`, { waitUntil: 'load' });
   await page.waitForTimeout(4500); // intro y shaders asentados
 
   // Colector de tiempos de fotograma con la escena activa en cada frame.
@@ -110,36 +131,61 @@ async function run(browser, cfg, queryOff, withSheet) {
   }
 
   const frames = await page.evaluate(() => window.__frames);
+  const perf = await page.evaluate(() => window.__perf ?? null);
+  const dpr = await page.evaluate(
+    () => document.querySelector('canvas')?.width / window.innerWidth ?? null,
+  );
   // El vídeo se escribe al cerrar el contexto: se copia con un nombre estable.
   await context.close();
   const videoPath = await video?.path();
   if (videoPath) {
-    const name = `${cfg.name}${queryOff ? '-noquery' : ''}`;
+    const name = `${cfg.name}${variant ? variant.replace(/[?=]/g, '-') : ''}`;
     copyFileSync(videoPath, `${outDir}/video/${name}.webm`);
   }
-  return { frames, shots };
+  return { frames, shots, perf, dpr };
 }
 
-const browser = await chromium.launch();
-const report = {};
+const browser = await chromium.launch({
+  headless: !gpu,
+  args: gpu ? GPU_ARGS : [],
+});
+const report = { env: ENV, url, at: new Date().toISOString(), configs: {} };
+
+// Identidad del entorno (prueba de con qué rasterizador se midió).
+{
+  const page = await browser.newPage();
+  await page.goto(url, { waitUntil: 'load' });
+  report.gl = await page.evaluate(() => {
+    const canvas = document.createElement('canvas');
+    const gl = canvas.getContext('webgl2') ?? canvas.getContext('webgl');
+    if (gl === null) return 'sin WebGL';
+    const ext = gl.getExtension('WEBGL_debug_renderer_info');
+    return ext === null ? gl.getParameter(gl.RENDERER) : gl.getParameter(ext.UNMASKED_RENDERER_WEBGL);
+  });
+  await page.close();
+  console.log(`entorno ${ENV}: ${report.gl}`);
+}
 
 for (const cfg of CONFIGS) {
-  const { frames } = await run(browser, cfg, false, false);
+  const { frames, perf, dpr } = await run(browser, cfg);
   const perScene = [0, 1, 2, 3, 4, 5].map((s) => stats(frames, s));
-  report[cfg.name] = { withQuery: perScene };
-  console.log(cfg.name, JSON.stringify(perScene));
+  report.configs[cfg.name] = { withQuery: perScene, perf, dprEffective: dpr };
+  console.log(cfg.name, JSON.stringify(perScene), JSON.stringify(perf));
 }
 
-// A/B: la misma configuración de escritorio sin la consulta.
-const ab = { ...CONFIGS[0], name: 'desktop-1920-normal' };
-const { frames: framesNoQuery } = await run(browser, ab, true, false);
-report['desktop-1920-normal'].withoutQuery = [0, 1, 2, 3, 4, 5].map((s) =>
-  stats(framesNoQuery, s),
-);
-console.log('desktop-1920-normal sin consulta', JSON.stringify(report['desktop-1920-normal'].withoutQuery));
+// A/B de coste: la MISMA configuración sin la consulta y sin la nube.
+for (const variant of ['?query=0', '?points=0']) {
+  const { frames, perf } = await run(browser, CONFIGS[0], { variant });
+  const key = variant === '?query=0' ? 'withoutQuery' : 'withoutPoints';
+  report.configs['desktop-1920-normal'][key] = [0, 1, 2, 3, 4, 5].map((s) =>
+    stats(frames, s),
+  );
+  report.configs['desktop-1920-normal'][`${key}Perf`] = perf;
+  console.log(`desktop-1920-normal ${variant}`, JSON.stringify(report.configs['desktop-1920-normal'][key]));
+}
 
-// Hoja de contactos: escritorio (rueda normal). Un fotograma cada 0,5 s.
-const { shots } = await run(browser, CONFIGS[0], false, true);
+// Hoja de contactos: escritorio (rueda normal), sin HUD.
+const { shots } = await run(browser, CONFIGS[0], { withSheet: true });
 if (shots.length > 0) {
   const sheet = await browser.newPage({ viewport: { width: 1280, height: 900 } });
   const cells = shots
@@ -164,4 +210,4 @@ if (shots.length > 0) {
 
 writeFileSync(`${outDir}/frame-timings.json`, JSON.stringify(report, null, 2));
 await browser.close();
-console.log(`informe en ${outDir}/frame-timings.json`);
+console.log(`informe (${ENV}) en ${outDir}/frame-timings.json`);

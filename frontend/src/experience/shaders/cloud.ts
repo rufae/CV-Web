@@ -54,7 +54,10 @@ export const cloudVertex = /* glsl */ `
     vDepth = smoothstep(26.0, 5.0, dist);
 
     // Tamaño: atenuación suave + ganancia de cercanía + CLAMP 1..6 px CSS.
-    float base = mix(2.2, 3.6, aActive) * uQuality;
+    // Los puntos de NÚCLEO de clúster ganan ~1 px: los cúmulos se leen como
+    // cúmulos (escena 0 en reposo) sin encender más puntos ni subir la
+    // luminancia media (Bloque 4).
+    float base = mix(2.2, 3.6, aActive) * uQuality + 0.9 * aDensity;
     float atten = base * (10.0 / dist) * (0.7 + 0.6 * vDepth);
     float css = clamp(atten, 1.0, 6.0);
     gl_PointSize = css * uPixelRatio;
@@ -95,8 +98,10 @@ export const cloudFragment = /* glsl */ `
     // Profundidad: lo cercano más brillante, lo lejano se apaga.
     col *= 0.65 + 0.7 * vDepth;
 
-    // Núcleo de clúster (densidad 1) visible; disperso tenue.
-    float alpha = circle * mix(0.18, 0.55, lit) * (0.5 + 0.9 * vDepth) * mix(0.4, 1.0, vDensity) * vNearFade;
+    // Núcleo de clúster (densidad 1) visible; disperso MÁS apagado que en
+    // la ronda 3 (0,4 → 0,26): el fondo cede contraste a los cúmulos y al
+    // titular, sin sumar luz total.
+    float alpha = circle * mix(0.18, 0.55, lit) * (0.5 + 0.9 * vDepth) * mix(0.26, 1.0, vDensity) * vNearFade;
 
     gl_FragColor = vec4(col, alpha);
   }

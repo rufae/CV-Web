@@ -5,23 +5,34 @@ import * as THREE from 'three';
 
 import { useApiStatus } from '@/features/chat/useApiStatus';
 
+import { getJourney } from './chat-journey';
 import { useWindowFade } from './fade';
 import {
   DELL_OFFSET,
   GPU_OFFSET,
-  PIPELINE_WINDOW,
   PIPELINE_Z,
   ROUTER_X,
   STAGE_X,
   layoutFit,
   pipelineGroupY,
 } from './layout';
+import { spriteScaleForPx } from './query-overlap';
 import { query } from './query-state';
 import { nodeCoreTexture, nodeHaloTexture } from './sprites';
 import { WorldLabels, type WorldLabelSpec } from './WorldLabels';
 
 const CYAN = new THREE.Color('#38bdf8');
 const DIM = new THREE.Color('#334155');
+/** Peligro: recorrido cortado en guardarraíles (refusal). */
+const DANGER = new THREE.Color('#f87171');
+/** Tamaño en PANTALLA (px CSS) de los nodos: constante a cualquier distancia.
+ *  Antes eran unidades de mundo con atenuación: al acercarse la cámara en la
+ *  transición a la escena 3 crecían hasta 280 px y salían "dos nodos
+ *  brillantes a los lados del titular". */
+const STAGE_CORE_PX = 32;
+const STAGE_HALO_PX = 80;
+const SUB_CORE_PX = 24;
+const SUB_HALO_PX = 60;
 
 export interface PipelineLabels {
   retrieval: string;
@@ -36,27 +47,35 @@ export interface PipelineLabels {
 /**
  * Nodo del pipeline. Además del estado de tier, se ENCIENDE cuando la consulta
  * pasa por él (`query.pos` en el propio frame) y se atenúa después: el grafo
- * cuenta el recorrido. Los nodos son SPRITES (quads a cámara): círculos
- * perfectos en cualquier off-axis (medido: la esfera se aplastaba 36×31).
+ * cuenta el recorrido. Los nodos son SPRITES (quads a cámara) con
+ * `sizeAttenuation: false`: círculos perfectos en cualquier off-axis y tamaño
+ * en px CONSTANTE (medido: la esfera se aplastaba 36×31 y con atenuación los
+ * nodos llegaban a 280 px al acercarse la cámara).
  */
 function Node({
   position,
   active,
-  size = 0.13,
+  index = -1,
+  corePx = STAGE_CORE_PX,
+  haloPx = STAGE_HALO_PX,
 }: {
   position: [number, number, number];
   active?: boolean;
-  size?: number;
+  /** Índice de etapa (0..3): el 1 es guardarraíles (punto de corte). */
+  index?: number;
+  corePx?: number;
+  haloPx?: number;
 }) {
   const group = useRef<THREE.Group>(null);
   const coreRef = useRef<THREE.Sprite>(null);
   const haloRef = useRef<THREE.Sprite>(null);
   const lit = useRef(0);
   const world = useMemo(() => new THREE.Vector3(), []);
+  const worldScale = useMemo(() => new THREE.Vector3(), []);
   const core = nodeCoreTexture();
   const halo = nodeHaloTexture();
-  const coreScale = size * 2;
-  const haloScale = size * 5;
+  const { camera, size } = useThree();
+  const fov = (camera as THREE.PerspectiveCamera).fov ?? 55;
 
   useFrame((_, delta) => {
     const obj = group.current;
@@ -66,30 +85,58 @@ function Node({
     lit.current += (near - lit.current) * Math.min(1, delta * (near ? 8 : 1.4));
     const level = Math.max(active === true ? 1 : 0, lit.current);
     // El fade de la ventana lo aporta el padre (userData.fade): un solo
-    // escritor de opacidad por material.
+    // escritor de opacidad por material (aquí nos declaramos responsables).
     const fade = (obj.parent?.userData['fade'] as number | undefined) ?? 1;
+    // Rechazo del chat: guardarraíles (etapa 1) se queda en color de peligro.
+    const danger = getJourney().stage === 'refused' && index === 1;
+    const from = danger ? DANGER : DIM;
+    const to = danger ? DANGER : CYAN;
 
     const coreMat = coreRef.current?.material as THREE.SpriteMaterial | undefined;
     if (coreMat !== undefined) {
-      coreMat.color.lerpColors(DIM, CYAN, level);
-      coreMat.opacity = (0.6 + 0.35 * level) * fade;
+      coreMat.userData['selfManaged'] = true;
+      coreMat.color.lerpColors(from, to, danger ? 1 : level);
+      coreMat.opacity = ((danger ? 0.95 : 0.6 + 0.35 * level)) * fade;
     }
     const haloMat = haloRef.current?.material as THREE.SpriteMaterial | undefined;
     if (haloMat !== undefined) {
-      haloMat.color.lerpColors(DIM, CYAN, level);
-      haloMat.opacity = (0.06 + 0.24 * level) * fade;
+      haloMat.userData['selfManaged'] = true;
+      haloMat.color.lerpColors(from, to, danger ? 1 : level);
+      haloMat.opacity = ((danger ? 0.3 : 0.06 + 0.24 * level)) * fade;
     }
-    const s = 1 + lit.current * 0.3;
-    obj.scale.set(s, s, 1);
+
+    // Tamaño CONSTANTE en px: la escala local compensa la escala de mundo
+    // (fit del grupo) y el pulso se aplica en px, no en unidades de mundo.
+    obj.getWorldScale(worldScale);
+    const k = Math.abs(worldScale.x) > 1e-6 ? 1 / worldScale.x : 1;
+    const pulse = 1 + lit.current * 0.3;
+    const coreScale = spriteScaleForPx(corePx * pulse, fov, size.height) * k;
+    const haloScale = spriteScaleForPx(haloPx * pulse, fov, size.height) * k;
+    if (coreRef.current !== null) coreRef.current.scale.set(coreScale, coreScale, 1);
+    if (haloRef.current !== null) haloRef.current.scale.set(haloScale, haloScale, 1);
   });
 
   return (
     <group ref={group} position={position}>
-      <sprite ref={coreRef} scale={[coreScale, coreScale, 1]}>
-        <spriteMaterial map={core} color={active === true ? CYAN : DIM} transparent opacity={active === true ? 0.95 : 0.6} depthWrite={false} />
+      <sprite ref={coreRef} scale={[0.001, 0.001, 1]}>
+        <spriteMaterial
+          map={core}
+          color={active === true ? CYAN : DIM}
+          transparent
+          opacity={active === true ? 0.95 : 0.6}
+          depthWrite={false}
+          sizeAttenuation={false}
+        />
       </sprite>
-      <sprite ref={haloRef} scale={[haloScale, haloScale, 1]}>
-        <spriteMaterial map={halo} color={active === true ? CYAN : DIM} transparent opacity={active === true ? 0.16 : 0.06} depthWrite={false} />
+      <sprite ref={haloRef} scale={[0.001, 0.001, 1]}>
+        <spriteMaterial
+          map={halo}
+          color={active === true ? CYAN : DIM}
+          transparent
+          opacity={active === true ? 0.16 : 0.06}
+          depthWrite={false}
+          sizeAttenuation={false}
+        />
       </sprite>
     </group>
   );
@@ -121,6 +168,8 @@ function BranchBeam({
       if (child === obj) return;
       const mat = (child as THREE.Mesh).material as THREE.LineBasicMaterial | undefined;
       if (mat === undefined || !mat.isLineBasicMaterial) return;
+      // Este haz calcula SU opacidad (estado + fade): un solo escritor.
+      mat.userData['selfManaged'] = true;
       const fade = (obj.parent?.userData['fade'] as number | undefined) ?? 1;
       mat.opacity = ((active ? 0.6 : 0.2) + lit.current * 0.35) * fade;
       mat.color.lerpColors(baseColor, litColor, lit.current);
@@ -144,17 +193,16 @@ export function Pipeline({ labels }: { labels: PipelineLabels }) {
   const fit = layoutFit(size.width, size.height);
   const groupY = pipelineGroupY(size.width);
 
-  // Fade del grafo propagado a la capa de etiquetas (una escritura por frame).
-  useWindowFade(
-    groupRef,
-    PIPELINE_WINDOW,
-    (fade) => {
-      layerRef.current ??= document.querySelector<HTMLElement>('.world-labels');
-      if (layerRef.current !== null) layerRef.current.style.opacity = String(fade);
-    },
-    2.5,
-    false,
-  );
+  // Fade del grafo propagado a la capa de etiquetas (una escritura por frame,
+  // y solo cuando cambia). Fuera de la ventana la capa queda oculta: ni
+  // opacidad 0 pintando por encima del DOM de otra escena.
+  useWindowFade(groupRef, 'pipeline', (fade) => {
+    layerRef.current ??= document.querySelector<HTMLElement>('.world-labels');
+    const layer = layerRef.current;
+    if (layer === null) return;
+    layer.style.opacity = String(fade);
+    layer.style.visibility = fade > 0 ? 'visible' : 'hidden';
+  });
 
   const tier = status?.tier;
   const providers = status?.providers ?? [];
@@ -199,7 +247,7 @@ export function Pipeline({ labels }: { labels: PipelineLabels }) {
 
       {/* Nodos de etapa */}
       {STAGE_X.map((x, i) => (
-        <Node key={i} position={[x, 0, 0]} active={i === 2 ? stageActive : true} />
+        <Node key={i} position={[x, 0, 0]} active={i === 2 ? stageActive : true} index={i} />
       ))}
 
       {/* Haces entre etapas (más legibles: grosor y opacidad al alza) */}
@@ -218,8 +266,18 @@ export function Pipeline({ labels }: { labels: PipelineLabels }) {
       ))}
 
       {/* Router → GPU / Dell */}
-      <Node position={[GPU_OFFSET[0], GPU_OFFSET[1], 0]} active={gpuActive} size={0.1} />
-      <Node position={[DELL_OFFSET[0], DELL_OFFSET[1], 0]} active={dellActive} size={0.1} />
+      <Node
+        position={[GPU_OFFSET[0], GPU_OFFSET[1], 0]}
+        active={gpuActive}
+        corePx={SUB_CORE_PX}
+        haloPx={SUB_HALO_PX}
+      />
+      <Node
+        position={[DELL_OFFSET[0], DELL_OFFSET[1], 0]}
+        active={dellActive}
+        corePx={SUB_CORE_PX}
+        haloPx={SUB_HALO_PX}
+      />
       <BranchBeam from={router} to={[GPU_OFFSET[0], GPU_OFFSET[1], 0]} active={gpuActive} />
       <BranchBeam from={router} to={[DELL_OFFSET[0], DELL_OFFSET[1], 0]} active={dellActive} />
 

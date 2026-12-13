@@ -29,6 +29,28 @@ function scrollToScene(page: Page, index: number) {
   }, index);
 }
 
+/**
+ * Espera a que la sonda de la consulta deje de moverse: la cámara viaja
+ * con `damp3` y tras un salto de escena tarda ~2 s en asentar (y más con
+ * la carga de la máquina). Sin esto la comparación mide el vuelo de la
+ * cámara, no un "salto" del panel.
+ */
+async function settleProbe(page: Page): Promise<void> {
+  let previous = '';
+  for (let attempt = 0; attempt < 40; attempt++) {
+    await page.waitForTimeout(150);
+    const current = JSON.stringify(
+      await page.evaluate(() => {
+        const probe = (window as unknown as { __queryProbe?: { x: number; y: number } })
+          .__queryProbe;
+        return probe === undefined ? null : { x: probe.x, y: probe.y };
+      }),
+    );
+    if (attempt >= 2 && current === previous) return;
+    previous = current;
+  }
+}
+
 /** Muestrea una captura en el navegador y devuelve métricas de píxeles. */
 async function sampleScreenshot(
   page: Page,
@@ -413,22 +435,32 @@ test.describe('experiencia: verificación de presupuestos visuales', () => {
     // antes de las dos medidas para no atribuirle un "salto" al panel.
     await page.mouse.move(720, 450);
     // La cámara tarda en asentarse tras el salto de escena (la trayectoria
-    // tiene ahora un lead más largo y la escena es más alta); se mide cuando
-    // la sonda deja de moverse, no a mitad del amortiguamiento.
-    await page.waitForTimeout(3500);
-    const before = await page.evaluate(() => ({ y: window.scrollY, probe: window.__queryProbe?.y ?? -1 }));
+    // tiene un lead más largo y la escena es más alta): se mide cuando la
+    // sonda deja de moverse, no a mitad del amortiguamiento.
+    await settleProbe(page);
+    const before = await page.evaluate(() => ({
+      y: window.scrollY,
+      x: window.__queryProbe?.x ?? -1,
+      probe: window.__queryProbe?.y ?? -1,
+    }));
 
     // Panel de la trayectoria (primera entrada).
     await page.locator('[data-traj-index="0"]').click();
     await page.waitForTimeout(600);
     await page.keyboard.press('Escape');
     await page.mouse.move(720, 450);
-    await page.waitForTimeout(1200);
+    await settleProbe(page);
 
-    const after = await page.evaluate(() => ({ y: window.scrollY, probe: window.__queryProbe?.y ?? -1 }));
+    const after = await page.evaluate(() => ({
+      y: window.scrollY,
+      x: window.__queryProbe?.x ?? -1,
+      probe: window.__queryProbe?.y ?? -1,
+    }));
     expect(after.y, 'el scroll no se mueve al abrir/cerrar el panel').toBe(before.y);
-    // La cámara no da un salto: la sonda (proyectada con la cámara) apenas cambia.
-    expect(Math.abs(after.probe - before.probe), 'la cámara no salta').toBeLessThan(8);
+    // La cámara no da un salto: la sonda (proyectada con la cámara) vuelve
+    // al mismo píxel en X e Y.
+    expect(Math.abs(after.probe - before.probe), 'la cámara no salta (Y)').toBeLessThan(8);
+    expect(Math.abs(after.x - before.x), 'la cámara no salta (X)').toBeLessThan(8);
   });
 
   test('el email se ensambla en cliente: no viaja en el HTML servido', async ({ page }) => {
@@ -525,6 +557,145 @@ test.describe('experiencia: verificación de presupuestos visuales', () => {
     }
   });
 
+  test('ningún elemento 3D cruza un titular, lead o formulario con opacidad > 0,3', async ({ page }) => {
+    // Barrido de 0 a 1 en pasos de 0,05 (centros de escena + transiciones):
+    // la ventana de cada grupo es función del progreso, así que este barrido
+    // reproduce EXACTAMENTE lo que se ve en el scroll real (y en el vídeo).
+    test.setTimeout(180_000);
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.goto('/');
+    await page.waitForFunction(() => document.documentElement.dataset.intro !== undefined, null, {
+      timeout: 15000,
+    });
+    await page.waitForFunction(
+      () => document.documentElement.dataset.intro !== 'running',
+      null,
+      { timeout: 8000 },
+    );
+    await page.waitForFunction(
+      () => (window as unknown as { __visibilityProbe?: unknown }).__visibilityProbe !== undefined,
+      null,
+      { timeout: 15000 },
+    );
+
+    const violations: string[] = [];
+    for (let step = 0; step <= 20; step++) {
+      const u = step / 20;
+      await page.evaluate((progress) => {
+        const ids = ['scene-0', 'scene-1', 'scene-2', 'scene-3', 'scene-4', 'scene-5'];
+        const centers = ids.map((id) => {
+          const el = document.getElementById(id);
+          if (el === null) return 0;
+          const r = el.getBoundingClientRect();
+          return r.top + window.scrollY + r.height / 2;
+        });
+        const t = progress * (centers.length - 1);
+        const i = Math.min(centers.length - 2, Math.floor(t));
+        const f = t - i;
+        const y = (centers[i] as number) + ((centers[i + 1] as number) - (centers[i] as number)) * f;
+        window.scrollTo({ top: Math.max(0, y - window.innerHeight / 2), behavior: 'instant' });
+      }, u);
+      // Asentamiento: se espera a dos lecturas idénticas de la sonda (la
+      // cámara amortigua ~1,5 s y el rect se refresca 10 veces/s), para que
+      // el test mida el fotograma en reposo y no un instante transitorio.
+      let previous = '';
+      for (let attempt = 0; attempt < 30; attempt++) {
+        await page.waitForTimeout(200);
+        const current = JSON.stringify(
+          await page.evaluate(
+            () => (window as unknown as { __visibilityProbe?: unknown }).__visibilityProbe,
+          ),
+        );
+        if (attempt >= 3 && current === previous) break;
+        previous = current;
+      }
+
+      const found = await page.evaluate(() => {
+        interface Probe {
+          fade: number;
+          rect: { x: number; y: number; w: number; h: number } | null;
+          scene: number | null;
+        }
+        const active = Number(document.documentElement.dataset.scene ?? -1);
+        // Titulares, leads, formularios y listados visibles (los tipos que
+        // la regla protege frente a la invasión 3D: el defecto de la ronda 3
+        // era la línea del pipeline cruzando el listado de Trayectoria).
+        // La tinta se mide por NODO DE TEXTO (la caja de un h2 ocupa los
+        // 1200 px de ancho y falsearía el cruce) y todo se recorta al
+        // viewport: lo que no se ve no cruza nada.
+        const viewport = { x: 0, y: 0, w: window.innerWidth, h: window.innerHeight };
+        const clip = (r: { x: number; y: number; w: number; h: number }) => {
+          const x0 = Math.max(0, r.x);
+          const y0 = Math.max(0, r.y);
+          const x1 = Math.min(viewport.w, r.x + r.w);
+          const y1 = Math.min(viewport.h, r.y + r.h);
+          return { x: x0, y: y0, w: Math.max(0, x1 - x0), h: Math.max(0, y1 - y0) };
+        };
+        const texts: Array<{ label: string; rect: { x: number; y: number; w: number; h: number } }> = [];
+        for (const el of Array.from(document.querySelectorAll('h1,h2,h3,.t-body,form,main li'))) {
+          if (el.getClientRects().length === 0) continue;
+          // Ocultos para la vista (misma regla que el test de textos <12 px):
+          // el `sr-only` del pipeline tiene rects reales pero no se pinta.
+          if (el.closest('.sr-only') !== null) continue;
+          const style = getComputedStyle(el);
+          if (style.visibility === 'hidden' || style.opacity === '0') continue;
+          const label = `${el.tagName} "${(el.textContent ?? '').trim().slice(0, 24)}"`;
+          if (el.tagName === 'FORM') {
+            const raw = el.getBoundingClientRect();
+            const rect = clip({ x: raw.x, y: raw.y, w: raw.width, h: raw.height });
+            if (rect.w > 1 && rect.h > 1) texts.push({ label, rect });
+            continue;
+          }
+          // Tinta real: una línea por NODO DE TEXTO (la caja de un h2 ocupa
+          // los 1200 px de ancho y la de un `li` incluye contenedores de
+          // ancho completo; ambos falsearían el cruce).
+          const walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
+          let node = walker.nextNode();
+          while (node !== null) {
+            if ((node.textContent ?? '').trim() !== '') {
+              const range = document.createRange();
+              range.selectNode(node);
+              for (const raw of Array.from(range.getClientRects())) {
+                if (raw.width <= 1 || raw.height <= 1) continue;
+                const rect = clip({ x: raw.x, y: raw.y, w: raw.width, h: raw.height });
+                if (rect.w > 1 && rect.h > 1) texts.push({ label, rect });
+              }
+            }
+            node = walker.nextNode();
+          }
+        }
+
+        const hits: string[] = [];
+        const probes =
+          (window as unknown as { __visibilityProbe?: Record<string, Probe | undefined> })
+            .__visibilityProbe ?? {};
+        for (const [name, probe] of Object.entries(probes)) {
+          if (probe === undefined) continue;
+          if (probe.scene !== null && probe.scene !== active && probe.fade > 0.3) {
+            hits.push(`${name} invade con fade=${probe.fade} en escena activa ${active}`);
+            continue;
+          }
+          if (probe.fade <= 0.3 || probe.rect === null) continue;
+          const g = clip(probe.rect);
+          if (g.w <= 1 || g.h <= 1) continue;
+          for (const t of texts) {
+            const overlap =
+              g.x < t.rect.x + t.rect.w &&
+              g.x + g.w > t.rect.x &&
+              g.y < t.rect.y + t.rect.h &&
+              g.y + g.h > t.rect.y;
+            if (overlap) {
+              hits.push(`${name} (fade=${probe.fade}) cruza ${t.label} · rect ${JSON.stringify(g)}`);
+            }
+          }
+        }
+        return { active, hits };
+      });
+      violations.push(...found.hits.map((h) => `u=${u} escena ${found.active}: ${h}`));
+    }
+    expect(violations).toEqual([]);
+  });
+
   test('el teaser del chat espera a cambiar de escena y se descarta', async ({ page }) => {
     await page.setViewportSize({ width: 1440, height: 900 });
     await page.goto('/');
@@ -559,6 +730,178 @@ test.describe('experiencia: verificación de presupuestos visuales', () => {
     await page.goto('/');
     await page.waitForTimeout(2500);
     expect(await page.evaluate(() => document.documentElement.dataset.intro)).toBeUndefined();
+  });
+
+  test('el build prerenderiza /en y las seis escenas están en el HTML sin JavaScript', async ({
+    page,
+  }) => {
+    // page.request NO ejecuta JavaScript: es el equivalente a un `curl`.
+    const es = await page.request.get('/');
+    expect(es.status()).toBe(200);
+    const esHtml = await es.text();
+    for (const id of ['scene-0', 'scene-1', 'scene-2', 'scene-3', 'scene-4', 'scene-5']) {
+      expect(esHtml, `escena ${id} en el HTML ES`).toContain(`id="${id}"`);
+    }
+    expect(esHtml).toContain('<h1');
+    expect(esHtml).toContain('hreflang="en"');
+    expect(esHtml).toContain('rel="canonical" href="https://cv.tudominio.example/"');
+    expect(esHtml).toContain('id="root">'); // contenido ya dentro del root
+
+    const en = await page.request.get('/en');
+    expect(en.status()).toBe(200);
+    const enHtml = await en.text();
+    expect(enHtml).toContain('<html lang="en"');
+    expect(enHtml).not.toContain('<html lang="es"');
+    // Titulares en inglés (Proyectos→Projects, Trayectoria→Path, Hablemos→Contact)
+    expect(enHtml).toContain('>Projects<');
+    expect(enHtml).toContain('>Path<');
+    expect(enHtml).toContain('>Contact<');
+    expect(enHtml).toContain('rel="canonical" href="https://cv.tudominio.example/en"');
+    expect(enHtml).toContain('hreflang="es"');
+    for (const id of ['scene-0', 'scene-1', 'scene-2', 'scene-3', 'scene-4', 'scene-5']) {
+      expect(enHtml, `escena ${id} en el HTML EN`).toContain(`id="${id}"`);
+    }
+  });
+
+  test('el foco de teclado recorre las seis escenas y los paneles', async ({ page }) => {
+    test.setTimeout(150_000);
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.goto('/');
+    await page.waitForFunction(() => document.documentElement.dataset.intro !== 'running', null, {
+      timeout: 15000,
+    });
+
+    /** Foco actual: clave identificativa + si se ve + si lleva indicador. */
+    const probe = () =>
+      page.evaluate(() => {
+        const el = document.activeElement as HTMLElement | null;
+        if (el === null || el === document.body) return null;
+        const rect = el.getBoundingClientRect();
+        const style = getComputedStyle(el);
+        return {
+          key: [
+            el.tagName,
+            el.getAttribute('aria-label') ?? '',
+            el.id ?? '',
+            el.hasAttribute('data-traj-index') ? 'data-traj-index' : '',
+            (el.textContent ?? '').trim().slice(0, 24),
+          ].join('|'),
+          visible:
+            rect.width > 0 &&
+            rect.height > 0 &&
+            style.visibility !== 'hidden' &&
+            rect.bottom > 0 &&
+            rect.top < window.innerHeight,
+          outline: style.outlineStyle !== 'none' || style.boxShadow !== 'none',
+        };
+      });
+
+    // Recorrido de TAB por toda la página: el navegador desplaza el foco a la
+    // vista de forma ASÍNCRONA (y Lenis suaviza el scroll), así que se espera
+    // a que asiente antes de medir.
+    const visited = new Set<string>();
+    const noIndicator = new Set<string>();
+    const offscreen = new Set<string>();
+    let invisible = 0;
+    for (let i = 0; i < 170; i++) {
+      await page.keyboard.press('Tab');
+      let info: Awaited<ReturnType<typeof probe>> = null;
+      for (let attempt = 0; attempt < 15; attempt++) {
+        info = await probe();
+        if (info === null || info.visible) break;
+        await page.waitForTimeout(80);
+      }
+      if (info === null) continue;
+      const first = !visited.has(info.key);
+      visited.add(info.key);
+      // Solo se valora la PRIMERA visita de cada foco: en las repeticiones el
+      // scroll de vuelta (Lenis) puede aún no haber asentado.
+      if (!info.visible && first) {
+        invisible += 1;
+        offscreen.add(info.key);
+      }
+      if (!info.outline) noIndicator.add(info.key);
+    }
+
+    const joined = [...visited].join('\n');
+    expect(
+      invisible,
+      `focos fuera de pantalla: ${[...offscreen].join(' · ')}`,
+    ).toBe(0);
+    expect([...noIndicator], 'todo foco tiene indicador visible').toEqual([]);
+    expect(joined, 'enlace de salto').toContain('Saltar al contenido');
+    expect(joined, 'marcadores de escena').toContain('Inicio');
+    expect(joined, 'marcadores de escena').toContain('Contacto');
+    expect(joined, 'CTA de la escena 0').toContain('Hablar con Rafita');
+    expect(joined, 'proyectos de la escena 1').toMatch(/Rag-Evals|AePTIC|Proyecto/i);
+    expect(joined, 'entradas de trayectoria').toContain('data-traj-index|');
+    expect(joined, 'formulario de contacto').toMatch(/c-name|c-email|c-msg/);
+    expect(joined, 'lanzador del chat').toMatch(/asistente|chat/i);
+
+    // Panel con teclado: Enter abre y Escape devuelve el foco al origen.
+    await page.evaluate(() => window.scrollTo(0, 0));
+    const opener = page.locator('[data-traj-index="0"]');
+    await opener.focus();
+    await page.keyboard.press('Enter');
+    await page.waitForTimeout(600);
+    const insidePanel = await page.evaluate(() => {
+      const el = document.activeElement as HTMLElement | null;
+      return el !== null && el.closest('[role="dialog"]') !== null;
+    });
+    expect(insidePanel, 'el foco entra en el panel abierto').toBe(true);
+    await page.keyboard.press('Escape');
+    await page.waitForTimeout(500);
+    const backToOpener = await page.evaluate(
+      () => document.activeElement?.getAttribute('data-traj-index') === '0',
+    );
+    expect(backToOpener, 'Escape devuelve el foco al disparador').toBe(true);
+  });
+
+  test('el CTA dirige la consulta al chat y el panel abre enfocando la entrada', async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.goto('/');
+    await page.waitForFunction(() => document.documentElement.dataset.intro !== 'running', null, {
+      timeout: 15000,
+    });
+    await page.waitForFunction(() => window.__queryProbe !== undefined, null, { timeout: 15000 });
+
+    await page.getByRole('button', { name: /Hablar con Rafita/i }).click();
+
+    // 1 · El panel abre CON EL FOCO en el campo de entrada.
+    const textarea = page.locator('.chat-window textarea');
+    await expect(textarea).toBeVisible();
+    await expect(textarea).toBeFocused();
+
+    // 2 · La consulta abandona el playhead del scroll y llega al chat
+    //     (micro-momento): su sonda se acerca al ancla en < 120 px.
+    await page.waitForFunction(
+      () => {
+        const probe = (window as unknown as { __queryProbe?: { x: number; y: number } })
+          .__queryProbe;
+        const anchorEl = document.querySelector('.chat-window textarea');
+        if (probe === undefined || anchorEl === null) return false;
+        const rect = anchorEl.getBoundingClientRect();
+        const cx = rect.left + rect.width / 2;
+        const cy = rect.top + rect.height / 2;
+        return Math.hypot(probe.x - cx, probe.y - cy) < 120;
+      },
+      null,
+      { timeout: 10000 },
+    );
+
+    // 3 · Caduca sola: la consulta regresa a su sitio del scroll.
+    await page.waitForFunction(
+      () => {
+        const probe = (window as unknown as { __queryProbe?: { x: number; y: number } })
+          .__queryProbe;
+        const anchorEl = document.querySelector('.chat-window textarea');
+        if (probe === undefined || anchorEl === null) return false;
+        const rect = anchorEl.getBoundingClientRect();
+        return Math.hypot(probe.x - (rect.left + rect.width / 2), probe.y - (rect.top + rect.height / 2)) > 300;
+      },
+      null,
+      { timeout: 15000 },
+    );
   });
 
   test('reduced-motion: la consulta es un fotograma estático, sin canvas', async ({ page }) => {

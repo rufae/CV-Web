@@ -4,6 +4,16 @@ import { streamChat } from '@/shared/api/chatStream';
 import { ApiError } from '@/shared/api/client';
 import type { ErrorData, ServerEvent } from '@/shared/api/types';
 import type { Lang } from '@/content/types';
+import {
+  journeyDone,
+  journeyError,
+  journeyMeta,
+  journeyRefused,
+  journeyReset,
+  journeySend,
+  journeySources,
+  journeyToken,
+} from '@/experience/chat-journey';
 import { useExperience } from '@/experience/store';
 
 import {
@@ -47,6 +57,8 @@ export interface UseChat {
   state: ChatState;
   /** La petición supera el presupuesto de respuesta (72 s) sin primer token. */
   stalled: boolean;
+  /** Sin primer token a los 10 s: "cargando el modelo…". */
+  slow: boolean;
   send: (text: string) => Promise<void>;
   stop: () => void;
   retry: () => Promise<void>;
@@ -77,10 +89,31 @@ export function useChat(lang: Lang = 'es', options: UseChatOptions = {}): UseCha
   }));
   const stateRef = useRef(state);
   const abortRef = useRef<AbortController | null>(null);
+  const firstTokenRef = useRef(false);
   const bufferRef = useRef('');
   const frameRef = useRef<number | null>(null);
   const lastPromptRef = useRef<string | null>(null);
   const [stalled, setStalled] = useState(false);
+  const [slow, setSlow] = useState(false);
+  // Las fuentes del turno iluminan la nube mientras dura la respuesta y se
+  // atenúan después (Bloque 3): el temporizador vive aquí, no en el 3D.
+  const sourcesTimer = useRef(0);
+  const slowTimer = useRef(0);
+
+  const lightSourcesFor = useCallback((ms: number) => {
+    window.clearTimeout(sourcesTimer.current);
+    sourcesTimer.current = window.setTimeout(() => {
+      useExperience.setState({ sources: [] });
+    }, ms);
+  }, []);
+
+  useEffect(
+    () => () => {
+      window.clearTimeout(sourcesTimer.current);
+      window.clearTimeout(slowTimer.current);
+    },
+    [],
+  );
 
   stateRef.current = state;
 
@@ -117,12 +150,16 @@ export function useChat(lang: Lang = 'es', options: UseChatOptions = {}): UseCha
         return;
       }
       lastPromptRef.current = trimmed;
+      firstTokenRef.current = false;
       dispatch({
         type: 'send',
         text: trimmed,
         userMessageId: newMessageId(),
         assistantMessageId: newMessageId(),
       });
+      // LA CONSULTA SALE HACIA RECUPERACIÓN (recorrido en vivo).
+      journeySend();
+      window.clearTimeout(sourcesTimer.current);
 
       const controller = new AbortController();
       abortRef.current = controller;
@@ -130,6 +167,10 @@ export function useChat(lang: Lang = 'es', options: UseChatOptions = {}): UseCha
       // Presupuesto de respuesta: si no llega NADA en 72 s, la UI deja de estar
       // muda y ofrece reintentar (nunca un spinner infinito).
       const stallTimer = window.setTimeout(() => setStalled(true), 72_000);
+      // Latencia alta: a los 10 s sin primer token el chat deja de estar mudo.
+      window.clearTimeout(slowTimer.current);
+      setSlow(false);
+      slowTimer.current = window.setTimeout(() => setSlow(true), 10_000);
       const touch = () => {
         window.clearTimeout(stallTimer);
         setStalled(false);
@@ -143,16 +184,42 @@ export function useChat(lang: Lang = 'es', options: UseChatOptions = {}): UseCha
             onEvent: (event) => {
               touch();
               if (event.event === 'token') {
+                // Primer token: la consulta llega a RESPUESTA y se apaga el
+                // aviso de "cargando el modelo…".
+                if (!firstTokenRef.current) {
+                  firstTokenRef.current = true;
+                  journeyToken();
+                  window.clearTimeout(slowTimer.current);
+                  setSlow(false);
+                }
                 bufferRef.current += event.data.t;
                 scheduleFlush();
                 return;
               }
               flushTokens();
-              // Las fuentes del turno iluminan la nube 3D (M4).
+              // Las fuentes del turno iluminan la nube 3D mientras dura la
+              // respuesta (y se atenúan después, ver lightSourcesFor).
               if (event.event === 'sources') {
                 useExperience.setState({
                   sources: event.data.sources.map((s) => ({ source_key: s.source_key, title: s.title })),
                 });
+                journeySources();
+              }
+              if (event.event === 'meta') {
+                journeyMeta(event.data.tier);
+              }
+              if (event.event === 'refusal') {
+                journeyRefused();
+                lightSourcesFor(1500);
+              }
+              if (event.event === 'done') {
+                journeyDone();
+                lightSourcesFor(6000);
+              }
+              if (event.event === 'error') {
+                journeyError();
+                window.clearTimeout(slowTimer.current);
+                setSlow(false);
               }
               const action = mapEvent(event);
               if (action !== null) {
@@ -163,8 +230,10 @@ export function useChat(lang: Lang = 'es', options: UseChatOptions = {}): UseCha
         );
       } catch (error) {
         if (error instanceof DOMException && error.name === 'AbortError') {
+          journeyReset();
           dispatch({ type: 'stop' });
         } else {
+          journeyError();
           const data: ErrorData =
             error instanceof ApiError
               ? {
@@ -182,10 +251,12 @@ export function useChat(lang: Lang = 'es', options: UseChatOptions = {}): UseCha
       } finally {
         touch();
         flushTokens();
+        window.clearTimeout(slowTimer.current);
+        setSlow(false);
         abortRef.current = null;
       }
     },
-    [flushTokens, scheduleFlush, lang],
+    [flushTokens, scheduleFlush, lang, lightSourcesFor],
   );
 
   const send = useCallback((text: string) => run(text), [run]);
@@ -205,8 +276,10 @@ export function useChat(lang: Lang = 'es', options: UseChatOptions = {}): UseCha
 
   const reset = useCallback(() => {
     chatPersistence.clear();
+    journeyReset();
+    useExperience.setState({ sources: [] });
     dispatch({ type: 'reset' });
   }, []);
 
-  return { state, stalled, send, stop, retry, reset };
+  return { state, stalled, slow, send, stop, retry, reset };
 }

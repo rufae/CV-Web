@@ -35,12 +35,13 @@ function targetAt(u: number, out: THREE.Vector3): THREE.Vector3 {
  *  `smoothTime` = tiempo aproximado hasta el objetivo (maath/damp3): 0,5 s
  *  deja la transición entre escenas en la franja 400–700 ms. */
 export function CameraRig() {
-  const progress = useExperience((state) => state.progress);
+  // Sin selector de progreso: el estado se lee en el frame (sin re-render).
   const posTarget = useRef(new THREE.Vector3().copy(WAYPOINTS[0]));
   const lookTarget = useRef(new THREE.Vector3().copy(WAYPOINTS[1]));
   const lookSmoothed = useRef(new THREE.Vector3().copy(WAYPOINTS[1]));
 
   useFrame((state, delta) => {
+    const progress = useExperience.getState().progress;
     targetAt(progress, posTarget.current);
     posTarget.current.x += pointer.x * 0.45;
     posTarget.current.y += pointer.y * 0.28;
