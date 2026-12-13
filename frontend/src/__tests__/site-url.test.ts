@@ -33,7 +33,15 @@ function run(dir: string, env: Record<string, string | undefined>) {
   return spawnSync('node', [SCRIPT], {
     cwd: dir,
     encoding: 'utf8',
-    env: { ...process.env, CI: undefined, SITE_URL: undefined, ...env },
+    // Se limpian las tres marcas: sin esto, el env de CI (que sí define
+    // ALLOW_PROVISIONAL_SITE_URL) se heredaría y el guardia nunca fallaría.
+    env: {
+      ...process.env,
+      CI: undefined,
+      SITE_URL: undefined,
+      ALLOW_PROVISIONAL_SITE_URL: undefined,
+      ...env,
+    },
   });
 }
 
