@@ -209,6 +209,9 @@ test.describe('experiencia: verificación de presupuestos visuales', () => {
   test('trayectoria: nodos 3D a < 6 px de su entrada DOM y dentro del viewport', async ({
     page,
   }) => {
+    // 4 tamaños × (carga 4,5 s + asentamiento 1,8 s) superan el timeout por
+    // defecto cuando la suite corre en paralelo.
+    test.setTimeout(120_000);
     for (const size of SIZES) {
       await page.setViewportSize(size);
       await page.goto('/');
@@ -409,7 +412,10 @@ test.describe('experiencia: verificación de presupuestos visuales', () => {
     // El puntero también mueve la cámara (paralaje): se fija en el mismo sitio
     // antes de las dos medidas para no atribuirle un "salto" al panel.
     await page.mouse.move(720, 450);
-    await page.waitForTimeout(1500);
+    // La cámara tarda en asentarse tras el salto de escena (la trayectoria
+    // tiene ahora un lead más largo y la escena es más alta); se mide cuando
+    // la sonda deja de moverse, no a mitad del amortiguamiento.
+    await page.waitForTimeout(3500);
     const before = await page.evaluate(() => ({ y: window.scrollY, probe: window.__queryProbe?.y ?? -1 }));
 
     // Panel de la trayectoria (primera entrada).
@@ -432,6 +438,24 @@ test.describe('experiencia: verificación de presupuestos visuales', () => {
     expect(email).toContain('@');
     const html = await (await page.request.get('/')).text();
     expect(html).not.toContain(email);
+  });
+
+  test('el HTML prerenderizado lleva el CV actual y nada obsoleto', async ({ page }) => {
+    const html = await (await page.request.get('/')).text();
+    // Presente (contenido nuevo servido sin JavaScript)
+    expect(html).toContain('AePTIC');
+    expect(html).toContain('Desarrollador 10X con IA');
+    expect(html).toContain('AI Engineer');
+    expect(html).toContain('Nota media 9,2');
+    // Ausente (datos que el CV ya no sostiene)
+    expect(html).not.toContain('Francés');
+    expect(html).not.toContain('[IIA]');
+    expect(html).not.toContain('OpenWebinars');
+    expect(html).not.toContain('Mobile App Developer');
+    expect(html).not.toContain('matrícula de honor');
+    // Nunca teléfono en texto plano
+    expect(html).not.toMatch(/\b(?:6\d{8}|7\d{8})\b/);
+    expect(html).not.toMatch(/\+\d{2}[ -]?\d{9}/);
   });
 
   test('la consulta: tamaño acotado y nunca sobre texto sin atenuar', async ({ page }) => {

@@ -44,8 +44,8 @@ export function TrajectoryScene() {
     {
       year: cfgsFact?.period ?? '—',
       title: t.education.cfgsTitle,
-      subtitle: '',
-      blocks: [{ label: t.education.cfgsCenter, lines: [t.education.cfgsText] }],
+      subtitle: t.education.cfgsText,
+      blocks: [{ lines: [t.education.cfgsCenter] }],
     },
     {
       year: aepticFact?.period ?? '—',
