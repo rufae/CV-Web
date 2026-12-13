@@ -17,6 +17,7 @@ import { Reveal, SceneSection } from './SceneSection';
 const VERTICES: Array<{ x: number; y: number }> = [
   { x: 18, y: 70 },
   { x: 37, y: 22 },
+  { x: 50, y: 45 },
   { x: 63, y: 66 },
   { x: 82, y: 26 },
 ];
@@ -25,7 +26,9 @@ const EDGES: Array<[number, number]> = [
   [0, 1],
   [1, 2],
   [2, 3],
-  [0, 2],
+  [3, 4],
+  [0, 3],
+  [1, 4],
 ];
 
 /** Escena 1 · Proyectos: constelación con nombre SIEMPRE visible.

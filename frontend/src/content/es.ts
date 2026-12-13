@@ -62,7 +62,7 @@ export const ES: Dictionary = {
   },
   projects: {
     eyebrow: 'PROYECTOS',
-    title: 'Sistemas de IA construidos de principio a fin',
+    title: 'Sistemas construidos de principio a fin',
     lead: 'Cada proyecto incluye el problema, las decisiones y el impacto real. Abre «Ver caso completo» para el detalle técnico o entra en el repositorio.',
     problemLabel: 'Problema',
     builtLabel: 'Qué construí',
@@ -85,30 +85,10 @@ export const ES: Dictionary = {
         url: 'https://github.com/rufae/J.A.R.V.I.S',
       },
       {
-        name: 'fidelity-loyalty',
-        description:
-          'SaaS multiempresa de fidelización: aislamiento verificado, RGPD y 319 tests (Next.js + FastAPI).',
-        language: 'Next.js',
-        url: 'https://github.com/rufae/fidelity-loyalty',
-      },
-      {
-        name: 'BuenaTierra',
-        description:
-          'Gestión para obradores artesanos: trazabilidad de alérgenos y ~100 tests (.NET 9 + React).',
-        language: '.NET 9',
-        url: 'https://github.com/rufae/BuenaTierra',
-      },
-      {
         name: 'AIO',
         description: 'SPA Angular + TypeScript con autenticación y gestión de datos.',
         language: 'Angular',
         url: 'https://github.com/rufae/AIO',
-      },
-      {
-        name: 'BackAIO',
-        description: 'API REST Spring Boot con JWT, JPA/Hibernate y JUnit para AIO.',
-        language: 'Java',
-        url: 'https://github.com/rufae/BackAIO',
       },
       {
         name: 'automation-kit',
@@ -259,6 +239,38 @@ export const ES: Dictionary = {
         repo: 'https://github.com/rufae/Servibot',
         diagram: 'servibot',
         ask: '¿Qué fue el TFM del máster?',
+      },
+      {
+        id: 'fidelity',
+        short: 'Fidelity-Loyalty',
+        type: 'SaaS / Full Stack',
+        title: 'Fidelity-Loyalty — SaaS de fidelización multiempresa',
+        problem:
+          'Que un pequeño negocio pueda llevar un programa de sellos sin montar infraestructura propia, y sin que un cliente vea nunca los datos de otro.',
+        built: [
+          'Programa de sellos con tarjeta digital y QR personal: alta, suma y canje idempotentes en el mostrador.',
+          'Aislamiento multiempresa verificado (recurso ajeno = 404 idéntico al inexistente), auth fail-closed y RGPD con exportación y borrado con auditoría.',
+          'Etiquetas NFC/QR neutras que llevan a la ficha oficial de reseñas de Google: sin filtrar por satisfacción ni incentivos, por diseño.',
+          'Emisión de pases Apple Wallet y Google Wallet implementada en código, con trabajos reintentables y dead-letter.',
+          'Next.js + FastAPI + PostgreSQL con contratos OpenAPI y 8 ADR que documentan las decisiones.',
+        ],
+        results: [
+          { value: '255', label: 'tests (201 backend + 40 frontend + 14 E2E)', source: 'README del repo' },
+          { value: '2', label: 'carteras Wallet implementadas', source: 'Apple y Google, en código' },
+          { value: '404', label: 'ante un recurso de otra empresa', source: 'tests de aislamiento' },
+        ],
+        decisions: [
+          'El backend es la fuente de verdad: cada operación auditable, idempotente y autorizada; la tarjeta es una representación sincronizada, no la base contable.',
+          'Recurso ajeno = 404 idéntico al recurso inexistente: sin enumeración de tenants, la API es el control definitivo.',
+          'Dos servicios con una sola base: Next.js para el panel, FastAPI para el dominio, PostgreSQL como única verdad.',
+        ],
+        learnings: [
+          'El aislamiento multiempresa se demuestra en negativo (A↔B): si no está en los tests, no está.',
+          'RGPD no es un anexo legal: exportar y borrar son flujos de producto con auditoría propia.',
+        ],
+        stack: ['Next.js', 'TypeScript', 'FastAPI', 'PostgreSQL', 'Docker', 'Playwright'],
+        repo: 'https://github.com/rufae/fidelity-loyalty',
+        ask: '¿Cómo aíslas los datos de cada cliente en un SaaS multiempresa?',
       },
     ],
   },
@@ -687,7 +699,7 @@ export const ES: Dictionary = {
   journey: {
     scene0: { title: 'Rafael Castaño', lead: 'Ingeniero de software · IA aplicada' },
     scene0Eyebrow: 'Sevilla · Software & AI',
-    scene1: { title: 'Proyectos', lead: 'Cuatro sistemas de IA, de la idea al despliegue' },
+    scene1: { title: 'Proyectos', lead: 'Cinco sistemas de código abierto, con tests y CI' },
     scene2: {
       title: 'AI Lab',
       lead: 'El viaje de una consulta, paso a paso',

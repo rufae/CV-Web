@@ -27,7 +27,8 @@ export interface CaseStudy {
   stack: string[];
   repo?: string;
   demo?: string;
-  diagram: 'rag' | 'twin' | 'servibot' | 'ragevals';
+  /** Diagrama de arquitectura del proyecto (si el proyecto tiene uno). */
+  diagram?: 'rag' | 'twin' | 'servibot' | 'ragevals';
   /** Pregunta sugerida para el asistente (CTA en la tarjeta). */
   ask?: string;
   featured?: boolean;

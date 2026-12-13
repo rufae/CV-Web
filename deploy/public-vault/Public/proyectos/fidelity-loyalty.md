@@ -19,7 +19,8 @@ diseño).
 - **Aislamiento multiempresa verificado**, auth fail-closed y RGPD con
   exportación/borrado; 8 ADRs documentan las decisiones.
 - Emisión de pases Apple Wallet y Google Wallet implementada en código.
-- **259 tests backend + 46 frontend + 14 E2E, cero vulnerabilidades.**
-- Stack: Next.js + FastAPI + PostgreSQL.
+- **255 tests: 201 de backend (pytest) + 40 de frontend (vitest) + 14 E2E
+  (Playwright), cero vulnerabilidades.**
+- Stack: Next.js + TypeScript + FastAPI + PostgreSQL.
 
 Repo: https://github.com/rufae/fidelity-loyalty

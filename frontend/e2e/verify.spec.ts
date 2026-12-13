@@ -198,7 +198,7 @@ test.describe('experiencia: verificación de presupuestos visuales', () => {
           return Math.round(Math.hypot(cx - vx, cy - vy) * 10) / 10;
         });
       });
-      expect(distances.length, `nodos en ${size.width}x${size.height}`).toBe(4);
+      expect(distances.length, `nodos en ${size.width}x${size.height}`).toBe(5);
       expect(
         distances.filter((d) => d >= 4),
         `desalineación en ${size.width}x${size.height} (px)`,

@@ -62,7 +62,7 @@ export const EN: Dictionary = {
   },
   projects: {
     eyebrow: 'PROJECTS',
-    title: 'AI systems built end to end',
+    title: 'Systems built end to end',
     lead: 'Each project covers the problem, the decisions and the real impact. Open “Full case study” for the technical detail or visit the repository.',
     problemLabel: 'Problem',
     builtLabel: 'What I built',
@@ -85,30 +85,10 @@ export const EN: Dictionary = {
         url: 'https://github.com/rufae/J.A.R.V.I.S',
       },
       {
-        name: 'fidelity-loyalty',
-        description:
-          'Multi-tenant loyalty SaaS: verified isolation, GDPR and 319 tests (Next.js + FastAPI).',
-        language: 'Next.js',
-        url: 'https://github.com/rufae/fidelity-loyalty',
-      },
-      {
-        name: 'BuenaTierra',
-        description:
-          'Management for artisan bakeries: allergen traceability and ~100 tests (.NET 9 + React).',
-        language: '.NET 9',
-        url: 'https://github.com/rufae/BuenaTierra',
-      },
-      {
         name: 'AIO',
         description: 'Angular + TypeScript SPA with authentication and data management.',
         language: 'Angular',
         url: 'https://github.com/rufae/AIO',
-      },
-      {
-        name: 'BackAIO',
-        description: 'Spring Boot REST API with JWT, JPA/Hibernate and JUnit for AIO.',
-        language: 'Java',
-        url: 'https://github.com/rufae/BackAIO',
       },
       {
         name: 'automation-kit',
@@ -257,6 +237,38 @@ export const EN: Dictionary = {
         repo: 'https://github.com/rufae/Servibot',
         diagram: 'servibot',
         ask: 'What was the master’s thesis about?',
+      },
+      {
+        id: 'fidelity',
+        short: 'Fidelity-Loyalty',
+        type: 'SaaS / Full Stack',
+        title: 'Fidelity-Loyalty — multi-tenant loyalty SaaS',
+        problem:
+          'Letting a small shop run a stamp programme without building the infrastructure itself, and without one customer ever seeing another customer’s data.',
+        built: [
+          'Stamp programme with a digital card and personal QR: sign-up, accrual and redemption idempotent at the counter.',
+          'Verified tenant isolation (a foreign resource = 404 identical to the missing one), fail-closed auth and GDPR with audited export and erasure.',
+          'Neutral NFC/QR labels that lead to the official Google reviews page: no satisfaction filtering and no incentives, by design.',
+          'Apple Wallet and Google Wallet pass generation implemented in code, with retried jobs and a dead-letter queue.',
+          'Next.js + FastAPI + PostgreSQL with OpenAPI contracts and 8 ADRs documenting the decisions.',
+        ],
+        results: [
+          { value: '255', label: 'tests (201 backend + 40 frontend + 14 E2E)', source: 'repo README' },
+          { value: '2', label: 'wallet passes implemented', source: 'Apple and Google, in code' },
+          { value: '404', label: 'for another company’s resource', source: 'isolation tests' },
+        ],
+        decisions: [
+          'The backend is the source of truth: every operation auditable, idempotent and authorised; the card is a synchronised representation, not the ledger.',
+          'Foreign resource = 404 identical to the missing one: no tenant enumeration, the API is the definitive control.',
+          'Two services, one database: Next.js for the dashboard, FastAPI for the domain, PostgreSQL as the only truth.',
+        ],
+        learnings: [
+          'Tenant isolation is proven negatively (A↔B): if it is not in the tests, it is not there.',
+          'GDPR is not a legal appendix: export and erase are product flows with their own audit trail.',
+        ],
+        stack: ['Next.js', 'TypeScript', 'FastAPI', 'PostgreSQL', 'Docker', 'Playwright'],
+        repo: 'https://github.com/rufae/fidelity-loyalty',
+        ask: 'How do you isolate each customer’s data in a multi-tenant SaaS?',
       },
     ],
   },
@@ -680,7 +692,7 @@ export const EN: Dictionary = {
   journey: {
     scene0: { title: 'Rafael Castaño', lead: 'Software engineer · Applied AI' },
     scene0Eyebrow: 'Sevilla · Software & AI',
-    scene1: { title: 'Projects', lead: 'Four AI systems, from idea to production' },
+    scene1: { title: 'Projects', lead: 'Five open-source systems, with tests and CI' },
     scene2: {
       title: 'AI Lab',
       lead: "One query's journey, step by step",
