@@ -56,7 +56,11 @@ jobs:
 
       - name: Verificar la web pública
         run: |
-          curl -fsS --retry 10 --retry-delay 3 --retry-connrefused http://127.0.0.1:8086/api/health
+          # El compose publica 8086 en CVWEB_BIND_IP (la IP LAN del nodo),
+          # no en 127.0.0.1: misma lógica que deploy-docker.sh.
+          BIND_IP="$(grep -E '^CVWEB_BIND_IP=' /home/server/proyectos/CVWEB/.env | cut -d= -f2- || true)"
+          BIND_IP="${BIND_IP:-127.0.0.1}"
+          curl -fsS --retry 10 --retry-delay 3 --retry-connrefused "http://${BIND_IP}:8086/api/health"
           echo
           test "$(curl -s -o /dev/null -w '%{http_code}' http://cv-web.home/)" = "200"
           test "$(curl -sL -o /dev/null -w '%{http_code}' http://cv-web.home/en)" = "200"
