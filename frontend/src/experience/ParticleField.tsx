@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef } from 'react';
 import { useFrame, useThree } from '@react-three/fiber';
 import * as THREE from 'three';
 
+import { useWindowFade } from './fade';
 import { introProgress } from './intro';
 import { pointer } from './pointer';
 import { TIERS } from './quality';
@@ -77,6 +78,9 @@ export function ParticleField() {
   const sources = useExperience((state) => state.sources);
   const dpr = useThree((state) => state.viewport.dpr);
   const pointsRef = useRef<THREE.Points>(null);
+  // Ventana explícita (ambiente: núcleo [0,1] sin rampa) → fuera del rango
+  // el grupo queda `visible = false` igual que el resto de grupos de escena.
+  useWindowFade(pointsRef, 'cloud');
 
   const geometry = useMemo(() => {
     const { positions, aNoise, aCluster, aActive, aSeed, aDensity } = buildCloud(TIERS.high.points);

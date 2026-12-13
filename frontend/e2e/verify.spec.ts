@@ -501,6 +501,145 @@ test.describe('experiencia: verificación de presupuestos visuales', () => {
     }
   });
 
+  test('ningún elemento 3D cruza un titular, lead o formulario con opacidad > 0,3', async ({ page }) => {
+    // Barrido de 0 a 1 en pasos de 0,05 (centros de escena + transiciones):
+    // la ventana de cada grupo es función del progreso, así que este barrido
+    // reproduce EXACTAMENTE lo que se ve en el scroll real (y en el vídeo).
+    test.setTimeout(180_000);
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.goto('/');
+    await page.waitForFunction(() => document.documentElement.dataset.intro !== undefined, null, {
+      timeout: 15000,
+    });
+    await page.waitForFunction(
+      () => document.documentElement.dataset.intro !== 'running',
+      null,
+      { timeout: 8000 },
+    );
+    await page.waitForFunction(
+      () => (window as unknown as { __visibilityProbe?: unknown }).__visibilityProbe !== undefined,
+      null,
+      { timeout: 15000 },
+    );
+
+    const violations: string[] = [];
+    for (let step = 0; step <= 20; step++) {
+      const u = step / 20;
+      await page.evaluate((progress) => {
+        const ids = ['scene-0', 'scene-1', 'scene-2', 'scene-3', 'scene-4', 'scene-5'];
+        const centers = ids.map((id) => {
+          const el = document.getElementById(id);
+          if (el === null) return 0;
+          const r = el.getBoundingClientRect();
+          return r.top + window.scrollY + r.height / 2;
+        });
+        const t = progress * (centers.length - 1);
+        const i = Math.min(centers.length - 2, Math.floor(t));
+        const f = t - i;
+        const y = (centers[i] as number) + ((centers[i + 1] as number) - (centers[i] as number)) * f;
+        window.scrollTo({ top: Math.max(0, y - window.innerHeight / 2), behavior: 'instant' });
+      }, u);
+      // Asentamiento: se espera a dos lecturas idénticas de la sonda (la
+      // cámara amortigua ~1,5 s y el rect se refresca 10 veces/s), para que
+      // el test mida el fotograma en reposo y no un instante transitorio.
+      let previous = '';
+      for (let attempt = 0; attempt < 30; attempt++) {
+        await page.waitForTimeout(200);
+        const current = JSON.stringify(
+          await page.evaluate(
+            () => (window as unknown as { __visibilityProbe?: unknown }).__visibilityProbe,
+          ),
+        );
+        if (attempt >= 3 && current === previous) break;
+        previous = current;
+      }
+
+      const found = await page.evaluate(() => {
+        interface Probe {
+          fade: number;
+          rect: { x: number; y: number; w: number; h: number } | null;
+          scene: number | null;
+        }
+        const active = Number(document.documentElement.dataset.scene ?? -1);
+        // Titulares, leads, formularios y listados visibles (los tipos que
+        // la regla protege frente a la invasión 3D: el defecto de la ronda 3
+        // era la línea del pipeline cruzando el listado de Trayectoria).
+        // La tinta se mide por NODO DE TEXTO (la caja de un h2 ocupa los
+        // 1200 px de ancho y falsearía el cruce) y todo se recorta al
+        // viewport: lo que no se ve no cruza nada.
+        const viewport = { x: 0, y: 0, w: window.innerWidth, h: window.innerHeight };
+        const clip = (r: { x: number; y: number; w: number; h: number }) => {
+          const x0 = Math.max(0, r.x);
+          const y0 = Math.max(0, r.y);
+          const x1 = Math.min(viewport.w, r.x + r.w);
+          const y1 = Math.min(viewport.h, r.y + r.h);
+          return { x: x0, y: y0, w: Math.max(0, x1 - x0), h: Math.max(0, y1 - y0) };
+        };
+        const texts: Array<{ label: string; rect: { x: number; y: number; w: number; h: number } }> = [];
+        for (const el of Array.from(document.querySelectorAll('h1,h2,h3,.t-body,form,main li'))) {
+          if (el.getClientRects().length === 0) continue;
+          // Ocultos para la vista (misma regla que el test de textos <12 px):
+          // el `sr-only` del pipeline tiene rects reales pero no se pinta.
+          if (el.closest('.sr-only') !== null) continue;
+          const style = getComputedStyle(el);
+          if (style.visibility === 'hidden' || style.opacity === '0') continue;
+          const label = `${el.tagName} "${(el.textContent ?? '').trim().slice(0, 24)}"`;
+          if (el.tagName === 'FORM') {
+            const raw = el.getBoundingClientRect();
+            const rect = clip({ x: raw.x, y: raw.y, w: raw.width, h: raw.height });
+            if (rect.w > 1 && rect.h > 1) texts.push({ label, rect });
+            continue;
+          }
+          // Tinta real: una línea por NODO DE TEXTO (la caja de un h2 ocupa
+          // los 1200 px de ancho y la de un `li` incluye contenedores de
+          // ancho completo; ambos falsearían el cruce).
+          const walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
+          let node = walker.nextNode();
+          while (node !== null) {
+            if ((node.textContent ?? '').trim() !== '') {
+              const range = document.createRange();
+              range.selectNode(node);
+              for (const raw of Array.from(range.getClientRects())) {
+                if (raw.width <= 1 || raw.height <= 1) continue;
+                const rect = clip({ x: raw.x, y: raw.y, w: raw.width, h: raw.height });
+                if (rect.w > 1 && rect.h > 1) texts.push({ label, rect });
+              }
+            }
+            node = walker.nextNode();
+          }
+        }
+
+        const hits: string[] = [];
+        const probes =
+          (window as unknown as { __visibilityProbe?: Record<string, Probe | undefined> })
+            .__visibilityProbe ?? {};
+        for (const [name, probe] of Object.entries(probes)) {
+          if (probe === undefined) continue;
+          if (probe.scene !== null && probe.scene !== active && probe.fade > 0.3) {
+            hits.push(`${name} invade con fade=${probe.fade} en escena activa ${active}`);
+            continue;
+          }
+          if (probe.fade <= 0.3 || probe.rect === null) continue;
+          const g = clip(probe.rect);
+          if (g.w <= 1 || g.h <= 1) continue;
+          for (const t of texts) {
+            const overlap =
+              g.x < t.rect.x + t.rect.w &&
+              g.x + g.w > t.rect.x &&
+              g.y < t.rect.y + t.rect.h &&
+              g.y + g.h > t.rect.y;
+            if (overlap) {
+              hits.push(`${name} (fade=${probe.fade}) cruza ${t.label} · rect ${JSON.stringify(g)}`);
+            }
+          }
+        }
+        return { active, hits };
+      });
+      violations.push(...found.hits.map((h) => `u=${u} escena ${found.active}: ${h}`));
+    }
+    expect(violations).toEqual([]);
+  });
+
   test('el teaser del chat espera a cambiar de escena y se descarta', async ({ page }) => {
     await page.setViewportSize({ width: 1440, height: 900 });
     await page.goto('/');

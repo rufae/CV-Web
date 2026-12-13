@@ -4,7 +4,7 @@ import { useEffect, useMemo, useRef, type RefObject } from 'react';
 import * as THREE from 'three';
 
 import { useWindowFade } from './fade';
-import { TRAJECTORY_NODES, TRAJECTORY_WINDOW, layoutFit, trajectoryWorld } from './layout';
+import { TRAJECTORY_NODES, layoutFit, trajectoryWorld } from './layout';
 import { query } from './query-state';
 import { spriteScaleForPx } from './query-overlap';
 import { nodeCoreTexture, nodeHaloTexture } from './sprites';
@@ -90,11 +90,13 @@ function TrajectoryNode({ position, index, entries }: TrajectoryNodeProps) {
 
     const coreMat = coreRef.current?.material as THREE.SpriteMaterial | undefined;
     if (coreMat !== undefined) {
+      coreMat.userData['selfManaged'] = true;
       coreMat.color.lerpColors(base, litColor, level);
       coreMat.opacity = (CORE_OPACITY + level * 0.3) * dim * fade;
     }
     const haloMat = haloRef.current?.material as THREE.SpriteMaterial | undefined;
     if (haloMat !== undefined) {
+      haloMat.userData['selfManaged'] = true;
       haloMat.color.lerpColors(base, litColor, level);
       haloMat.opacity = (HALO_OPACITY + level * 0.3) * dim * fade;
     }
@@ -157,7 +159,7 @@ export function Trajectory() {
   const entries = useRef<HTMLElement[]>([]);
   const { size } = useThree();
   const fit = layoutFit(size.width, size.height);
-  useWindowFade(groupRef, TRAJECTORY_WINDOW, undefined, 2.5, false);
+  useWindowFade(groupRef, 'trajectory');
 
   // Las entradas DOM existen tras el commit (la capa overlay es hermana).
   useEffect(() => {
