@@ -78,6 +78,9 @@ export function ParticleField() {
   const sources = useExperience((state) => state.sources);
   const dpr = useThree((state) => state.viewport.dpr);
   const pointsRef = useRef<THREE.Points>(null);
+  // Objetivo de iluminación (se persigue con fundido; ver useFrame).
+  const targetActive = useRef<Float32Array | null>(null);
+  const fading = useRef(false);
   // Ventana explícita (ambiente: núcleo [0,1] sin rampa) → fuera del rango
   // el grupo queda `visible = false` igual que el resto de grupos de escena.
   useWindowFade(pointsRef, 'cloud');
@@ -128,8 +131,34 @@ export function ParticleField() {
   useEffect(() => () => geometry.dispose(), [geometry]);
   useEffect(() => () => material.dispose(), [material]);
 
-  useFrame((state) => {
+  useFrame((state, delta) => {
     material.uniforms.uTime.value = state.clock.elapsedTime;
+
+    // Fundido de las fuentes hacia su objetivo (solo mientras hay cambio:
+    // el buffer no se sube al GPU si no toca).
+    if (fading.current) {
+      const attr = geometry.getAttribute('aActive') as THREE.BufferAttribute | undefined;
+      const target = targetActive.current;
+      if (attr !== undefined && target !== null) {
+        const arr = attr.array as Float32Array;
+        const k = Math.min(1, delta * 3);
+        let pending = false;
+        for (let i = 0; i < arr.length; i++) {
+          const goal = target[i] as number;
+          const value = (arr[i] as number) + (goal - (arr[i] as number)) * k;
+          if (Math.abs(goal - value) > 0.01) {
+            pending = true;
+            arr[i] = value;
+          } else {
+            arr[i] = goal;
+          }
+        }
+        attr.needsUpdate = true;
+        fading.current = pending;
+      } else {
+        fading.current = false;
+      }
+    }
     // Intro (una vez por sesión): ruido → clústeres. Después queda en 1.
     material.uniforms.uIntro.value = introProgress(performance.now());
     // Paralaje sutil con el puntero: la nube reacciona a la mirada (elemento
@@ -140,23 +169,30 @@ export function ParticleField() {
     }
   });
 
-  // Ilumina los puntos de las fuentes del último turno (M4): hash estable
-  // source_key -> índice de punto. Se iluminan el punto y sus dos vecinos.
+  // Ilumina los puntos de las fuentes del turno (M4): hash estable
+  // source_key -> índice de punto (el punto y sus dos vecinos). El cambio
+  // es un OBJETIVO que se persigue con fundido en el frame: las fuentes se
+  // encienden al llegar y se ATENÚAN al terminar la respuesta (Bloque 3),
+  // en vez de cortarse de golpe.
   useEffect(() => {
     const attr = geometry.getAttribute('aActive') as THREE.BufferAttribute | undefined;
     if (attr === undefined) return;
     const arr = attr.array as Float32Array;
-    arr.fill(0);
-    const n = arr.length;
+    if (targetActive.current === null || targetActive.current.length !== arr.length) {
+      targetActive.current = new Float32Array(arr.length);
+    }
+    const target = targetActive.current;
+    target.fill(0);
+    const n = target.length;
     for (const src of sources) {
       const parsed = Number.parseInt(src.source_key.slice(0, 8), 16);
       if (Number.isNaN(parsed)) continue;
       const idx = ((parsed % n) + n) % n;
-      arr[idx] = 1;
-      arr[(idx + 1) % n] = 1;
-      arr[(idx - 1 + n) % n] = 1;
+      target[idx] = 1;
+      target[(idx + 1) % n] = 1;
+      target[(idx - 1 + n) % n] = 1;
     }
-    attr.needsUpdate = true;
+    fading.current = true;
   }, [sources, geometry]);
 
   return <points ref={pointsRef} geometry={geometry} material={material} frustumCulled={false} />;

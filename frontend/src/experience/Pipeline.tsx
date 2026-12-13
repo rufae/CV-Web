@@ -5,6 +5,7 @@ import * as THREE from 'three';
 
 import { useApiStatus } from '@/features/chat/useApiStatus';
 
+import { getJourney } from './chat-journey';
 import { useWindowFade } from './fade';
 import {
   DELL_OFFSET,
@@ -22,6 +23,8 @@ import { WorldLabels, type WorldLabelSpec } from './WorldLabels';
 
 const CYAN = new THREE.Color('#38bdf8');
 const DIM = new THREE.Color('#334155');
+/** Peligro: recorrido cortado en guardarraíles (refusal). */
+const DANGER = new THREE.Color('#f87171');
 /** Tamaño en PANTALLA (px CSS) de los nodos: constante a cualquier distancia.
  *  Antes eran unidades de mundo con atenuación: al acercarse la cámara en la
  *  transición a la escena 3 crecían hasta 280 px y salían "dos nodos
@@ -52,11 +55,14 @@ export interface PipelineLabels {
 function Node({
   position,
   active,
+  index = -1,
   corePx = STAGE_CORE_PX,
   haloPx = STAGE_HALO_PX,
 }: {
   position: [number, number, number];
   active?: boolean;
+  /** Índice de etapa (0..3): el 1 es guardarraíles (punto de corte). */
+  index?: number;
   corePx?: number;
   haloPx?: number;
 }) {
@@ -81,18 +87,22 @@ function Node({
     // El fade de la ventana lo aporta el padre (userData.fade): un solo
     // escritor de opacidad por material (aquí nos declaramos responsables).
     const fade = (obj.parent?.userData['fade'] as number | undefined) ?? 1;
+    // Rechazo del chat: guardarraíles (etapa 1) se queda en color de peligro.
+    const danger = getJourney().stage === 'refused' && index === 1;
+    const from = danger ? DANGER : DIM;
+    const to = danger ? DANGER : CYAN;
 
     const coreMat = coreRef.current?.material as THREE.SpriteMaterial | undefined;
     if (coreMat !== undefined) {
       coreMat.userData['selfManaged'] = true;
-      coreMat.color.lerpColors(DIM, CYAN, level);
-      coreMat.opacity = (0.6 + 0.35 * level) * fade;
+      coreMat.color.lerpColors(from, to, danger ? 1 : level);
+      coreMat.opacity = ((danger ? 0.95 : 0.6 + 0.35 * level)) * fade;
     }
     const haloMat = haloRef.current?.material as THREE.SpriteMaterial | undefined;
     if (haloMat !== undefined) {
       haloMat.userData['selfManaged'] = true;
-      haloMat.color.lerpColors(DIM, CYAN, level);
-      haloMat.opacity = (0.06 + 0.24 * level) * fade;
+      haloMat.color.lerpColors(from, to, danger ? 1 : level);
+      haloMat.opacity = ((danger ? 0.3 : 0.06 + 0.24 * level)) * fade;
     }
 
     // Tamaño CONSTANTE en px: la escala local compensa la escala de mundo
@@ -237,7 +247,7 @@ export function Pipeline({ labels }: { labels: PipelineLabels }) {
 
       {/* Nodos de etapa */}
       {STAGE_X.map((x, i) => (
-        <Node key={i} position={[x, 0, 0]} active={i === 2 ? stageActive : true} />
+        <Node key={i} position={[x, 0, 0]} active={i === 2 ? stageActive : true} index={i} />
       ))}
 
       {/* Haces entre etapas (más legibles: grosor y opacidad al alza) */}

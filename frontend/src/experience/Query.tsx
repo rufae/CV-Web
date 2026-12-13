@@ -4,8 +4,18 @@ import * as THREE from 'three';
 
 import { useApiStatus } from '@/features/chat/useApiStatus';
 
+import { getJourney, isTravelling, type JourneyStage } from './chat-journey';
 import { introProgress } from './intro';
-import { layoutFit, pipelineGroupY, queryPath, queryPositionAt } from './layout';
+import {
+  STAGE_X,
+  dellWorld,
+  gpuWorld,
+  layoutFit,
+  pipelineGroupY,
+  queryPath,
+  queryPositionAt,
+  stageWorld,
+} from './layout';
 import {
   QUERY_ATTENUATED,
   QUERY_AVOID_RADIUS,
@@ -38,6 +48,45 @@ import { useExperience } from './store';
  * re-renderizar React.
  */
 const CYAN = '#38bdf8';
+/** Color de peligro al cortar el recorrido en guardarraíles. */
+const DANGER = '#f87171';
+
+/**
+ * Punto del pipeline al que viaja la consulta según la etapa del recorrido
+ * del chat. `false` cuando no hay recorrido (idle/done/error): la consulta
+ * vuelve a su sitio del scroll.
+ */
+function journeyPoint(
+  stage: JourneyStage,
+  fit: number,
+  groupY: number,
+  branch: 'gpu' | 'cpu',
+  out: THREE.Vector3,
+): boolean {
+  switch (stage) {
+    case 'retrieval':
+      out.set(...stageWorld(STAGE_X[0] as number, fit, groupY));
+      return true;
+    case 'guards':
+      out.set(...stageWorld(STAGE_X[1] as number, fit, groupY));
+      return true;
+    case 'router': {
+      // Se bifurca hacia el nodo que atendió (gpu / dell).
+      const p = branch === 'gpu' ? gpuWorld(fit, groupY) : dellWorld(fit, groupY);
+      out.set(p[0], p[1], p[2]);
+      return true;
+    }
+    case 'response':
+      out.set(...stageWorld(STAGE_X[3] as number, fit, groupY));
+      return true;
+    case 'refused':
+      // Se corta EN guardarraíles (no llega a enrutar).
+      out.set(...stageWorld(STAGE_X[1] as number, fit, groupY));
+      return true;
+    default:
+      return false;
+  }
+}
 
 /**
  * ¿El círculo proyectado (centro sx,sy radio r) pisa un bloque de texto?
@@ -70,6 +119,13 @@ export function Query() {
   const coreRef = useRef<THREE.Sprite>(null);
   const haloRef = useRef<THREE.Sprite>(null);
   const breath = useRef(0);
+  // Recorrido en vivo del chat: posición de la consulta mandada por el
+  // chat (no por el scroll) mientras dura la respuesta.
+  const journeyPos = useMemo(() => new THREE.Vector3(), []);
+  const journeyTarget = useMemo(() => new THREE.Vector3(), []);
+  const scrollPos = useMemo(() => new THREE.Vector3(), []);
+  const journeyBlend = useRef(0);
+  const journeyArmed = useRef(false);
   const prevSources = useRef(sources);
   const checkClock = useRef(0);
   const overlap = useRef(false);
@@ -96,7 +152,29 @@ export function Query() {
 
   useFrame((state, delta) => {
     const progress = useExperience.getState().progress;
-    queryPositionAt(path, progress, query.pos);
+    queryPositionAt(path, progress, scrollPos);
+
+    // Recorrido en vivo (chat): la consulta abandona el playhead del scroll,
+    // vuela al nodo que toca y regresa al terminar (mezcla con histéresis).
+    const stage = getJourney().stage;
+    const travelling = isTravelling(stage) && journeyPoint(stage, fit, groupY, branch, journeyTarget);
+    if (travelling) {
+      if (!journeyArmed.current) {
+        journeyPos.copy(scrollPos); // arranca desde donde estaba
+        journeyArmed.current = true;
+      }
+      journeyPos.lerp(journeyTarget, 1 - Math.exp(-delta * 3));
+    } else {
+      journeyArmed.current = false;
+    }
+    const blendSpeed = travelling ? 3 : 2.5;
+    journeyBlend.current = Math.min(
+      1,
+      Math.max(0, journeyBlend.current + (travelling ? 1 : -1) * delta * blendSpeed),
+    );
+    const blend = journeyBlend.current * journeyBlend.current * (3 - 2 * journeyBlend.current);
+    query.pos.copy(scrollPos).lerp(journeyPos, blend);
+    const refused = stage === 'refused';
 
     // Respiración en la escena 0 (la consulta "nace" junto al CTA).
     const inScene0 = progress < 0.12;
@@ -111,7 +189,7 @@ export function Query() {
     }
     // Destello al recibir fuentes: sube rápido y se apaga solo.
     query.boost = Math.max(0, query.boost - delta * 1.6);
-    const glow = 1 + query.boost * 0.4;
+    const glow = 1 + query.boost * 0.4 + (travelling ? 0.25 : 0);
 
     const group = groupRef.current;
     if (group === null) return;
@@ -155,7 +233,11 @@ export function Query() {
     const coreMat = coreRef.current?.material as THREE.SpriteMaterial | undefined;
     if (coreMat !== undefined) coreMat.opacity = Math.min(1, 0.95 + query.boost * 0.05) * alpha;
     const haloMat = haloRef.current?.material as THREE.SpriteMaterial | undefined;
-    if (haloMat !== undefined) haloMat.opacity = Math.min(1, 0.5 + query.boost * 0.25) * alpha;
+    if (haloMat !== undefined) {
+      haloMat.opacity = Math.min(1, 0.5 + query.boost * 0.25) * alpha;
+      // Rechazo: el halo toma el color de peligro en guardarraíles.
+      haloMat.color.set(refused ? DANGER : CYAN);
+    }
 
     // Sonda de diagnóstico para los tests e2e (no se renderiza nada).
     const probe = (window.__queryProbe ??= {
@@ -175,6 +257,7 @@ export function Query() {
     probe.overlap = overlap.current;
     probe.opacity = Math.round(alpha * 100) / 100;
     probe.boost = Math.round(query.boost * 100) / 100;
+    probe.stage = stage;
   });
 
   return (

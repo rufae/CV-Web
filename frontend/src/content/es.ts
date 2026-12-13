@@ -695,6 +695,8 @@ export const ES: Dictionary = {
     open: 'Abrir el asistente',
     retry: 'Reintentar',
     slow: 'El modelo sigue pensando (más de 72 s). Puedes reintentar cuando quieras.',
+    loading: 'Cargando el modelo…',
+    journey: 'Recorrido de tu pregunta por el pipeline',
     limit: 'Has alcanzado el límite de mensajes.',
     limitRetry: 'Reintenta en {seconds} s',
     offline: 'El asistente no está disponible ahora mismo; se reconecta solo en unos segundos.',

@@ -8,6 +8,7 @@ import { cn } from '@/shared/ui/utils';
 import type { ChatMessage, ChatState } from './chatReducer';
 import { ChatStatus } from './ChatStatus';
 import { Composer } from './Composer';
+import { Journey } from './Journey';
 import { MessageList } from './MessageList';
 import { statusView } from './statusView';
 import { useApiStatus } from './useApiStatus';
@@ -21,6 +22,8 @@ interface ChatPanelProps {
   state: ChatState;
   /** La respuesta supera los 72 s: mostrar estado claro y reintentar. */
   stalled: boolean;
+  /** Sin primer token a los 10 s: "cargando el modelo…". */
+  slow: boolean;
   onClose?: () => void;
   onSend: (text: string) => Promise<void>;
   onStop: () => void;
@@ -35,6 +38,7 @@ export function ChatPanel({
   mode,
   state,
   stalled,
+  slow,
   onClose,
   onSend,
   onStop,
@@ -155,6 +159,13 @@ export function ChatPanel({
       </header>
 
       <ChatStatus chat={state.status} retryAfter={state.retryAfter} llm={llm} />
+      {/* Recorrido en vivo de la consulta (4 pasos). */}
+      <Journey />
+      {slow && state.status === 'retrieving' && (
+        <p className="border-b border-border/60 px-4 py-2 text-xs text-muted-foreground">
+          {t.chat.loading}
+        </p>
+      )}
       {(showRetry || stalled) && (
         <div className="px-4 pt-2">
           {stalled && <p className="mb-2 text-sm text-warning">{t.chat.slow}</p>}

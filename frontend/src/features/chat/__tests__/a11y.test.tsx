@@ -57,6 +57,7 @@ describe('accesibilidad del chat', () => {
         mode="floating"
         state={initialChatState}
         stalled={false}
+        slow={false}
         onClose={() => undefined}
         onSend={async () => undefined}
         onStop={() => undefined}
