@@ -1,5 +1,6 @@
 import { useI18n } from '@/shared/lib/i18n';
 
+import { callChat } from '../chat-call';
 import { useExperience } from '../store';
 import { AiLabScene } from './AiLabScene';
 import { ContactScene } from './ContactScene';
@@ -36,7 +37,12 @@ export function Scenes() {
           <Reveal order={2}>
             <button
               type="button"
-              onClick={() => setChatOpen(true)}
+              onClick={() => {
+                // Micro-momento: la consulta vuela hacia el chat y el panel
+                // abre con el foco en el campo de entrada.
+                callChat();
+                setChatOpen(true);
+              }}
               className="mt-10 inline-flex h-12 items-center gap-2 rounded-full border border-accent/40 bg-accent/10 px-6 font-mono text-sm text-accent-strong transition-colors hover:bg-accent/20"
             >
               {t.journey.talk}

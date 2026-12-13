@@ -4,6 +4,7 @@ import * as THREE from 'three';
 
 import { useApiStatus } from '@/features/chat/useApiStatus';
 
+import { chatCallActive } from './chat-call';
 import { getJourney, isTravelling, type JourneyStage } from './chat-journey';
 import { introProgress } from './intro';
 import {
@@ -126,6 +127,11 @@ export function Query() {
   const scrollPos = useMemo(() => new THREE.Vector3(), []);
   const journeyBlend = useRef(0);
   const journeyArmed = useRef(false);
+  // Ancla del chat para el micro-momento del CTA (pantalla → mundo).
+  const callClock = useRef(0);
+  const callFound = useRef(false);
+  const callScreen = useMemo(() => new THREE.Vector3(), []);
+  const ndc = useMemo(() => new THREE.Vector3(), []);
   const prevSources = useRef(sources);
   const checkClock = useRef(0);
   const overlap = useRef(false);
@@ -157,7 +163,40 @@ export function Query() {
     // Recorrido en vivo (chat): la consulta abandona el playhead del scroll,
     // vuela al nodo que toca y regresa al terminar (mezcla con histéresis).
     const stage = getJourney().stage;
-    const travelling = isTravelling(stage) && journeyPoint(stage, fit, groupY, branch, journeyTarget);
+    let travelling = isTravelling(stage) && journeyPoint(stage, fit, groupY, branch, journeyTarget);
+
+    // Micro-momento del CTA: si no hay recorrido del chat en curso, la
+    // consulta vuela hacia el ancla del chat (textarea o launcher) durante
+    // 2,2 s. El destino se desempaqueta del rayo que pasa por ese píxel, así
+    // que la proyección cae EXACTAMENTE sobre el chat.
+    if (travelling) {
+      callFound.current = false;
+    } else if (chatCallActive(performance.now())) {
+      callClock.current += delta;
+      if (callClock.current >= 0.1) {
+        callClock.current = 0;
+        const anchor = document.querySelector<HTMLElement>(
+          '.chat-window textarea, [data-chat-launcher]',
+        );
+        const rect = anchor?.getBoundingClientRect();
+        if (rect !== undefined && rect.width > 0 && rect.height > 0) {
+          callScreen.set(rect.left + rect.width / 2, rect.top + rect.height / 2);
+          callFound.current = true;
+        }
+      }
+      if (callFound.current) {
+        ndc.set(
+          (callScreen.x / size.width) * 2 - 1,
+          -(callScreen.y / size.height) * 2 + 1,
+          0.5,
+        ).unproject(camera);
+        journeyTarget.copy(ndc);
+        travelling = true;
+      }
+    } else {
+      callFound.current = false;
+    }
+
     if (travelling) {
       if (!journeyArmed.current) {
         journeyPos.copy(scrollPos); // arranca desde donde estaba

@@ -29,6 +29,28 @@ function scrollToScene(page: Page, index: number) {
   }, index);
 }
 
+/**
+ * Espera a que la sonda de la consulta deje de moverse: la cámara viaja
+ * con `damp3` y tras un salto de escena tarda ~2 s en asentar (y más con
+ * la carga de la máquina). Sin esto la comparación mide el vuelo de la
+ * cámara, no un "salto" del panel.
+ */
+async function settleProbe(page: Page): Promise<void> {
+  let previous = '';
+  for (let attempt = 0; attempt < 40; attempt++) {
+    await page.waitForTimeout(150);
+    const current = JSON.stringify(
+      await page.evaluate(() => {
+        const probe = (window as unknown as { __queryProbe?: { x: number; y: number } })
+          .__queryProbe;
+        return probe === undefined ? null : { x: probe.x, y: probe.y };
+      }),
+    );
+    if (attempt >= 2 && current === previous) return;
+    previous = current;
+  }
+}
+
 /** Muestrea una captura en el navegador y devuelve métricas de píxeles. */
 async function sampleScreenshot(
   page: Page,
@@ -409,20 +431,30 @@ test.describe('experiencia: verificación de presupuestos visuales', () => {
     // El puntero también mueve la cámara (paralaje): se fija en el mismo sitio
     // antes de las dos medidas para no atribuirle un "salto" al panel.
     await page.mouse.move(720, 450);
-    await page.waitForTimeout(1500);
-    const before = await page.evaluate(() => ({ y: window.scrollY, probe: window.__queryProbe?.y ?? -1 }));
+    await settleProbe(page);
+    const before = await page.evaluate(() => ({
+      y: window.scrollY,
+      x: window.__queryProbe?.x ?? -1,
+      probe: window.__queryProbe?.y ?? -1,
+    }));
 
     // Panel de la trayectoria (primera entrada).
     await page.locator('[data-traj-index="0"]').click();
     await page.waitForTimeout(600);
     await page.keyboard.press('Escape');
     await page.mouse.move(720, 450);
-    await page.waitForTimeout(1200);
+    await settleProbe(page);
 
-    const after = await page.evaluate(() => ({ y: window.scrollY, probe: window.__queryProbe?.y ?? -1 }));
+    const after = await page.evaluate(() => ({
+      y: window.scrollY,
+      x: window.__queryProbe?.x ?? -1,
+      probe: window.__queryProbe?.y ?? -1,
+    }));
     expect(after.y, 'el scroll no se mueve al abrir/cerrar el panel').toBe(before.y);
-    // La cámara no da un salto: la sonda (proyectada con la cámara) apenas cambia.
-    expect(Math.abs(after.probe - before.probe), 'la cámara no salta').toBeLessThan(8);
+    // La cámara no da un salto: la sonda (proyectada con la cámara) vuelve
+    // al mismo píxel en X e Y.
+    expect(Math.abs(after.probe - before.probe), 'la cámara no salta (Y)').toBeLessThan(8);
+    expect(Math.abs(after.x - before.x), 'la cámara no salta (X)').toBeLessThan(8);
   });
 
   test('el email se ensambla en cliente: no viaja en el HTML servido', async ({ page }) => {
@@ -674,6 +706,53 @@ test.describe('experiencia: verificación de presupuestos visuales', () => {
     await page.goto('/');
     await page.waitForTimeout(2500);
     expect(await page.evaluate(() => document.documentElement.dataset.intro)).toBeUndefined();
+  });
+
+  test('el CTA dirige la consulta al chat y el panel abre enfocando la entrada', async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.goto('/');
+    await page.waitForFunction(() => document.documentElement.dataset.intro !== 'running', null, {
+      timeout: 15000,
+    });
+    await page.waitForFunction(() => window.__queryProbe !== undefined, null, { timeout: 15000 });
+
+    await page.getByRole('button', { name: /Hablar con Rafita/i }).click();
+
+    // 1 · El panel abre CON EL FOCO en el campo de entrada.
+    const textarea = page.locator('.chat-window textarea');
+    await expect(textarea).toBeVisible();
+    await expect(textarea).toBeFocused();
+
+    // 2 · La consulta abandona el playhead del scroll y llega al chat
+    //     (micro-momento): su sonda se acerca al ancla en < 120 px.
+    await page.waitForFunction(
+      () => {
+        const probe = (window as unknown as { __queryProbe?: { x: number; y: number } })
+          .__queryProbe;
+        const anchorEl = document.querySelector('.chat-window textarea');
+        if (probe === undefined || anchorEl === null) return false;
+        const rect = anchorEl.getBoundingClientRect();
+        const cx = rect.left + rect.width / 2;
+        const cy = rect.top + rect.height / 2;
+        return Math.hypot(probe.x - cx, probe.y - cy) < 120;
+      },
+      null,
+      { timeout: 10000 },
+    );
+
+    // 3 · Caduca sola: la consulta regresa a su sitio del scroll.
+    await page.waitForFunction(
+      () => {
+        const probe = (window as unknown as { __queryProbe?: { x: number; y: number } })
+          .__queryProbe;
+        const anchorEl = document.querySelector('.chat-window textarea');
+        if (probe === undefined || anchorEl === null) return false;
+        const rect = anchorEl.getBoundingClientRect();
+        return Math.hypot(probe.x - (rect.left + rect.width / 2), probe.y - (rect.top + rect.height / 2)) > 300;
+      },
+      null,
+      { timeout: 15000 },
+    );
   });
 
   test('reduced-motion: la consulta es un fotograma estático, sin canvas', async ({ page }) => {

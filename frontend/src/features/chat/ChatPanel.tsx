@@ -5,6 +5,8 @@ import { Button } from '@/shared/ui/button';
 import { StatusPill } from '@/shared/ui/status-pill';
 import { cn } from '@/shared/ui/utils';
 
+import { consumeChatFocus } from '@/experience/chat-call';
+
 import type { ChatMessage, ChatState } from './chatReducer';
 import { ChatStatus } from './ChatStatus';
 import { Composer } from './Composer';
@@ -52,6 +54,15 @@ export function ChatPanel({
   const [announcement, setAnnouncement] = useState('');
 
   useFocusTrap(panelRef, mode === 'floating');
+
+  // El CTA de la escena 0 pide foco en el campo de entrada (micro-momento).
+  useEffect(() => {
+    if (mode !== 'floating' || !consumeChatFocus()) return undefined;
+    const frame = requestAnimationFrame(() => {
+      panelRef.current?.querySelector<HTMLTextAreaElement>('textarea')?.focus();
+    });
+    return () => cancelAnimationFrame(frame);
+  }, [mode]);
   const apiStatus = useApiStatus(true);
   const view = statusView(state.status, state.retryAfter, apiStatus?.llm ?? null);
 
