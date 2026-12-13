@@ -17,8 +17,9 @@ interface Node {
 /**
  * Escena 3 · Trayectoria: hilo con nodos (año + título); detalle en panel.
  *
+ * Tres hitos, en el orden del CV: CFGS DAM → AePTIC → Máster IIA.
  * Las FECHAS salen de `facts.json` (única fuente, generada desde el vault):
- * el periodo del CFGS, los de AePTIC tal cual figuran y el fin del Máster IIA.
+ * el periodo del CFGS, el de AePTIC tal cual figura y el fin del Máster IIA.
  * Cada entrada DOM resalta SU nodo 3D
  * (hover, foco o entrada en el centro del scroll) y atenúa los demás; las
  * posiciones verticales de los nodos están calculadas para caer a la altura
@@ -32,14 +33,12 @@ export function TrajectoryScene() {
   const [center, setCenter] = useState<number | null>(null);
   const itemRefs = useRef<Array<HTMLLIElement | null>>([]);
 
-  const fullstack = t.experience.roles[0];
-  const practicas = t.experience.roles[1];
+  const role = t.experience.roles[0];
 
   // ÚNICA fuente de fechas: facts.json (vault → build_facts.py).
   const cfgsFact = FACTS.education?.find((entry) => entry.id === 'cfgs-dam');
   const masterFact = FACTS.education?.find((entry) => entry.id === 'master-iia');
-  const fullstackFact = FACTS.experience?.find((entry) => entry.role.includes('Full Stack'));
-  const practicasFact = FACTS.experience?.find((entry) => entry.type === 'Prácticas');
+  const aepticFact = FACTS.experience?.find((entry) => entry.company === 'AePTIC');
 
   const nodes: Node[] = [
     {
@@ -49,21 +48,12 @@ export function TrajectoryScene() {
       blocks: [{ label: t.education.cfgsCenter, lines: [t.education.cfgsText] }],
     },
     {
-      year: practicasFact?.period ?? '—',
-      title: practicas.title,
-      subtitle: practicas.tag,
+      year: aepticFact?.period ?? '—',
+      title: role.title,
+      subtitle: `${t.experience.company} · ${role.tag}`,
       blocks: [
-        { label: practicas.summary, lines: practicas.bullets },
-        { label: t.projects.stackLabel, lines: practicas.stack },
-      ],
-    },
-    {
-      year: fullstackFact?.period ?? '—',
-      title: fullstack.title,
-      subtitle: `${t.experience.company} · ${fullstack.tag}`,
-      blocks: [
-        { label: fullstack.summary, lines: fullstack.bullets },
-        { label: t.projects.stackLabel, lines: fullstack.stack },
+        { label: role.summary, lines: role.bullets },
+        { label: t.projects.stackLabel, lines: role.stack },
       ],
     },
     {

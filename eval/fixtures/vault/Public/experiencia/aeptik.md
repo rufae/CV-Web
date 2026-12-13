@@ -2,20 +2,24 @@
 title: Experiencia en AePTIC
 cv_public: true
 tags: [experiencia]
-updated: 2026-09-30
+updated: 2026-12-13
 lang: es
 ---
 
 # Experiencia en AePTIC
 
-## Full Stack Developer (junio 2025 - actualidad)
+## Full Stack & AI Developer (marzo 2025 - actualidad, en remoto)
 
-Desarrollo de aplicaciones web, Android e iOS. Responsabilidades: frontend y
-backend, APIs RESTful, networking y configuración de servidores, mantenimiento
-y optimización. Stack: Python, Django, FastAPI, Kotlin, Dart, Flutter,
-Android Studio, MySQL, PostgreSQL, Git y Docker.
+Rafael trabaja en **AePTIC** desde **marzo de 2025** como **Full Stack & AI
+Developer**, en remoto. Sus responsabilidades:
 
-## Mobile App Developer (marzo 2025 - junio 2025, prácticas)
+- **Aplicaciones web y APIs REST escalables** con Python (**Django REST
+  Framework**), **React**, **PostgreSQL** y **MongoDB**.
+- **Integración de IA generativa en producto**: pipelines con **LLM**,
+  arquitecturas **RAG** y orquestación de **agentes de IA** para automatizar
+  procesos.
+- **Despliegue y mantenimiento de microservicios en cloud** con **AWS**
+  (S3, API Gateway, App Runner) y **Docker**, bajo metodología **Scrum**.
 
-Prácticas del CFGS DAM: desarrollo de una aplicación Android y su backend con
-Node.js y Express, pruebas, depuración y documentación técnica.
+Stack del rol: Python, Django REST Framework, React, PostgreSQL, MongoDB, AWS,
+Docker y Scrum.

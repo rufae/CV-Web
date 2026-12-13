@@ -223,7 +223,7 @@ test.describe('experiencia: verificación de presupuestos visuales', () => {
         const probe = window.__trajectoryProbe ?? [];
         return { entries, probe };
       });
-      expect(data.entries.length, `entradas DOM en ${size.width}x${size.height}`).toBe(4);
+      expect(data.entries.length, `entradas DOM en ${size.width}x${size.height}`).toBe(3);
       data.entries.forEach((entry, i) => {
         const node = data.probe[i];
         expect(node, `nodo ${i} sin sonda en ${size.width}x${size.height}`).toBeDefined();

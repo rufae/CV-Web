@@ -17,53 +17,28 @@
   "experience": [
     {
       "company": "AePTIC",
-      "description": "Desarrollo de aplicaciones web, Android e iOS con tecnologías modernas, APIs RESTful y colaboración en equipos ágiles.",
-      "location": "Sevilla, España",
-      "period": "junio 2025 - actualidad",
+      "description": "Aplicaciones web y APIs REST escalables con Python (Django REST Framework), React, PostgreSQL y MongoDB, con integración de IA generativa en producto y despliegue de microservicios en cloud con AWS y Docker bajo metodología Scrum.",
+      "location": "Remoto",
+      "period": "marzo 2025 - actualidad",
       "responsibilities": [
-        "Desarrollo backend/frontend con Django y FastAPI",
-        "Implementación de APIs RESTful",
-        "Networking y configuración de servidores",
-        "Mantenimiento y optimización de aplicaciones"
+        "Aplicaciones web y APIs REST escalables con Python (Django REST Framework), React, PostgreSQL y MongoDB",
+        "Integración de IA generativa en producto: pipelines con LLMs, arquitecturas RAG y orquestación de agentes para automatización de procesos",
+        "Despliegue y mantenimiento de microservicios en cloud con AWS (S3, API Gateway, App Runner) y Docker bajo metodología Scrum"
       ],
-      "role": "Full Stack Developer",
+      "role": "Full Stack & AI Developer",
       "technologies": [
         "Python",
-        "Django",
-        "FastAPI",
-        "Kotlin",
-        "Dart",
-        "Flutter",
-        "MySQL",
+        "Django REST Framework",
+        "React",
         "PostgreSQL",
-        "Git",
-        "Docker"
-      ],
-      "type": "Full-time"
-    },
-    {
-      "company": "AePTIC",
-      "description": "Prácticas del CFGS DAM: desarrollo de una aplicación Android y su backend, pruebas, depuración y documentación técnica.",
-      "location": "Sevilla, España",
-      "period": "marzo 2025 - junio 2025",
-      "responsibilities": [
-        "Desarrollo de una aplicación Android funcional y optimizada",
-        "Backend con Node.js y Express",
-        "Pruebas, depuración y documentación técnica"
-      ],
-      "role": "Mobile App Developer",
-      "technologies": [
-        "Kotlin",
-        "Android Studio",
-        "Node.js",
-        "Express",
-        "MySQL",
-        "Git"
-      ],
-      "type": "Prácticas"
+        "MongoDB",
+        "AWS",
+        "Docker",
+        "Scrum"
+      ]
     }
   ],
-  "generated_at": "2026-12-13T13:44:06+00:00",
+  "generated_at": "2026-12-13T13:45:56+00:00",
   "skills": [
     {
       "skills": [

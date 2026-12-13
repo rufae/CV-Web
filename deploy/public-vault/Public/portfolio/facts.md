@@ -7,32 +7,19 @@ lang: es
 facts:
   experience:
     - company: AePTIC
-      role: Full Stack Developer
-      period: junio 2025 - actualidad
-      location: Sevilla, España
-      type: Full-time
+      role: Full Stack & AI Developer
+      period: marzo 2025 - actualidad
+      location: Remoto
       description: >-
-        Desarrollo de aplicaciones web, Android e iOS con tecnologías modernas,
-        APIs RESTful y colaboración en equipos ágiles.
+        Aplicaciones web y APIs REST escalables con Python (Django REST
+        Framework), React, PostgreSQL y MongoDB, con integración de IA
+        generativa en producto y despliegue de microservicios en cloud con AWS
+        y Docker bajo metodología Scrum.
       responsibilities:
-        - Desarrollo backend/frontend con Django y FastAPI
-        - Implementación de APIs RESTful
-        - Networking y configuración de servidores
-        - Mantenimiento y optimización de aplicaciones
-      technologies: [Python, Django, FastAPI, Kotlin, Dart, Flutter, MySQL, PostgreSQL, Git, Docker]
-    - company: AePTIC
-      role: Mobile App Developer
-      period: marzo 2025 - junio 2025
-      location: Sevilla, España
-      type: Prácticas
-      description: >-
-        Prácticas del CFGS DAM: desarrollo de una aplicación Android y su
-        backend, pruebas, depuración y documentación técnica.
-      responsibilities:
-        - Desarrollo de una aplicación Android funcional y optimizada
-        - Backend con Node.js y Express
-        - Pruebas, depuración y documentación técnica
-      technologies: [Kotlin, Android Studio, Node.js, Express, MySQL, Git]
+        - Aplicaciones web y APIs REST escalables con Python (Django REST Framework), React, PostgreSQL y MongoDB
+        - "Integración de IA generativa en producto: pipelines con LLMs, arquitecturas RAG y orquestación de agentes para automatización de procesos"
+        - Despliegue y mantenimiento de microservicios en cloud con AWS (S3, API Gateway, App Runner) y Docker bajo metodología Scrum
+      technologies: [Python, Django REST Framework, React, PostgreSQL, MongoDB, AWS, Docker, Scrum]
   skills:
     - title: Frontend Development
       skills:
@@ -84,6 +71,6 @@ y su texto alimenta al asistente (RAG). Si cambias algo aquí, regenera
 `facts.json` con `scripts/build_facts.py` y ejecuta `eval/check_consistency.py`.
 
 Rafael Castaño es un desarrollador Full Stack de Sevilla que trabaja en AePTIC
-desde junio de 2025. Sus proyectos destacados son Rafita (RAG con bge-m3,
-Chroma y Ollama), CV Web (React + FastAPI) y la Infraestructura IA híbrida de
-su laboratorio doméstico (nodo HP, torre GPU, nodo Dell y Tailscale).
+desde marzo de 2025 en remoto. Sus proyectos destacados son Rafita (RAG con
+bge-m3, Chroma y Ollama), CV Web (React + FastAPI) y la Infraestructura IA híbrida
+de su laboratorio doméstico (nodo HP, torre GPU, nodo Dell y Tailscale).

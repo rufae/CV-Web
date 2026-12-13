@@ -37,19 +37,14 @@ describe('trayectoria: las fechas salen de facts.json', () => {
     const years = Array.from(container.querySelectorAll('.mono-label')).map((el) => el.textContent);
 
     // Los valores CANÓNICOS (los que corrigen el contenido antiguo: antes
-    // decía '2023–2025' y 'Intensivo · 3 meses · remoto' sin fecha).
-    expect(years).toEqual([
-      'sept 2022 - jun 2025',
-      'marzo 2025 - junio 2025',
-      'junio 2025 - actualidad',
-      'hasta feb 2026',
-    ]);
+    // decía '2023–2025', 'Intensivo · 3 meses · remoto' sin fecha y un rol
+    // de prácticas separado que el CV ya no incluye).
+    expect(years).toEqual(['sept 2022 - jun 2025', 'marzo 2025 - actualidad', 'hasta feb 2026']);
 
     // Y coinciden exactamente con facts.json (no hay otra fuente).
     expect(years).toEqual([
       FACTS.education?.find((entry) => entry.id === 'cfgs-dam')?.period,
-      FACTS.experience?.find((entry) => entry.type === 'Prácticas')?.period,
-      FACTS.experience?.find((entry) => entry.role.includes('Full Stack'))?.period,
+      FACTS.experience?.find((entry) => entry.company === 'AePTIC')?.period,
       FACTS.education?.find((entry) => entry.id === 'master-iia')?.period,
     ]);
   });

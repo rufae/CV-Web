@@ -207,7 +207,6 @@ export interface Dictionary {
     eyebrow: string;
     title: string;
     company: string;
-    location: string;
     roles: ExperienceRole[];
   };
   education: {

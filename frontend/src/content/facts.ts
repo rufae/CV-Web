@@ -5,7 +5,6 @@ export interface ExperienceFact {
   role: string;
   period: string;
   location: string;
-  type: string;
   description: string;
   responsibilities: string[];
   technologies: string[];

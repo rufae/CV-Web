@@ -143,7 +143,7 @@ function TrajectoryNode({ position, index, entries }: TrajectoryNodeProps) {
 }
 
 /**
- * Hilo de luz de la trayectoria: DAM → prácticas → Full Stack → Máster.
+ * Hilo de luz de la trayectoria: DAM → AePTIC → Máster (los 3 hitos del CV).
  *
  * Los nodos se reparten a lo largo del eje Z (el viaje de la cámara) y se
  * mantienen en la mitad DERECHA del encuadre: el hilo DOM con el detalle vive

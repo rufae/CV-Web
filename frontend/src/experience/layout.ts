@@ -47,7 +47,7 @@ export function dellWorld(fit: number, groupY: number): [number, number, number]
 }
 
 // ---------- Escena 3 · trayectoria ----------
-/** Hilo de luz de la trayectoria: DAM → prácticas → Full Stack → Máster.
+/** Hilo de luz de la trayectoria: DAM → AePTIC → Máster IIA (3 hitos del CV).
  *
  * Los nodos se reparten a lo largo del eje Z (el viaje de la cámara) y se
  * mantienen en la mitad DERECHA del encuadre: el hilo DOM con el detalle vive
@@ -57,8 +57,7 @@ export function dellWorld(fit: number, groupY: number): [number, number, number]
  * (fade). Las fechas de las entradas salen de facts.json (vault). */
 export const TRAJECTORY_NODES: [number, number, number][] = [
   [1.18, 0.05, -12.89],
-  [1.93, -0.33, -13.96],
-  [2.74, -1.28, -15.06],
+  [2.36, -1.11, -14.55],
   [3.54, -2.26, -16.2],
 ];
 export const TRAJECTORY_WINDOW: [number, number] = [0.53, 0.82];
@@ -101,9 +100,8 @@ export function queryPath(fit: number, groupY: number, branch: 'gpu' | 'cpu'): Q
     { at: 0.47, p: branchPos },
     // Escena 3: sigue el hilo de trayectoria.
     { at: 0.55, p: trajectoryWorld(0, fit) },
-    { at: 0.59, p: trajectoryWorld(1, fit) },
-    { at: 0.63, p: trajectoryWorld(2, fit) },
-    { at: 0.67, p: trajectoryWorld(3, fit) },
+    { at: 0.6, p: trajectoryWorld(1, fit) },
+    { at: 0.65, p: trajectoryWorld(2, fit) },
     // Escena 4: cruza el espacio del stack.
     { at: 0.8, p: [0.5, 0.2, -20] },
     // Escena 5: converge en la señal.
