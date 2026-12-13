@@ -11,6 +11,9 @@ services:
     build:
       context: .
       dockerfile: Dockerfile
+      args:
+        # Lee SITE_URL del .env del proyecto (o del entorno) en el build.
+        SITE_URL: ${SITE_URL:-}
     image: cvweb/api:latest
     container_name: cvweb_api
     restart: unless-stopped

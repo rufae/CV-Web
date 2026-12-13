@@ -4,6 +4,13 @@
 FROM node:22-bookworm-slim AS frontend-build
 WORKDIR /build/frontend
 
+# Dominio definitivo opcional: con SITE_URL el build sustituye el placeholder
+# (cv.tudominio.example) en canonical/OG/JSON-LD/robots/sitemap y FALLA si
+# quedara. Sin él (valor vacío) solo avisa: los builds de test no publican.
+#   SITE_URL=https://midominio.tld docker compose build
+ARG SITE_URL=""
+ENV SITE_URL=${SITE_URL}
+
 COPY frontend/package.json frontend/package-lock.json ./
 RUN npm ci
 

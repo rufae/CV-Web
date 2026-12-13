@@ -1,0 +1,64 @@
+name: deploy
+
+# Despliegue automático al nodo Dell con un RUNNER AUTOALOJADO.
+#
+# Los runners de GitHub no pueden alcanzar la LAN/tailnet del nodo, así que el
+# job corre EN el Dell (label `cvweb`): hace checkout, sincroniza con el
+# directorio de despliegue, reconstruye la imagen y verifica la web pública.
+# Mismo flujo manual que docs/deployment-guide.md §4-bis, ahora en cada push.
+#
+# Requiere el runner registrado en el Dell:
+#   /home/server/actions-runner-cvweb  (ver docs/deployment-guide.md §11)
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'frontend/**'
+      - 'backend/**'
+      - 'Dockerfile'
+      - 'compose.yaml'
+      - '.github/workflows/deploy.yml'
+  workflow_dispatch:
+
+concurrency:
+  group: deploy-cvweb
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    name: despliegue al nodo Dell
+    runs-on: [self-hosted, linux, cvweb]
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Sincronizar con el directorio de despliegue
+        run: |
+          rsync -a --delete \
+            --exclude .git \
+            --exclude .env \
+            --exclude frontend/node_modules \
+            --exclude frontend/dist \
+            --exclude frontend/dist-ssr \
+            --exclude backend/.venv \
+            --exclude backend/data \
+            --exclude 'backend/*.db' \
+            --exclude backend/latency.json \
+            --exclude data \
+            --exclude vault \
+            --exclude vault_deploy \
+            --exclude docs/screenshots \
+            "${GITHUB_WORKSPACE}/" /home/server/proyectos/CVWEB/
+
+      - name: Reconstruir la imagen y levantar el stack
+        run: cd /home/server/proyectos/CVWEB && ./deploy/deploy-docker.sh
+
+      - name: Verificar la web pública
+        run: |
+          curl -fsS --retry 10 --retry-delay 3 --retry-connrefused http://127.0.0.1:8086/api/health
+          echo
+          test "$(curl -s -o /dev/null -w '%{http_code}' http://cv-web.home/)" = "200"
+          test "$(curl -sL -o /dev/null -w '%{http_code}' http://cv-web.home/en)" = "200"
+          test "$(curl -s -o /dev/null -w '%{http_code}' http://cv-web.home/favicon.svg)" = "200"
+          echo "cv-web.home verificada (/, /en y favicon en 200)"

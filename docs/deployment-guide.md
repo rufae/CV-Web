@@ -270,3 +270,50 @@ antes de dar por publicada la web (ronda 4 · "listo para publicar").
 - [ ] Iconos 200: `/favicon.svg`, `/icon-32.png`, `/icon-180.png`,
       `/icon-512.png`; `og-image.png` mide 1200×630
 - [ ] `manifest.webmanifest` sin `curriculum-vitae.png` (iconos propios)
+
+## 11. Despliegue automático (runner autoalojado en el Dell)
+
+`cv-web.home` **no se actualiza sola con un push**: GitHub Actions corre en la
+nube y la LAN/tailnet del nodo no es alcanzable desde ahí. Por eso el
+despliegue usa un **runner autoalojado en el Dell** (el mismo patrón que ya
+usaban `rufae/Rafita` y `rufae/BuenaTierra`).
+
+| Pieza | Dónde |
+|---|---|
+| Workflow | `.github/workflows/deploy.yml` (push a `main` + `workflow_dispatch`) |
+| Runner | `/home/server/actions-runner-cvweb`, label **`cvweb`** |
+| Directorio publicado | `/home/server/proyectos/CVWEB` (el runner hace `rsync` desde su `_work`) |
+
+En cada push a `main` (con cambios en `frontend/`, `backend/`, `Dockerfile` o
+`compose.yaml`) el job: checkout → `rsync --delete` con los mismos exclusos del
+§4-bis (`.env`, datos, venv, `dist`) → `./deploy/deploy-docker.sh` → verifica
+`/api/health`, `/`, `/en` y `/favicon.svg` en200.
+
+### Registrar el runner (una vez)
+
+1. En GitHub: **Settings → Actions → Runners → New self-hosted runner** →
+   Linux x64 → copia la línea `./config.sh --url … --token …`.
+2. En el Dell (el binario ya está copiado en `/home/server/actions-runner-cvweb`):
+
+   ```bash
+   cd /home/server/actions-runner-cvweb
+   ./config.sh --url https://github.com/rufae/CV-Web --token <TOKEN> \
+     --name dell-cvweb --labels cvweb --unattended
+   ```
+
+3. Arranque: `./run.sh` en segundo plano, o como servicio si se dispone de
+   `sudo` (`sudo ./svc.sh install server && sudo ./svc.sh start`).
+   Sin sudo, arranque automático al reiniciar con el crontab del usuario
+   `server`: `@reboot /home/server/actions-runner-cvweb/run.sh`.
+
+### Dominio definitivo en el build
+
+`Dockerfile` acepta `ARG SITE_URL` y `compose.yaml` lo pasa al build. Si en el
+`.env` del nodo hay `SITE_URL=https://<dominio>`, el build sustituye el
+placeholder en todo `dist/` y **falla si quedara**; sin la variable, solo
+avisa (los builds de test no publican nada). Tras definir el dominio:
+
+```bash
+echo 'SITE_URL=https://<dominio>' >> /home/server/proyectos/CVWEB/.env
+# y re-desplegar (push o deploy-docker.sh)
+```
