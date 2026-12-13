@@ -134,6 +134,8 @@ test.describe('experiencia: verificación de presupuestos visuales', () => {
     await page.setViewportSize({ width: 1440, height: 900 });
     await page.goto('/');
     await page.waitForTimeout(5500);
+    // La intro (≤2,5 s) ya terminó: se mide el estado en reposo.
+    await page.waitForFunction(() => document.documentElement.dataset.intro !== 'running');
     const shot = await page.screenshot();
     const ratio = await page.evaluate(
       (b64) =>
@@ -204,6 +206,41 @@ test.describe('experiencia: verificación de presupuestos visuales', () => {
     }
   });
 
+  test('trayectoria: nodos 3D a < 6 px de su entrada DOM y dentro del viewport', async ({
+    page,
+  }) => {
+    for (const size of SIZES) {
+      await page.setViewportSize(size);
+      await page.goto('/');
+      await page.waitForTimeout(4500);
+      await scrollToScene(page, 3);
+      await page.waitForTimeout(1800);
+      const data = await page.evaluate(() => {
+        const entries = Array.from(document.querySelectorAll('[data-traj-index]')).map((el) => {
+          const r = el.getBoundingClientRect();
+          return { cy: r.top + r.height / 2, text: (el.textContent ?? '').trim().slice(0, 18) };
+        });
+        const probe = window.__trajectoryProbe ?? [];
+        return { entries, probe };
+      });
+      expect(data.entries.length, `entradas DOM en ${size.width}x${size.height}`).toBe(4);
+      data.entries.forEach((entry, i) => {
+        const node = data.probe[i];
+        expect(node, `nodo ${i} sin sonda en ${size.width}x${size.height}`).toBeDefined();
+        // Desviación vertical DOM ↔ 3D.
+        expect(
+          Math.abs(node!.y - entry.cy),
+          `nodo ${i} ("${entry.text}") en ${size.width}x${size.height}: 3D y=${node!.y} DOM y=${Math.round(entry.cy)}`,
+        ).toBeLessThan(6);
+        // Hilo completo dentro del viewport con margen ≥ 24 px.
+        expect(node!.x).toBeGreaterThanOrEqual(24);
+        expect(node!.x).toBeLessThanOrEqual(size.width - 24);
+        expect(node!.y).toBeGreaterThanOrEqual(24);
+        expect(node!.y).toBeLessThanOrEqual(size.height - 24);
+      });
+    }
+  });
+
   test('móvil: ningún titular queda bajo la cabecera en las 6 escenas', async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 844 });
     await page.goto('/');
@@ -225,11 +262,16 @@ test.describe('experiencia: verificación de presupuestos visuales', () => {
       }, i);
       await page.evaluate((y) => window.scrollTo({ top: y, behavior: 'instant' }), target);
       await page.waitForTimeout(600);
-      const titleTop = await page.evaluate((idx) => {
-        const title = document.getElementById(`scene-${idx}`)?.querySelector('h1, h2');
-        return title ? Math.round(title.getBoundingClientRect().top) : -1;
+      // El eyebrow es el primer texto de la escena: también debe quedar libre.
+      const textTop = await page.evaluate((idx) => {
+        const section = document.getElementById(`scene-${idx}`);
+        if (section === null) return -1;
+        const tops = Array.from(section.querySelectorAll('.eyebrow, h1, h2'))
+          .filter((el) => el.getClientRects().length > 0)
+          .map((el) => Math.round(el.getBoundingClientRect().top));
+        return tops.length > 0 ? Math.min(...tops) : -1;
       }, i);
-      expect(titleTop, `scene-${i}: título en y=${titleTop} (cabecera ${headerBottom})`).toBeGreaterThan(headerBottom);
+      expect(textTop, `scene-${i}: primer texto en y=${textTop} (cabecera ${headerBottom})`).toBeGreaterThan(headerBottom);
     }
   });
 
@@ -247,6 +289,21 @@ test.describe('experiencia: verificación de presupuestos visuales', () => {
       () => document.querySelectorAll('#scene-4 li.rounded-full').length,
     );
     expect(chips, 'chips visibles en la escena (el detalle va al panel)').toBe(0);
+    // Los anillos se explican SOBRE la órbita y el núcleo no desborda.
+    const orbit = await page.evaluate(() => {
+      const rings = Array.from(document.querySelectorAll('.orbit-ring-label')).map(
+        (el) => el.textContent,
+      );
+      const core = document.querySelector('.orbit-core-label');
+      const r = core?.getBoundingClientRect();
+      return { rings, core: core?.textContent ?? '', w: Math.round(r?.width ?? 0) };
+    });
+    expect(orbit.rings).toEqual(['a diario', 'en proyectos', 'aprendiendo']);
+    expect(orbit.core).toBe('yo');
+    expect(orbit.w, 'la etiqueta del núcleo cabe en el círculo').toBeLessThanOrEqual(52);
+    // Copy de usuario, sin meta-comentario del diseño.
+    await expect(page.getByText(/Cerca: lo uso a diario/)).toBeVisible();
+    await expect(page.getByText(/Sin porcentajes/)).toHaveCount(0);
     // Y el panel sí los tiene
     await page.getByRole('button', { name: /stack completo|all technologies/i }).click();
     await page.waitForTimeout(700);
@@ -275,6 +332,227 @@ test.describe('experiencia: verificación de presupuestos visuales', () => {
     await expect(panel.getByText(/cookies/i).first()).toBeVisible();
   });
 
+  test('contacto: errores inline, límite de tasa, éxito con pulso y bordes ≥3:1', async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.goto('/');
+    await page.waitForTimeout(4500);
+    await scrollToScene(page, 5);
+    await page.waitForTimeout(900);
+
+    // Bordes de campo contra su fondo (compuestos) ≥ 3:1.
+    const borderRatio = await page.evaluate(() => {
+      const el = document.querySelector<HTMLElement>('#c-name')!;
+      const cs = getComputedStyle(el);
+      const parse = (c: string) => (c.match(/[\d.]+/g) ?? []).map(Number);
+      const bg = parse(cs.backgroundColor);
+      const [br, bgc, bb, ba = 1] = parse(cs.borderTopColor);
+      const mix = (i: number, fg: number) => fg * ba + bg[i] * (1 - ba);
+      const border = [mix(0, br), mix(1, bgc), mix(2, bb)];
+      const lin = (v: number) => {
+        const s = v / 255;
+        return s <= 0.03928 ? s / 12.92 : ((s + 0.055) / 1.055) ** 2.4;
+      };
+      const lum = (c: number[]) => 0.2126 * lin(c[0]) + 0.7152 * lin(c[1]) + 0.0722 * lin(c[2]);
+      const a = lum(border);
+      const b = lum(bg.slice(0, 3));
+      return (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05);
+    });
+    expect(borderRatio).toBeGreaterThanOrEqual(3);
+
+    const submit = page.getByRole('button', { name: /enviar|send/i });
+    // 1) Vacío → 3 errores inline accesibles (aria-invalid + role=alert).
+    await submit.click();
+    await page.waitForTimeout(300);
+    expect(await page.locator('#scene-5 [aria-invalid=true]').count()).toBe(3);
+    await expect(page.locator('#scene-5 [role=alert]').first()).toBeVisible();
+
+    // 2) Límite de tasa (mock 429): el estado muestra los segundos.
+    await page.route('**/api/contact', (route) =>
+      route.fulfill({
+        status: 429,
+        contentType: 'application/json',
+        body: JSON.stringify({ code: 'rate_limited', retry_after_s: 42 }),
+      }),
+    );
+    await page.fill('#c-name', 'Ana');
+    await page.fill('#c-email', 'ana@example.com');
+    await page.fill('#c-msg', 'Hola');
+    await submit.click();
+    await expect(page.locator('#scene-5 [role=status]')).toContainText('42');
+
+    // 3) Éxito → toast + pulso de "Respuesta" de la consulta.
+    await page.unroute('**/api/contact');
+    await page.route('**/api/contact', (route) =>
+      route.fulfill({
+        status: 200,
+        contentType: 'application/json',
+        body: JSON.stringify({ status: 'sent' }),
+      }),
+    );
+    await page.fill('#c-name', 'Ana');
+    await page.fill('#c-email', 'ana@example.com');
+    await page.fill('#c-msg', 'Hola');
+    await submit.click();
+    await page.waitForTimeout(400);
+    const boost = await page.evaluate(() => window.__queryProbe?.boost ?? 0);
+    expect(boost, 'la consulta pulsa al enviar').toBeGreaterThan(0);
+    await expect(page.locator('[data-sonner-toast]').first()).toBeVisible();
+  });
+
+  test('abrir y cerrar paneles conserva el scroll y no salta la cámara', async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.goto('/');
+    await page.waitForTimeout(4500);
+    await scrollToScene(page, 3);
+    // El puntero también mueve la cámara (paralaje): se fija en el mismo sitio
+    // antes de las dos medidas para no atribuirle un "salto" al panel.
+    await page.mouse.move(720, 450);
+    await page.waitForTimeout(1500);
+    const before = await page.evaluate(() => ({ y: window.scrollY, probe: window.__queryProbe?.y ?? -1 }));
+
+    // Panel de la trayectoria (primera entrada).
+    await page.locator('[data-traj-index="0"]').click();
+    await page.waitForTimeout(600);
+    await page.keyboard.press('Escape');
+    await page.mouse.move(720, 450);
+    await page.waitForTimeout(1200);
+
+    const after = await page.evaluate(() => ({ y: window.scrollY, probe: window.__queryProbe?.y ?? -1 }));
+    expect(after.y, 'el scroll no se mueve al abrir/cerrar el panel').toBe(before.y);
+    // La cámara no da un salto: la sonda (proyectada con la cámara) apenas cambia.
+    expect(Math.abs(after.probe - before.probe), 'la cámara no salta').toBeLessThan(8);
+  });
+
+  test('el email se ensambla en cliente: no viaja en el HTML servido', async ({ page }) => {
+    await page.goto('/');
+    await page.waitForTimeout(4000);
+    const email = (await page.locator('[data-contact-email]').textContent())?.trim() ?? '';
+    expect(email).toContain('@');
+    const html = await (await page.request.get('/')).text();
+    expect(html).not.toContain(email);
+  });
+
+  test('la consulta: tamaño acotado y nunca sobre texto sin atenuar', async ({ page }) => {
+    // 4 tamaños × 6 escenas con asentamiento de reveal y cámara.
+    test.setTimeout(240_000);
+    // Misma lista que la producción (query-overlap.ts): no se importa aquí
+    // porque e2e compila aparte del alias @/.
+    const TEXT_SELECTOR =
+      'h1,h2,h3,h4,p,a,button,label,input,textarea,select,li,blockquote,time,span,code,strong,em,small,text';
+    interface Probe {
+      x: number;
+      y: number;
+      radius: number;
+      corePx: number;
+      haloPx: number;
+      overlap: boolean;
+      opacity: number;
+    }
+    for (const size of SIZES) {
+      await page.setViewportSize(size);
+      await page.goto('/');
+      await page.waitForTimeout(4500);
+      for (let i = 0; i < 6; i++) {
+        await scrollToScene(page, i);
+        await page.waitForTimeout(1800); // reveal (0,74 s) + atenuación (~0,3 s)
+        const probe = await page.evaluate(
+          () => (window as unknown as { __queryProbe?: Probe }).__queryProbe ?? null,
+        );
+        expect(probe, `sonda de la consulta en ${size.width}x${size.height} scene-${i}`).not.toBeNull();
+        // Clamp duro del diseño (a DPR 1): núcleo ≤ 14 px y halo ≤ 64 px.
+        expect(probe!.corePx, `núcleo en scene-${i} ${size.width}x${size.height}`).toBeLessThanOrEqual(14);
+        expect(probe!.haloPx, `halo en scene-${i} ${size.width}x${size.height}`).toBeLessThanOrEqual(64);
+        if (probe!.x < 0 || probe!.x > size.width || probe!.y < 0 || probe!.y > size.height) continue;
+
+        // Verificación INDEPENDIENTE del solape: rects reales de texto visibles
+        // contra el círculo proyectado (no se fía de la sonda).
+        const hits = await page.evaluate(
+          ({ x, y, r, selector }) => {
+            const items = Array.from(document.querySelectorAll(selector))
+              .filter((el) => {
+                if (el.getClientRects().length === 0) return false;
+                if (el.matches('span,li,text') && (el.textContent ?? '').trim() === '') return false;
+                return true;
+              })
+              .map((el) => ({ el, rect: el.getBoundingClientRect() }))
+              .filter(({ rect }) => rect.width > 1 && rect.height > 1);
+            return items
+              .filter(({ rect }) => {
+                const nx = Math.max(rect.left, Math.min(x, rect.right));
+                const ny = Math.max(rect.top, Math.min(y, rect.bottom));
+                return Math.hypot(nx - x, ny - y) <= r;
+              })
+              .map(
+                ({ el, rect }) =>
+                  `${el.tagName} "${(el.textContent ?? '').trim().slice(0, 20)}" [${Math.round(rect.x)},${Math.round(rect.y)} ${Math.round(rect.width)}x${Math.round(rect.height)}]`,
+              );
+          },
+          { x: probe!.x, y: probe!.y, r: probe!.radius, selector: TEXT_SELECTOR },
+        );
+        if (hits.length > 0) {
+          expect(
+            probe!.opacity,
+            `consulta (${probe!.x},${probe!.y} r=${probe!.radius} op=${probe!.opacity} overlap=${probe!.overlap}) sobre texto en ${size.width}x${size.height} scene-${i}: ${hits.join(' | ')}`,
+          ).toBeLessThanOrEqual(0.3);
+        }
+      }
+    }
+  });
+
+  test('el teaser del chat espera a cambiar de escena y se descarta', async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.goto('/');
+    await page.waitForTimeout(3000); // antes del umbral de 12 s
+    const teaser = page.locator('[data-chat-teaser]');
+    await expect(teaser).toHaveCount(0);
+    // Cambiar de escena (ya vio la portada) lo habilita.
+    await scrollToScene(page, 1);
+    await page.waitForTimeout(800);
+    await expect(teaser).toBeVisible();
+    // Descartable: la X lo quita y no vuelve en la sesión.
+    await teaser.getByRole('button').click();
+    await expect(teaser).toHaveCount(0);
+  });
+
+  test('la intro: ≤ 2,5 s, saltable y una vez por sesión', async ({ page }) => {
+    await page.goto('/');
+    // El canvas monta tras el primer idle: espera a que la intro exista.
+    await page.waitForFunction(() => document.documentElement.dataset.intro !== undefined, null, {
+      timeout: 15000,
+    });
+    if ((await page.evaluate(() => document.documentElement.dataset.intro)) === 'running') {
+      // Cualquier rueda la cancela (no espera a los 2,2 s).
+      await page.evaluate(() => window.dispatchEvent(new WheelEvent('wheel', { deltaY: 300 })));
+    }
+    await page.waitForFunction(() => document.documentElement.dataset.intro === 'done', null, {
+      timeout: 8000,
+    });
+    const ms = Number(await page.evaluate(() => document.documentElement.dataset.introMs));
+    expect(ms).toBeLessThanOrEqual(2500);
+    // Una vez por sesión: recargar no la vuelve a ejecutar.
+    await page.goto('/');
+    await page.waitForTimeout(2500);
+    expect(await page.evaluate(() => document.documentElement.dataset.intro)).toBeUndefined();
+  });
+
+  test('reduced-motion: la consulta es un fotograma estático, sin canvas', async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await page.goto('/');
+    await page.waitForTimeout(2500);
+    expect(await page.evaluate(() => document.documentElement.dataset.mode)).toBe('static');
+    expect(await page.locator('canvas').count()).toBe(0);
+    const box = await page.evaluate(() => {
+      const el = document.querySelector<HTMLElement>('[data-static-query]');
+      if (el === null) return null;
+      const r = el.getBoundingClientRect();
+      return { w: Math.round(r.width), h: Math.round(r.height) };
+    });
+    // Mismo aspecto que en 3D: halo de 64 px y núcleo de 14 px, fijos.
+    expect(box).toEqual({ w: 64, h: 64 });
+  });
+
   test('axe-core: sin violaciones críticas ni serias', async ({ page }) => {
     await page.setViewportSize({ width: 1440, height: 900 });
     await page.goto('/');
@@ -296,6 +574,7 @@ test.describe('experiencia: verificación de presupuestos visuales', () => {
     await page.setViewportSize({ width: 1440, height: 900 });
     await page.goto('/');
     await page.waitForTimeout(5500);
+    await page.waitForFunction(() => document.documentElement.dataset.intro !== 'running');
     const luminance = await sampleScreenshot(
       page,
       { x: 0, y: 0, width: 1440, height: 900 },

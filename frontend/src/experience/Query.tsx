@@ -4,8 +4,22 @@ import * as THREE from 'three';
 
 import { useApiStatus } from '@/features/chat/useApiStatus';
 
+import { introProgress } from './intro';
 import { layoutFit, pipelineGroupY, queryPath, queryPositionAt } from './layout';
+import {
+  QUERY_ATTENUATED,
+  QUERY_AVOID_RADIUS,
+  QUERY_CORE_PX,
+  QUERY_HALO_PX,
+  QUERY_MAX_CORE_PX,
+  QUERY_MAX_HALO_PX,
+  TEXT_SELECTOR,
+  clampPx,
+  spriteScaleForPx,
+} from './query-overlap';
+import { queryPulse } from './query-pulse';
 import { query } from './query-state';
+import { queryCoreTexture, queryHaloTexture } from './sprites';
 import { useExperience } from './store';
 
 /**
@@ -14,29 +28,60 @@ import { useExperience } from './store';
  * tiene bucle propio, solo el recorrido del viaje (más una respiración sutil
  * en la escena 0).
  *
+ * Es un SPRITE billboard con `sizeAttenuation: false`: se ve como círculo
+ * perfecto (nunca elipse) y su tamaño en pantalla es CONSTANTE con clamp
+ * (núcleo ≤ 14 px, halo ≤ 64 px). Además evita el texto del DOM: si su rect
+ * proyectado pisa un bloque de texto, se atenúa al 25 %.
+ *
  * `query` es un módulo compartido (como `pointer`): Pipeline y Trajectory lo
  * leen en su `useFrame` para iluminar los nodos por los que pasa, sin
  * re-renderizar React.
  */
-const CORE = '#ffffff';
-const HALO = '#38bdf8';
+const CYAN = '#38bdf8';
+
+/**
+ * ¿El círculo proyectado (centro sx,sy radio r) pisa un bloque de texto?
+ * Test EXACTO rect-círculo sobre los rects visibles del DOM: medido, un barrido
+ * completo cuesta ~0,14 ms (14-26 rects en pantalla), así que no hace falta
+ * aproximar por muestreo de puntos (un muestreo dejaba escapar roces de esquina).
+ */
+function overlapsText(sx: number, sy: number, r: number): boolean {
+  for (const el of document.querySelectorAll(TEXT_SELECTOR)) {
+    // En spans/li/text SVG solo cuenta si el propio elemento tiene texto.
+    if (el.matches('span,li,text') && (el.textContent ?? '').trim() === '') continue;
+    const rect = el.getBoundingClientRect();
+    if (rect.width <= 1 || rect.height <= 1) continue;
+    const nx = Math.max(rect.left, Math.min(sx, rect.right));
+    const ny = Math.max(rect.top, Math.min(sy, rect.bottom));
+    if (Math.hypot(nx - sx, ny - sy) <= r) return true;
+  }
+  return false;
+}
 
 export function Query() {
   const progress = useExperience((state) => state.progress);
   const sources = useExperience((state) => state.sources);
   const status = useApiStatus(true);
-  const { size } = useThree();
+  const { size, camera } = useThree();
 
   const groupRef = useRef<THREE.Group>(null);
-  const coreRef = useRef<THREE.Mesh>(null);
-  const haloRef = useRef<THREE.Mesh>(null);
+  const coreRef = useRef<THREE.Sprite>(null);
+  const haloRef = useRef<THREE.Sprite>(null);
   const breath = useRef(0);
   const prevSources = useRef(sources);
+  const checkClock = useRef(0);
+  const overlap = useRef(false);
+  const attenuation = useRef(1);
+  const projected = useMemo(() => new THREE.Vector3(), []);
 
   const fit = layoutFit(size.width, size.height);
   const groupY = pipelineGroupY(size.width);
   const branch = status?.tier === 'cpu' ? 'cpu' : 'gpu';
   const path = useMemo(() => queryPath(fit, groupY, branch), [fit, groupY, branch]);
+
+  const core = queryCoreTexture();
+  const halo = queryHaloTexture();
+  const fov = (camera as THREE.PerspectiveCamera).fov ?? 55;
 
   // Al llegar una respuesta del chat, la consulta se enciende un instante
   // (misma integración que los chunks fuente que se iluminan en la nube).
@@ -53,41 +98,110 @@ export function Query() {
     // Respiración en la escena 0 (la consulta "nace" junto al CTA).
     const inScene0 = progress < 0.12;
     breath.current += delta * (inScene0 ? 1.6 : 0);
-    const pulse = inScene0 ? 1 + Math.sin(breath.current) * 0.12 : 1;
+    const pulse = inScene0 ? 1 + Math.sin(breath.current) * 0.1 : 1;
 
+    // Pulso de "Respuesta" pedido por la escena de contacto (sin arrastrar
+    // three al bundle inicial: se lee de un módulo sin dependencias).
+    if (queryPulse.value > 0) {
+      query.boost = Math.max(query.boost, queryPulse.value * 2);
+      queryPulse.value = 0;
+    }
     // Destello al recibir fuentes: sube rápido y se apaga solo.
     query.boost = Math.max(0, query.boost - delta * 1.6);
-    const glow = 1 + query.boost * 1.4;
+    const glow = 1 + query.boost * 0.4;
 
-    if (groupRef.current !== null) {
-      // Sutil paralaje: la consulta reacciona al puntero como la cámara.
-      groupRef.current.position.set(
-        query.pos.x + state.pointer.x * 0.12,
-        query.pos.y + state.pointer.y * 0.08,
-        query.pos.z,
-      );
-      groupRef.current.scale.setScalar(pulse * glow);
+    const group = groupRef.current;
+    if (group === null) return;
+    // Sutil paralaje: la consulta reacciona al puntero como la cámara.
+    group.position.set(
+      query.pos.x + state.pointer.x * 0.12,
+      query.pos.y + state.pointer.y * 0.08,
+      query.pos.z,
+    );
+
+    // Intro: la consulta "nace" (crece y aparece) junto al CTA; después, 1.
+    const birth = introProgress(performance.now());
+
+    // Tamaño CONSTANTE en píxeles CSS, con clamp duro.
+    const corePx = clampPx(QUERY_CORE_PX * pulse * glow * (0.35 + 0.65 * birth), QUERY_MAX_CORE_PX);
+    const haloPx = clampPx(QUERY_HALO_PX * pulse * glow * (0.35 + 0.65 * birth), QUERY_MAX_HALO_PX);
+    const coreScale = spriteScaleForPx(corePx, fov, size.height);
+    const haloScale = spriteScaleForPx(haloPx, fov, size.height);
+    if (coreRef.current !== null) coreRef.current.scale.set(coreScale, coreScale, 1);
+    if (haloRef.current !== null) haloRef.current.scale.set(haloScale, haloScale, 1);
+
+    // Proyección a pantalla y comprobación periódica de solape con texto.
+    projected.copy(group.position).project(state.camera);
+    const sx = (projected.x * 0.5 + 0.5) * size.width;
+    const sy = (-projected.y * 0.5 + 0.5) * size.height;
+    checkClock.current += delta;
+    if (checkClock.current >= 0.1) {
+      checkClock.current = 0;
+      const onScreen =
+        projected.z < 1 && sx >= 0 && sx <= size.width && sy >= 0 && sy <= size.height;
+      overlap.current = onScreen && overlapsText(sx, sy, QUERY_AVOID_RADIUS);
     }
-    if (coreRef.current !== null) {
-      (coreRef.current.material as THREE.MeshBasicMaterial).opacity = 0.85 + query.boost * 0.15;
-    }
-    if (haloRef.current !== null) {
-      (haloRef.current.material as THREE.MeshBasicMaterial).opacity = 0.16 + query.boost * 0.3;
-    }
+
+    // Atenuación al 25 % cuando pisa texto; vuelve al 100 % al salir. Rápida
+    // (12/s) y con ajuste exacto al llegar: el valor nunca se queda a medias.
+    const target = overlap.current ? QUERY_ATTENUATED : 1;
+    attenuation.current += (target - attenuation.current) * Math.min(1, delta * 12);
+    if (Math.abs(target - attenuation.current) < 0.01) attenuation.current = target;
+    const alpha = attenuation.current * birth;
+    // El pulso también enciende la opacidad (el tamaño está clampeado).
+    const coreMat = coreRef.current?.material as THREE.SpriteMaterial | undefined;
+    if (coreMat !== undefined) coreMat.opacity = Math.min(1, 0.95 + query.boost * 0.05) * alpha;
+    const haloMat = haloRef.current?.material as THREE.SpriteMaterial | undefined;
+    if (haloMat !== undefined) haloMat.opacity = Math.min(1, 0.5 + query.boost * 0.25) * alpha;
+
+    // Sonda de diagnóstico para los tests e2e (no se renderiza nada).
+    const probe = (window.__queryProbe ??= {
+      x: 0,
+      y: 0,
+      radius: QUERY_AVOID_RADIUS,
+      corePx: 0,
+      haloPx: 0,
+      overlap: false,
+      opacity: 1,
+      boost: 0,
+    });
+    probe.x = Math.round(sx);
+    probe.y = Math.round(sy);
+    probe.corePx = Math.round(corePx * 10) / 10;
+    probe.haloPx = Math.round(haloPx * 10) / 10;
+    probe.overlap = overlap.current;
+    probe.opacity = Math.round(alpha * 100) / 100;
+    probe.boost = Math.round(query.boost * 100) / 100;
   });
 
   return (
     <group ref={groupRef}>
-      {/* Halo cian (suave, sin bloom por defecto) */}
-      <mesh ref={haloRef}>
-        <sphereGeometry args={[0.34, 24, 24]} />
-        <meshBasicMaterial color={HALO} transparent opacity={0.16} depthWrite={false} />
-      </mesh>
-      {/* Núcleo blanco */}
-      <mesh ref={coreRef}>
-        <sphereGeometry args={[0.075, 16, 16]} />
-        <meshBasicMaterial color={CORE} transparent opacity={0.85} depthWrite={false} />
-      </mesh>
+      {/* Halo cian aditivo (degradado radial, sin disco sólido) */}
+      <sprite ref={haloRef} renderOrder={998}>
+        <spriteMaterial
+          map={halo}
+          color={CYAN}
+          transparent
+          opacity={0.5}
+          depthWrite={false}
+          depthTest={false}
+          sizeAttenuation={false}
+          blending={THREE.AdditiveBlending}
+        />
+      </sprite>
+      {/* Núcleo blanco caliente */}
+      <sprite ref={coreRef} renderOrder={999}>
+        <spriteMaterial
+          map={core}
+          color="#ffffff"
+          transparent
+          opacity={0.95}
+          depthWrite={false}
+          depthTest={false}
+          sizeAttenuation={false}
+          blending={THREE.AdditiveBlending}
+        />
+      </sprite>
     </group>
   );
 }

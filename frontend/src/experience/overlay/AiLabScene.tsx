@@ -86,7 +86,7 @@ export function AiLabScene() {
   const nodes = t.aiLab.pipelineNodes;
 
   return (
-    <SceneSection id="scene-2" className="flex min-h-[110vh] items-start pb-28 pt-24 md:items-center md:pb-0 md:pt-0">
+    <SceneSection id="scene-2" className="flex min-h-[110vh] items-start pb-28 pt-32 md:items-center md:pb-0 md:pt-0">
       <div className="w-full px-6 md:px-12">
         <div className="mx-auto max-w-[1200px]">
           {/* FRANJA 1 · titular + cifras + fuentes */}

@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef } from 'react';
 import { useFrame, useThree } from '@react-three/fiber';
 import * as THREE from 'three';
 
+import { introProgress } from './intro';
 import { pointer } from './pointer';
 import { TIERS } from './quality';
 import { cloudVertex, cloudFragment } from './shaders/cloud';
@@ -27,16 +28,18 @@ function buildCloud(count: number) {
   const aActive = new Float32Array(count);
   const aSeed = new Float32Array(count);
   const aDensity = new Float32Array(count);
+  // Ruido inicial de la intro: mismo volumen que la parte dispersa.
+  const aNoise = new Float32Array(count * 3);
 
   const tmp = new THREE.Vector3();
   const rnd = Math.random;
 
   for (let i = 0; i < count; i++) {
     const cluster = Math.floor(rnd() * CLUSTER_COUNT);
-    const inCluster = rnd() < 0.62;
+    const inCluster = rnd() < 0.68;
 
     if (inCluster) {
-      const spread = 1.4 + rnd() * 1.5;
+      const spread = 1.2 + rnd() * 1.3;
       tmp
         .set(
           (rnd() + rnd() + rnd() - 1.5) * 0.66 * spread,
@@ -51,6 +54,9 @@ function buildCloud(count: number) {
     positions[i * 3] = tmp.x;
     positions[i * 3 + 1] = tmp.y;
     positions[i * 3 + 2] = tmp.z;
+    aNoise[i * 3] = (rnd() - 0.5) * 24;
+    aNoise[i * 3 + 1] = (rnd() - 0.5) * 13;
+    aNoise[i * 3 + 2] = 15 - rnd() * 42;
     aCluster[i] = cluster;
     aActive[i] = 0;
     aSeed[i] = rnd();
@@ -58,7 +64,7 @@ function buildCloud(count: number) {
     aDensity[i] = inCluster ? 1 : 0;
   }
 
-  return { positions, aCluster, aActive, aSeed, aDensity };
+  return { positions, aNoise, aCluster, aActive, aSeed, aDensity };
 }
 
 /** Nube de embeddings: `THREE.Points` con material propio (shader).
@@ -73,9 +79,10 @@ export function ParticleField() {
   const pointsRef = useRef<THREE.Points>(null);
 
   const geometry = useMemo(() => {
-    const { positions, aCluster, aActive, aSeed, aDensity } = buildCloud(TIERS.high.points);
+    const { positions, aNoise, aCluster, aActive, aSeed, aDensity } = buildCloud(TIERS.high.points);
     const geo = new THREE.BufferGeometry();
     geo.setAttribute('position', new THREE.BufferAttribute(positions, 3));
+    geo.setAttribute('aNoise', new THREE.BufferAttribute(aNoise, 3));
     geo.setAttribute('aCluster', new THREE.BufferAttribute(aCluster, 1));
     geo.setAttribute('aActive', new THREE.BufferAttribute(aActive, 1));
     geo.setAttribute('aSeed', new THREE.BufferAttribute(aSeed, 1));
@@ -92,6 +99,7 @@ export function ParticleField() {
           uTime: { value: 0 },
           uQuality: { value: 1 },
           uPixelRatio: { value: 2 },
+          uIntro: { value: 1 },
           // Valores en espacio de salida (setRGB evita la conversión hex sRGB->lineal):
           // dim muy tenue (<1.0) y un cian claro SOLO para el ~5% destacado.
           uColorDim: { value: new THREE.Color().setRGB(0.2, 0.26, 0.4) },
@@ -118,6 +126,8 @@ export function ParticleField() {
 
   useFrame((state) => {
     material.uniforms.uTime.value = state.clock.elapsedTime;
+    // Intro (una vez por sesión): ruido → clústeres. Después queda en 1.
+    material.uniforms.uIntro.value = introProgress(performance.now());
     // Paralaje sutil con el puntero: la nube reacciona a la mirada (elemento
     // ambiental; no compite con el titular porque es traslación mínima).
     if (pointsRef.current !== null) {

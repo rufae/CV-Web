@@ -6,6 +6,7 @@ import { EffectComposer, Bloom, Vignette } from '@react-three/postprocessing';
 import { useI18n } from '@/shared/lib/i18n';
 
 import { CameraRig } from './CameraRig';
+import { startIntro } from './intro';
 import { Converge } from './Converge';
 import { ParticleField } from './ParticleField';
 import { Pipeline } from './Pipeline';
@@ -17,7 +18,8 @@ import { Trajectory } from './Trajectory';
 /** Flags de aislamiento por URL:
  *  · `?bloom=1` activa el postprocesado (APAGADO por defecto: cuesta ~600 ms
  *    de hilo principal y baja Lighthouse de 92 a 72).
- *  · `?points=0` quita la nube de puntos. */
+ *  · `?points=0` quita la nube de puntos.
+ *  · `?query=0` quita la consulta (para el A/B de tiempos de fotograma). */
 function param(name: string): string | null {
   if (typeof window === 'undefined') return null;
   return new URLSearchParams(window.location.search).get(name);
@@ -44,6 +46,7 @@ export default function SceneCanvas() {
   const tier = TIERS[quality];
   const post = tier.post && param('bloom') === '1';
   const showPoints = param('points') !== '0';
+  const showQuery = param('query') !== '0';
 
   // Render en pausa cuando la pestaña está oculta: cero GPU sin audiencia.
   const [visible, setVisible] = useState(true);
@@ -53,6 +56,8 @@ export default function SceneCanvas() {
     document.addEventListener('visibilitychange', onVisibility);
     return () => document.removeEventListener('visibilitychange', onVisibility);
   }, []);
+  // Intro de apertura: una vez por sesión, saltable (≤ 2,5 s).
+  useEffect(() => startIntro(), []);
 
   const labels = {
     retrieval: t.aiLab.pipelineNodes.retrieval,
@@ -103,7 +108,7 @@ export default function SceneCanvas() {
         }}
       >
         <CameraRig />
-        <Query />
+        {showQuery && <Query />}
         {showPoints && <ParticleField />}
         <Pipeline labels={labels} />
         <Trajectory />

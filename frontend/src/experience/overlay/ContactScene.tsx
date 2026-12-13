@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { ArrowUpRight, Copy, Send } from 'lucide-react';
 import { toast } from 'sonner';
 
+import { pulseQuery } from '@/experience/query-pulse';
 import { sendContactForm, ApiError } from '@/shared/api/client';
 import { useI18n } from '@/shared/lib/i18n';
 
@@ -65,6 +66,9 @@ export function ContactScene() {
     try {
       await sendContactForm(form);
       setStatus('sent');
+      // Cierre narrativo: la consulta termina su recorrido con el pulso de
+      // "Respuesta" (en modo estático no hay consulta animada: solo el toast).
+      pulseQuery();
       toast.success(t.contact.sent);
       setForm({ name: '', email: '', message: '' });
     } catch (error) {
@@ -96,6 +100,11 @@ export function ContactScene() {
 
   const input =
     'w-full rounded-md border border-muted-foreground/80 bg-input-background px-3 py-2.5 text-base text-foreground placeholder:text-muted-foreground focus:border-ring focus:outline-none focus:ring-2 focus:ring-ring/50';
+  /** Campo inválido: borde rojo (además del mensaje con role=alert). */
+  const inputFor = (invalid: boolean) =>
+    invalid
+      ? `${input} border-danger focus:border-danger focus:ring-danger/50`
+      : input;
 
   const statusText: Record<Exclude<FormStatus, null>, string> = {
     sent: t.contact.sent,
@@ -107,7 +116,7 @@ export function ContactScene() {
   const errorId = (key: FieldKey) => `c-${key}-err`;
 
   return (
-    <SceneSection id="scene-5" className="flex min-h-[110vh] items-start pb-28 pt-24 md:items-center md:pb-0 md:pt-0">
+    <SceneSection id="scene-5" className="flex min-h-[110vh] items-start pb-28 pt-32 md:items-center md:pb-0 md:pt-0">
       <div className="w-full px-6 md:px-12">
         <div className="mx-auto max-w-[1200px]">
           <Reveal className="text-scrim">
@@ -119,14 +128,19 @@ export function ContactScene() {
           {/* Escena casi vacía: mucho aire entre tres bloques tranquilos. */}
           <div className="mt-6 grid grid-cols-1 gap-6 sm:mt-16 sm:gap-16 lg:grid-cols-2">
             <Reveal order={1}>
-              <form onSubmit={onSubmit} noValidate className="max-w-md space-y-4 sm:space-y-6">
+              <form
+                onSubmit={onSubmit}
+                noValidate
+                aria-busy={sending}
+                className="max-w-md space-y-4 sm:space-y-6"
+              >
                 <div>
                   <label htmlFor="c-name" className="mono-label mb-1.5 block text-muted-foreground">
                     {t.contact.name}
                   </label>
                   <input
                     id="c-name"
-                    className={input}
+                    className={inputFor(errors.name !== undefined)}
                     value={form.name}
                     onChange={set('name')}
                     autoComplete="name"
@@ -148,7 +162,7 @@ export function ContactScene() {
                   <input
                     id="c-email"
                     type="email"
-                    className={input}
+                    className={inputFor(errors.email !== undefined)}
                     value={form.email}
                     onChange={set('email')}
                     autoComplete="email"
@@ -169,7 +183,7 @@ export function ContactScene() {
                   <textarea
                     id="c-msg"
                     rows={3}
-                    className={input}
+                    className={inputFor(errors.message !== undefined)}
                     value={form.message}
                     onChange={set('message')}
                     required
@@ -240,7 +254,7 @@ export function ContactScene() {
                   {/* Email: se ensambla en cliente (nunca en el HTML) y se
                       copia con un botón; no es texto plano rastreable. */}
                   <div className="flex flex-wrap items-center gap-3">
-                    <span className="font-mono text-sm text-foreground">
+                    <span data-contact-email="" className="font-mono text-sm text-foreground">
                       {mounted ? t.contact.emailAddress : '—'}
                     </span>
                     <button

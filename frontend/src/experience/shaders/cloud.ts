@@ -15,11 +15,15 @@ export const cloudVertex = /* glsl */ `
   uniform float uTime;
   uniform float uQuality;
   uniform float uPixelRatio;
+  /** 0 = ruido disperso (intro), 1 = espacio de embeddings ordenado. */
+  uniform float uIntro;
 
   attribute float aCluster;
   attribute float aActive;
   attribute float aSeed;
   attribute float aDensity;
+  /** Posición de ruido de cada punto: el estado inicial de la intro. */
+  attribute vec3 aNoise;
 
   varying float vActive;
   varying float vSeed;
@@ -28,7 +32,9 @@ export const cloudVertex = /* glsl */ `
   varying float vDensity;
 
   void main() {
-    vec3 pos = position;
+    // Intro: el ruido se ordena en clústeres (mix exacto; con uIntro=1 el
+    // resultado es idéntico a la posición final).
+    vec3 pos = mix(aNoise, position, uIntro);
 
     // Deriva ambiental lenta (por partícula, sin saltos).
     float t = uTime * 0.06;
@@ -89,8 +95,8 @@ export const cloudFragment = /* glsl */ `
     // Profundidad: lo cercano más brillante, lo lejano se apaga.
     col *= 0.65 + 0.7 * vDepth;
 
-    // Núcleo de clúster (densidad 1) visible; disperso (0.45) tenue.
-    float alpha = circle * mix(0.18, 0.55, lit) * (0.5 + 0.9 * vDepth) * mix(0.45, 1.0, vDensity) * vNearFade;
+    // Núcleo de clúster (densidad 1) visible; disperso tenue.
+    float alpha = circle * mix(0.18, 0.55, lit) * (0.5 + 0.9 * vDepth) * mix(0.4, 1.0, vDensity) * vNearFade;
 
     gl_FragColor = vec4(col, alpha);
   }

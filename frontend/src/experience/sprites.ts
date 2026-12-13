@@ -10,6 +10,8 @@ import * as THREE from 'three';
 
 let coreTex: THREE.Texture | null = null;
 let haloTex: THREE.Texture | null = null;
+let queryCoreTex: THREE.Texture | null = null;
+let queryHaloTex: THREE.Texture | null = null;
 
 function draw(size: number, paint: (ctx: CanvasRenderingContext2D, size: number) => void): THREE.Texture {
   const canvas = document.createElement('canvas');
@@ -53,10 +55,53 @@ export function nodeHaloTexture(): THREE.Texture {
   return haloTex;
 }
 
+/**
+ * LA CONSULTA · núcleo: blanco puro con degradado radial (centro caliente,
+ * borde frío apenas cian). Sin plano de color sólido: todo es degradado.
+ */
+export function queryCoreTexture(): THREE.Texture {
+  if (queryCoreTex === null) {
+    queryCoreTex = draw(128, (ctx, s) => {
+      const g = ctx.createRadialGradient(s / 2, s / 2, 0, s / 2, s / 2, s / 2);
+      g.addColorStop(0, 'rgba(255,255,255,1)');
+      g.addColorStop(0.32, 'rgba(255,255,255,1)');
+      g.addColorStop(0.5, 'rgba(255,255,255,0.82)');
+      g.addColorStop(0.68, 'rgba(214,240,255,0.38)');
+      g.addColorStop(0.85, 'rgba(140,212,255,0.1)');
+      g.addColorStop(1, 'rgba(140,212,255,0)');
+      ctx.fillStyle = g;
+      ctx.fillRect(0, 0, s, s);
+    });
+    queryCoreTex.colorSpace = THREE.SRGBColorSpace;
+  }
+  return queryCoreTex;
+}
+
+/** LA CONSULTA · halo cian para additive blending (degradado, nunca disco). */
+export function queryHaloTexture(): THREE.Texture {
+  if (queryHaloTex === null) {
+    queryHaloTex = draw(128, (ctx, s) => {
+      const g = ctx.createRadialGradient(s / 2, s / 2, 0, s / 2, s / 2, s / 2);
+      g.addColorStop(0, 'rgba(56,189,248,0.9)');
+      g.addColorStop(0.22, 'rgba(56,189,248,0.42)');
+      g.addColorStop(0.5, 'rgba(56,189,248,0.12)');
+      g.addColorStop(1, 'rgba(56,189,248,0)');
+      ctx.fillStyle = g;
+      ctx.fillRect(0, 0, s, s);
+    });
+    queryHaloTex.colorSpace = THREE.SRGBColorSpace;
+  }
+  return queryHaloTex;
+}
+
 /** Libera las texturas compartidas (solo al desmontar la app por completo). */
 export function disposeNodeTextures(): void {
   coreTex?.dispose();
   haloTex?.dispose();
+  queryCoreTex?.dispose();
+  queryHaloTex?.dispose();
   coreTex = null;
   haloTex = null;
+  queryCoreTex = null;
+  queryHaloTex = null;
 }
