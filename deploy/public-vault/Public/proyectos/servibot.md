@@ -8,7 +8,7 @@ lang: es
 
 # Servibot (TFM del máster)
 
-**Capstone del máster Desarrollador 10x con IA** (entrega: diciembre 2025 –
+**Capstone del máster Desarrollador 10X con IA** (entrega: diciembre 2025 –
 enero 2026): agente autónomo multimodal que gestiona tareas personales por
 lenguaje natural.
 

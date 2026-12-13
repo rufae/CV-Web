@@ -1,15 +1,16 @@
 ---
-title: Máster en IA — Desarrollador 10x con IA
+title: Máster en IA — Desarrollador 10X con IA
 cv_public: true
 tags: [formacion, master, ia]
-updated: 2026-10-01
+updated: 2026-12-13
 lang: es
 ---
 
-# Máster: Desarrollador 10x con IA
+# Máster: Desarrollador 10X con IA
 
-Rafael cursó el máster **Desarrollador 10x con IA** en el **IIA (Instituto
-Inteligencia Artificial)**, en modalidad intensiva de 3 meses y en remoto.
+Rafael cursó **Desarrollador 10X con IA** en el **IIA (Instituto de
+Inteligencia Artificial)**, un programa intensivo de 2026 centrado en
+**LLMs, RAG y agentes de IA**.
 
 ## Asignaturas
 

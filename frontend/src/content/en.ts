@@ -367,9 +367,9 @@ export const EN: Dictionary = {
   education: {
     eyebrow: 'EDUCATION',
     title: 'AI and software education',
-    lead: 'What I study and where I apply it.',
+    lead: 'What I studied and where I apply it.',
     masterTag: 'Master',
-    masterTitle: '10x AI Developer',
+    masterTitle: '10X AI Developer',
     masterCenter: 'IIA — Institute of Artificial Intelligence',
     subjectsTitle: 'Subjects',
     subjects: [
@@ -471,15 +471,11 @@ export const EN: Dictionary = {
     ],
     cfgsTitle: 'Higher Vocational Degree in Multiplatform Application Development (DAM)',
     cfgsCenter: 'SAFA Ntra. Sra. de los Reyes, Seville (Spain)',
-    cfgsText: 'Graduated with excellent grades.',
+    cfgsText: 'Average grade 9.2.',
     certificationsTitle: 'Certifications',
-    certifications: [
-      'AI and machine learning courses (OpenWebinars, Nuclio Digital School)',
-      'Advanced React and Spring Boot (OpenWebinars)',
-      'Flutter and Docker (OpenWebinars)',
-    ],
+    certifications: ['AWS Introduction to Generative AI', 'Create your own application with AI (Nuclio)'],
     languagesTitle: 'Languages',
-    languages: ['Native Spanish', 'Technical English (upper B2)', 'Basic French (A2)'],
+    languages: ['Spanish (native)', 'English (advanced)'],
   },
   stack: {
     eyebrow: 'STACK',

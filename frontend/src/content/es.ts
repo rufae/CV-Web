@@ -369,9 +369,9 @@ export const ES: Dictionary = {
   education: {
     eyebrow: 'FORMACIÓN',
     title: 'Formación en IA y desarrollo',
-    lead: 'Lo que estudio y dónde lo aplico.',
+    lead: 'Lo que estudié y dónde lo aplico.',
     masterTag: 'Máster',
-    masterTitle: 'Desarrollador 10x con IA',
+    masterTitle: 'Desarrollador 10X con IA',
     masterCenter: 'IIA — Instituto Inteligencia Artificial',
     subjectsTitle: 'Asignaturas',
     subjects: [
@@ -474,15 +474,14 @@ export const ES: Dictionary = {
     ],
     cfgsTitle: 'CFGS Técnico Superior en Desarrollo de Aplicaciones Multiplataforma (DAM)',
     cfgsCenter: 'SAFA Ntra. Sra. de los Reyes, Sevilla',
-    cfgsText: 'Obtenido con matrícula de honor 9,2 Nota Media.',
+    cfgsText: 'Nota media 9,2.',
     certificationsTitle: 'Certificaciones',
     certifications: [
-      'Cursos de IA y machine learning (OpenWebinars, Nuclio Digital School)',
-      'React avanzado y Spring Boot (OpenWebinars)',
-      'Flutter y Docker (OpenWebinars)',
+      'AWS Introduction to Generative AI',
+      'Crea tu propia aplicación con IA (Nuclio)',
     ],
     languagesTitle: 'Idiomas',
-    languages: ['Español nativo', 'Inglés técnico alto (B2)', 'Francés básico (A2)'],
+    languages: ['Español (nativo)', 'Inglés (avanzado)'],
   },
   stack: {
     eyebrow: 'STACK',

@@ -9,7 +9,7 @@ lang: es
 # TFM: Servibot, agente autónomo multimodal
 
 El Trabajo de Fin de Máster (TFM) de Rafael fue **Servibot**, el capstone del
-máster Desarrollador 10x con IA: un agente autónomo multimodal con bucle
+máster Desarrollador 10X con IA: un agente autónomo multimodal con bucle
 **plan → ejecuta → evalúa**, RAG con Chroma, orquestación de herramientas
 (calendario, correo, notas, ficheros), voz con Whisper STT y ElevenLabs TTS y
 procesado multimodal de PDF e imágenes con OCR. Frontend React + Tailwind

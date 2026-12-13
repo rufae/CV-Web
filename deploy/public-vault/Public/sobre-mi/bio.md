@@ -13,6 +13,6 @@ la programación, la inteligencia artificial y el fútbol. Mantiene un laborator
 doméstico con modelos de IA locales y disfruta construyendo proyectos propios
 de principio a fin.
 
-Está cursando el máster **Desarrollador 10x con IA** en el IIA (Instituto
+Está cursando el máster **Desarrollador 10X con IA** en el IIA (Instituto
 Inteligencia Artificial) y su Trabajo de Fin de Máster fue el proyecto padre de
 **Rafita**, su asistente personal con IA local y segundo cerebro.

@@ -2,12 +2,14 @@
 title: Certificaciones y formación continua
 cv_public: true
 tags: [certificaciones]
-updated: 2026-09-30
+updated: 2026-12-13
 lang: es
 ---
 
-# Certificaciones y formación continua
+# Certificaciones
 
-Cursos y certificaciones en OpenWebinars y Nuclio Digital School sobre
-inteligencia artificial, machine learning, React avanzado, Spring Boot,
-Flutter y Docker. Formación complementaria en inglés técnico.
+- **AWS Introduction to Generative AI** (AWS).
+- **Crea tu propia aplicación con IA** (Nuclio).
+
+Formación complementaria al **Desarrollador 10X con IA** del IIA y al CFGS
+DAM.

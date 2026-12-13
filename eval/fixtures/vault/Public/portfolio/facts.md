@@ -59,7 +59,7 @@ facts:
       center: SAFA Ntra. Sra. de los Reyes, Sevilla
       period: sept 2022 - jun 2025
     - id: master-iia
-      title: Desarrollador 10x con IA
+      title: Desarrollador 10X con IA
       center: IIA — Instituto Inteligencia Artificial
       period: hasta feb 2026
       capstone: dic 2025 – ene 2026
